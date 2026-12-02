@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="4dp">
+
+    <!-- Дата -->
+
+    <TextView
+        android:id="@+id/tvUpcomingDate"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:gravity="center_vertical"
+        android:text="ПН, 26 Ноября"
+        style="@style/Heading2"
+        android:textColor="@color/color_charcoal"/>
+
+    <!-- Плашка -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@drawable/bg_upcoming_event"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="10dp">
+
+        <TextView
+            android:id="@+id/tvUpcomingTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Уборка листьев"
+            style="@style/Body16Medium"
+            android:textColor="@color/color_accent_blue"
+            android:maxLines="1"/>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_clock"
+                android:tint="@color/color_accent_blue"/>
+
+            <TextView
+                android:id="@+id/tvUpcomingTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="9:00 - 11:00"
+                style="@style/Body12Light"
+                android:textColor="@color/color_accent_blue"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

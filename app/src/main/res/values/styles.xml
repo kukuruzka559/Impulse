@@ -79,4 +79,35 @@
         <item name="android:includeFontPadding">false</item>
     </style>
 
+
+<!--    стиль карточки и кнопок-->
+
+
+    <style name="Widget.Events.Card" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">@color/color_white</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="Widget.Events.Search" parent="Widget.MaterialComponents.TextInputLayout.FilledBox">
+        <item name="boxBackgroundColor">@color/color_background_light_gray</item>
+        <item name="boxCornerRadiusTopStart">30dp</item>
+        <item name="boxCornerRadiusTopEnd">30dp</item>
+        <item name="boxCornerRadiusBottomStart">30dp</item>
+        <item name="boxCornerRadiusBottomEnd">30dp</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="hintTextColor">@color/color_gray</item>
+    </style>
+
+    <style name="Widget.Events.PrimaryButton" parent="Widget.MaterialComponents.Button">
+        <item name="android:textColor">@color/color_white</item>
+        <item name="android:textSize">15sp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="backgroundTint">@color/color_accent_blue</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+
 </resources>

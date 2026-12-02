@@ -1,10 +1,14 @@
-package com.example.impulse.adapter
+package com.example.impulse.ui.home
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.impulse.data.model.Event
-import com.example.impulse.databinding.ItemEventBinding
+import com.example.impulse
+
+.data.model.Event
+import com.example.impulse
+
+.databinding.ItemEventBinding
 
 class EventAdapter(
     private val events: List<Event>
@@ -18,11 +22,13 @@ class EventAdapter(
         parent: ViewGroup,
         viewType: Int
     ): EventViewHolder {
+
         val binding = ItemEventBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
             false
         )
+
         return EventViewHolder(binding)
     }
 
@@ -31,14 +37,20 @@ class EventAdapter(
         position: Int
     ) {
         val event = events[position]
+        val binding = holder.binding
 
-        with(holder.binding) {
-            eventTitle.text = event.title
-            eventDescription.text = event.description
-            eventAddress.text = event.address
-            eventImage.setImageResource(event.imageRes)
-        }
+        binding.ivEventImage.setImageResource(event.image)
+        binding.tvEventTitle.text = event.title
+        binding.tvEventDescription.text = event.description
+        binding.tvEventDate.text = event.date
+        binding.tvEventTime.text = event.time
+        binding.tvAuthorName.text = event.authorName
+        binding.ivAuthorAvatar.setImageResource(event.authorAvatar)
+        binding.tvEventAddress.text = event.address
+        binding.tvParticipants.text =
+            "${event.participants} участников"
     }
 
-    override fun getItemCount() = events.size
+    override fun getItemCount(): Int = events.size
 }
+

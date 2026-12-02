@@ -12,4 +12,24 @@
 
     <dimen name="bottom_nav_height">76dp</dimen>
     <dimen name="toolbar_height">64dp</dimen>
+
+        <!-- Screen spacing -->
+        <dimen name="screen_padding">16dp</dimen>
+        <dimen name="section_spacing">20dp</dimen>
+
+        <!-- Components -->
+        <dimen name="avatar_size">40dp</dimen>
+        <dimen name="search_height">48dp</dimen>
+        <dimen name="upcoming_height">236dp</dimen>
+        <dimen name="upcoming_item_height">52dp</dimen>
+        <dimen name="event_image_height">176dp</dimen>
+
+        <!-- Corner radius -->
+        <dimen name="radius_small">8dp</dimen>
+        <dimen name="radius_medium">12dp</dimen>
+        <dimen name="radius_large">20dp</dimen>
+
+        <!-- Icons -->
+        <dimen name="icon_size">24dp</dimen>
+        <dimen name="icon_size_small">18dp</dimen>
 </resources>
