@@ -1,6 +1,7 @@
 package com.example.impulse.ui.home
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse
@@ -11,7 +12,8 @@ import com.example.impulse
 .databinding.ItemEventBinding
 
 class EventAdapter(
-    private val events: List<Event>
+    private val events: List<Event>,
+    private val showEditButton: Boolean = false
 ) : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
     inner class EventViewHolder(
@@ -49,6 +51,11 @@ class EventAdapter(
         binding.tvEventAddress.text = event.address
         binding.tvParticipants.text =
             "${event.participants} участников"
+
+
+        binding.btnEditEvent.visibility =
+            if (showEditButton) View.VISIBLE else View.GONE
+
     }
 
     override fun getItemCount(): Int = events.size

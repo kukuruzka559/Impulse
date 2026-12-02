@@ -1,31 +1,283 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
-    android:background="@color/background">
+    android:background="@color/color_white">
 
-    <ImageView
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:src="@drawable/ic_avatar_placeholder"
-        android:contentDescription="Аватар пользователя" />
+    <!-- Верхняя панель -->
 
-    <TextView
-        android:layout_width="wrap_content"
+<!--    <RelativeLayout-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="64dp"-->
+<!--        android:paddingHorizontal="20dp">-->
+
+<!--        <ImageView-->
+<!--            android:id="@+id/ivCurrentUser"-->
+<!--            android:layout_width="48dp"-->
+<!--            android:layout_height="48dp"-->
+<!--            android:layout_centerVertical="true"-->
+<!--            android:src="@drawable/avatar_user"-->
+<!--            android:scaleType="centerCrop"-->
+<!--            android:background="@drawable/bg_avatar"-->
+<!--            android:clipToOutline="true"/>-->
+
+<!--        <ImageButton-->
+<!--            android:id="@+id/btnEditProfile"-->
+<!--            android:layout_width="48dp"-->
+<!--            android:layout_height="48dp"-->
+<!--            android:layout_alignParentEnd="true"-->
+<!--            android:layout_centerVertical="true"-->
+<!--            android:background="?attr/selectableItemBackgroundBorderless"-->
+<!--            android:src="@drawable/ic_edit"-->
+<!--            android:contentDescription="Редактировать профиль"-->
+<!--            app:tint="@color/color_gray"/>-->
+
+<!--    </RelativeLayout>-->
+
+    <!-- Информация о пользователе -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Имя пользователя"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="@color/text_primary" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Профиль будет реализован позже"
-        android:textColor="@color/text_secondary" />
+        <ImageView
+            android:id="@+id/ivProfileAvatar"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:src="@drawable/avatar_anton"
+            android:scaleType="centerCrop"
+            android:background="@drawable/ic_avatar_placeholder"
+            android:clipToOutline="true"/>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvProfileName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Антон Горкин"
+                style="@style/Heading1"
+                android:textColor="@color/color_charcoal"/>
+
+            <TextView
+                android:id="@+id/tvProfileDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Какое-то описание профиля пользователя"
+                style="@style/Body16Light"
+                android:textColor="@color/color_charcoal"/>
+
+            <!-- Подписки -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Подписки"
+                        style="@style/Body16Light"
+                        android:textColor="@color/color_charcoal"/>
+
+                    <TextView
+                        android:id="@+id/tvFollowingCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="153"
+                        style="@style/Body16Light"
+                        android:textColor="@color/color_charcoal"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Подписчики"
+                        style="@style/Body16Light"
+                        android:textColor="@color/color_charcoal"/>
+
+                    <TextView
+                        android:id="@+id/tvFollowersCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="1533"
+                        style="@style/Body16Light"
+                        android:textColor="@color/color_charcoal"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Кнопки действий -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:orientation="horizontal"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="24dp"
+        android:gravity="center">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSendMessage"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="Написать"
+            android:textColor="@color/color_dark_gray"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            app:backgroundTint="@color/color_background_light_gray"
+            app:cornerRadius="28dp"
+            app:icon="@drawable/ic_send"
+            app:iconTint="@color/color_dark_gray"
+            app:iconGravity="textStart"
+            app:elevation="0dp"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFollow"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:text="Подписаться"
+            android:textColor="@color/color_white"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            app:backgroundTint="@color/color_accent_blue"
+            app:cornerRadius="28dp"
+            app:icon="@drawable/ic_add"
+            app:iconTint="@color/color_white"
+            app:iconGravity="textStart"
+            app:elevation="0dp"/>
+
+    </LinearLayout>
+
+    <!-- Переключатель вкладок -->
+
+<!--    <LinearLayout-->
+<!--        android:id="@+id/profileTabs"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="64dp"-->
+<!--        android:orientation="horizontal"-->
+<!--        android:gravity="center"-->
+<!--        android:layout_marginTop="16dp">-->
+
+<!--        <TextView-->
+<!--            android:id="@+id/tvNewsTab"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="match_parent"-->
+<!--            android:gravity="center"-->
+<!--            android:paddingHorizontal="20dp"-->
+<!--            android:text="Новости"-->
+<!--            style="@style/Body16Light"-->
+<!--            android:textColor="@color/color_accent_blue"/>-->
+
+<!--        <TextView-->
+<!--            android:id="@+id/tvEventsTab"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="match_parent"-->
+<!--            android:gravity="center"-->
+<!--            android:paddingHorizontal="20dp"-->
+<!--            android:text="Мероприятия"-->
+<!--            style="@style/Body16Light"-->
+<!--            android:textColor="@color/color_gray"/>-->
+
+<!--    </LinearLayout>-->
+
+<!--    &lt;!&ndash; Индикатор активной вкладки &ndash;&gt;-->
+
+<!--    <View-->
+<!--        android:id="@+id/tabIndicator"-->
+<!--        android:layout_width="88dp"-->
+<!--        android:layout_height="3dp"-->
+<!--        android:layout_gravity="center_horizontal"-->
+<!--        android:background="@color/color_white"/>-->
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/profileTabs"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        app:tabIndicatorColor="@color/primary"
+        app:tabSelectedTextColor="@color/primary"
+        app:tabTextColor="@color/text_secondary"
+        android:background="@color/color_white">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Новости" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Мероприятия" />
+
+    </com.google.android.material.tabs.TabLayout>
+
+
+
+    <!-- Контент вкладок -->
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvProfileNews"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvProfileEvents"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:visibility="gone"/>
+
+    </FrameLayout>
 
 </LinearLayout>
+
