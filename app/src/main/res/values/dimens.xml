@@ -10,7 +10,7 @@
     <dimen name="radius_md">14dp</dimen>
     <dimen name="radius_lg">20dp</dimen>
 
-    <dimen name="bottom_nav_height">76dp</dimen>
+    <dimen name="bottom_nav_height">100dp</dimen>
     <dimen name="toolbar_height">64dp</dimen>
 
         <!-- Screen spacing -->
