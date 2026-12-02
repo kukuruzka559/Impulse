@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.data.model.News
-import com.example.impulse.databinding.ItemProfileNewsBinding
+import com.example.impulse.databinding.ItemNewsBinding
 
 class NewsAdapter(
     private val newsList: List<News>,
@@ -14,14 +14,14 @@ class NewsAdapter(
 ) : RecyclerView.Adapter<NewsAdapter.NewsViewHolder>() {
 
     inner class NewsViewHolder(
-        val binding: ItemProfileNewsBinding
+        val binding: ItemNewsBinding
     ) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
     ): NewsViewHolder {
-        val binding = ItemProfileNewsBinding.inflate(
+        val binding = ItemNewsBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
             false
