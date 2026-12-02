@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/white"
+    android:background="@color/background"
     android:padding="12dp">
 
     <com.google.android.material.tabs.TabLayout
@@ -41,7 +41,7 @@
         android:layout_gravity="end"
         android:src="@drawable/ic_edit"
         app:backgroundTint="@color/primary"
-        app:tint="@color/white"
+        app:tint="@color/background"
         android:contentDescription="Создать чат" />
 
 </LinearLayout>

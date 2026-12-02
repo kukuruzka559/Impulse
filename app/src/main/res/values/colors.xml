@@ -1,17 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#448DFF</color>
-    <color name="primary_dark">#2875ED</color>
-    <color name="primary_light">#E5F0FF</color>
+<!--    <color name="primary">#448DFF</color>-->
+<!--    <color name="primary_dark">#2875ED</color>-->
+<!--    <color name="primary_light">#E5F0FF</color>-->
 
-    <color name="background">#F5F8FC</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="surface_secondary">#EEF4FC</color>
+<!--    <color name="background">#F5F8FC</color>-->
+<!--    <color name="surface">#FFFFFF</color>-->
+<!--    <color name="surface_secondary">#EEF4FC</color>-->
 
-    <color name="text_primary">#414B59</color>
-    <color name="text_secondary">#929EAE</color>
+<!--    <color name="text_primary">#414B59</color>-->
+<!--    <color name="text_secondary">#929EAE</color>-->
 
-    <color name="divider">#E8EDF4</color>
-    <color name="white">#FFFFFF</color>
-    <color name="black">#000000</color>
+<!--    <color name="divider">#E8EDF4</color>-->
+<!--    <color name="white">#FFFFFF</color>-->
+<!--    <color name="black">#000000</color>-->
+
+    <!-- Figma Color Styles -->
+
+    <color name="color_accent_blue">#4792FF</color>
+    <color name="color_gray">#C0C5CC</color>
+    <color name="color_white">#FFFFFF</color>
+    <color name="color_dark_gray">#707A85</color>
+    <color name="color_background_light_gray">#F6FAFF</color>
+    <color name="color_event_background">#E5F0FF</color>
+    <color name="color_border_gray">#E3E3E3</color>
+    <color name="color_light_blue">#F3F8FF</color>
+    <color name="color_charcoal">#464B52</color>
+    <color name="color_placeholder_gray">#CDCDCD</color>
+
+    <!-- Compatibility aliases for existing layouts -->
+
+    <color name="primary">@color/color_accent_blue</color>
+    <color name="primary_light">@color/color_light_blue</color>
+    <color name="background">@color/color_white</color>
+    <color name="text_primary">@color/color_charcoal</color>
+    <color name="text_secondary">@color/color_dark_gray</color>
+
 </resources>

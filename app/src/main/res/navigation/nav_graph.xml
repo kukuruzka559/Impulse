@@ -3,7 +3,26 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/mapFragment">
+    app:startDestination="@id/loginFragment">
+
+    <!-- Авторизация -->
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.example.impulse.ui.auth.LoginFragment"
+        android:label="Вход" />
+
+    <fragment
+        android:id="@+id/registerFragment"
+        android:name="com.example.impulse.ui.auth.RegisterFragment"
+        android:label="Регистрация" />
+
+    <fragment
+        android:id="@+id/profileSetupFragment"
+        android:name="com.example.impulse.ui.auth.ProfileSetupFragment"
+        android:label="Настройка профиля" />
+
+    <!-- Основное приложение -->
 
     <fragment
         android:id="@+id/mapFragment"

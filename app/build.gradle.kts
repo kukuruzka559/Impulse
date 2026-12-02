@@ -1,4 +1,5 @@
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
+import com.android.build.gradle.internal.tasks.AarMetadataReader.Companion.load
 import java.util.Properties
 import java.io.FileInputStream
 
@@ -13,6 +14,19 @@ if (localPropertiesFile.exists()) {
     localProperties.load(FileInputStream(localPropertiesFile))
 }
 
+//val localProperties = java.util.Properties().apply {
+//    val file = rootProject.file("local.properties")
+//
+//    if (file.exists()) {
+//        file.inputStream().use { load(it) }
+//    }
+//}
+
+val mapkitApiKey = localProperties.getProperty(
+    "MAPKIT_API_KEY",
+    ""
+)
+
 
 
 android {
@@ -26,11 +40,7 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        buildConfigField(
-            "String",
-            "MAPKIT_API_KEY",
-            "\"${localProperties.getProperty("MAPKIT_API_KEY", "")}\""
-        )
+        buildConfigField( "String", "MAPKIT_API_KEY", "\"$mapkitApiKey\"" )
     }
 
     buildFeatures {

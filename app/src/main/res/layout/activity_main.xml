@@ -13,18 +13,24 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
-        android:background="@color/surface"
+        android:background="@color/background"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <ImageView
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="52px">
+<!--        android:elevation="8dp"-->
+        <ImageButton
             android:id="@+id/avatar"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_avatar_placeholder"
-            android:scaleType="centerCrop"
-            android:contentDescription="Профиль пользователя" />
+            android:contentDescription="Профиль пользователя"
+            app:tint="@color/text_secondary"
+            android:clickable="true" android:focusable="true"
+            />
+
+
 
         <View
             android:layout_width="0dp"
@@ -58,7 +64,7 @@
         android:id="@+id/bottomNavigation"
         android:layout_width="0dp"
         android:layout_height="@dimen/bottom_nav_height"
-        android:background="@color/surface"
+        android:background="@color/background"
         app:menu="@menu/bottom_navigation_menu"
         app:labelVisibilityMode="labeled"
         app:itemIconTint="@color/nav_item_color"
