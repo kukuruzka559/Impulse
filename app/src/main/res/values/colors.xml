@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#448DFF</color>
+    <color name="primary_dark">#2875ED</color>
+    <color name="primary_light">#E5F0FF</color>
+
+    <color name="background">#F5F8FC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_secondary">#EEF4FC</color>
+
+    <color name="text_primary">#414B59</color>
+    <color name="text_secondary">#929EAE</color>
+
+    <color name="divider">#E8EDF4</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

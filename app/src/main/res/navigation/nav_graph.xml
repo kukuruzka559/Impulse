@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/mapFragment">
+
+    <fragment
+        android:id="@+id/mapFragment"
+        android:name="com.example.impulse.ui.map.MapFragment"
+        android:label="Карта" />
+
+    <fragment
+        android:id="@+id/calendarFragment"
+        android:name="com.example.impulse.ui.calendar.CalendarFragment"
+        android:label="Календарь" />
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.impulse.ui.home.HomeFragment"
+        android:label="Главная" />
+
+    <fragment
+        android:id="@+id/newsFragment"
+        android:name="com.example.impulse.ui.news.NewsFragment"
+        android:label="Новости" />
+
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.example.impulse.ui.chat.ChatFragment"
+        android:label="Чат" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.impulse.ui.profile.ProfileFragment"
+        android:label="Профиль" />
+
+</navigation>
