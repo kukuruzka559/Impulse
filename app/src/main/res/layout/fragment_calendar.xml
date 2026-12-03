@@ -1,76 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/background">
+    android:background="@color/color_white">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:gravity="center"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <ImageButton
-            android:id="@+id/previousMonth"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/ic_arrow_left"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Предыдущий месяц" />
-
+        <!-- Выбор месяца -->
         <TextView
-            android:id="@+id/monthTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Декабрь 2026"
+            android:id="@+id/tvSelectedMonth"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
             android:gravity="center"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp" />
+            android:drawableEnd="@drawable/ic_arrow_down"
+            android:drawablePadding="12dp"
+            android:paddingHorizontal="24dp"
+            android:text="Декабрь, 2026"
+            android:textColor="@color/color_charcoal"
+            android:textSize="22sp"
+            android:fontFamily="sans"
+            android:clickable="true"
+            android:focusable="true" />
 
-        <ImageButton
-            android:id="@+id/nextMonth"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/ic_arrow_right"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Следующий месяц" />
+        <!-- Список месяцев и дней -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvCalendar"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingTop="12dp"
+            android:paddingBottom="100dp"
+            android:overScrollMode="never" />
 
     </LinearLayout>
 
-    <GridLayout
-        android:id="@+id/calendarGrid"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:columnCount="7"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp" />
+    <!-- Кнопка создания мероприятия -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnAddEvent"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:contentDescription="Создать мероприятие"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="@color/color_accent_blue"
+        app:tint="@color/color_white"
+        app:elevation="6dp"
+        app:fabSize="normal" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:text="Расписание"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="@color/text_primary" />
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <LinearLayout
-            android:id="@+id/scheduleContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="16dp" />
-
-    </ScrollView>
-
-</LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

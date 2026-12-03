@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_white"
+    android:fillViewport="true"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="24dp">
+
+        <!-- Заголовок -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Heading1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Создание мероприятия"
+                android:textColor="@color/color_charcoal"/>
+
+            <ImageButton
+                android:id="@+id/btnClose"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_close"
+                android:contentDescription="Закрыть"/>
+
+        </LinearLayout>
+
+        <!-- Название -->
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Название"
+            android:textColor="@color/color_dark_gray"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/color_background_light_gray"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="0dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEventTitle"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:hint="Новое мероприятие"
+                android:paddingHorizontal="16dp"
+                android:textSize="16sp"
+                android:textColor="@color/color_charcoal"
+                android:textColorHint="@color/color_placeholder_gray"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Описание -->
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Описание"
+            android:textColor="@color/color_dark_gray"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/color_background_light_gray"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="0dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEventDescription"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:gravity="top"
+                android:hint="Описание мероприятия"
+                android:padding="16dp"
+                android:textSize="14sp"
+                android:textColor="@color/color_charcoal"
+                android:textColorHint="@color/color_placeholder_gray"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Дата -->
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Дата"
+            android:textColor="@color/color_dark_gray"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/color_background_light_gray"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_calendar"
+            app:endIconTint="@color/color_accent_blue">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEventDate"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:focusable="false"
+                android:clickable="true"
+                android:background="@null"
+                android:hint="Выберите дату"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/color_charcoal"
+                android:textColorHint="@color/color_placeholder_gray"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Время начала -->
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Время начала"
+            android:textColor="@color/color_dark_gray"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/color_background_light_gray"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_clock"
+            app:endIconTint="@color/color_accent_blue">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etStartTime"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:focusable="false"
+                android:clickable="true"
+                android:background="@null"
+                android:hint="11:00"
+                android:paddingHorizontal="16dp"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Время окончания -->
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Время окончания"
+            android:textColor="@color/color_dark_gray"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/color_background_light_gray"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_clock"
+            app:endIconTint="@color/color_accent_blue">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEndTime"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:focusable="false"
+                android:clickable="true"
+                android:background="@null"
+                android:hint="12:00"
+                android:paddingHorizontal="16dp"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Место проведения -->
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Место проведения"
+            android:textColor="@color/color_dark_gray"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/color_background_light_gray"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_map_marker"
+            app:endIconTint="@color/color_accent_blue">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEventLocation"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:hint="Адрес"
+                android:paddingHorizontal="16dp"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Видимость -->
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Опубликовать"
+            android:textColor="@color/color_dark_gray"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.ExposedDropdownMenu"
+            app:boxBackgroundColor="@color/color_background_light_gray"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="0dp">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/actvVisibility"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:inputType="none"
+                android:paddingHorizontal="16dp"
+                android:text="Личный календарь"
+                android:textColor="@color/color_charcoal"
+                android:textSize="14sp"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Фотография -->
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Фотография мероприятия"
+            android:textColor="@color/color_dark_gray"/>
+
+        <FrameLayout
+            android:id="@+id/btnAddPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_image_picker">
+
+            <ImageView
+                android:id="@+id/ivEventPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone"/>
+
+            <LinearLayout
+                android:id="@+id/layoutPhotoPlaceholder"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_users"
+                    android:tint="@color/color_accent_blue"/>
+
+                <TextView
+                    style="@style/Body14Light"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Добавить фотографию"
+                    android:textColor="@color/color_accent_blue"/>
+
+                <TextView
+                    style="@style/Body12Light"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Нажмите, чтобы выбрать изображение"
+                    android:textColor="@color/color_gray"/>
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <!-- Создать -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCreateEvent"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="28dp"
+            android:text="Создать"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textColor="@color/color_white"
+            app:backgroundTint="@color/color_accent_blue"
+            app:cornerRadius="10dp"
+            app:elevation="0dp"/>
+
+        <!-- Отмена -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancel"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:text="Отмена"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textColor="@color/color_accent_blue"
+            app:backgroundTint="@color/color_background_light_gray"
+            app:cornerRadius="10dp"
+            app:elevation="0dp"/>
+
+    </LinearLayout>
+
+</ScrollView>

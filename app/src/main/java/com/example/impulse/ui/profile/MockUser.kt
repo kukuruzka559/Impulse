@@ -5,6 +5,7 @@ import com.example.impulse.R
 import com.example.impulse.data.model.Event
 import com.example.impulse.data.model.News
 import com.example.impulse.data.model.User
+import com.example.impulse.data.repository.EventRepository.getAllEvents
 
 object MockUser {
 
@@ -59,30 +60,32 @@ object MockUser {
             friend1
         ),
 
-        events = listOf(
-            Event(
-                title = "Рождественский благотворительный концерт",
-                description = "Встреча, где через живопись, письмо или музыку мы прославляем Творца и открываем свои таланты.",
-                date = "10 Ноября",
-                time = "10:10",
-                authorName = "Антон Горкин",
-                authorAvatar = R.drawable.avatar_anton,
-                image = R.drawable.event_placeholder,
-                address = "ул. Кого-нибудь 45",
-                participants = 256
-            ),
-            Event(
-                title = "Помощь животным в приюте",
-                description = "Волонтёрская встреча. Поможем животным и пообщаемся с сотрудниками приюта.",
-                date = "15 Ноября",
-                time = "12:00",
-                authorName = "Антон Горкин",
-                authorAvatar = R.drawable.avatar_anton,
-                image = R.drawable.event_placeholder,
-                address = "ул. Лесная 5",
-                participants = 84
-            )
-        ),
+        events = getAllEvents(),
+
+//        events = listOf(
+//            Event(
+//                title = "Рождественский благотворительный концерт",
+//                description = "Встреча, где через живопись, письмо или музыку мы прославляем Творца и открываем свои таланты.",
+//                date = "10 Ноября",
+//                time = "10:10",
+//                authorName = "Антон Горкин",
+//                authorAvatar = R.drawable.avatar_anton,
+//                image = R.drawable.event_placeholder,
+//                address = "ул. Кого-нибудь 45",
+//                participants = 256
+//            ),
+//            Event(
+//                title = "Помощь животным в приюте",
+//                description = "Волонтёрская встреча. Поможем животным и пообщаемся с сотрудниками приюта.",
+//                date = "15 Ноября",
+//                time = "12:00",
+//                authorName = "Антон Горкин",
+//                authorAvatar = R.drawable.avatar_anton,
+//                image = R.drawable.event_placeholder,
+//                address = "ул. Лесная 5",
+//                participants = 84
+//            )
+//        ),
 
         news = listOf(
             News(

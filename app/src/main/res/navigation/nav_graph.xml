@@ -54,4 +54,15 @@
         android:name="com.example.impulse.ui.profile.ProfileFragment"
         android:label="Профиль" />
 
+
+    <fragment
+        android:id="@+id/createEventFragment"
+        android:name="com.example.impulse.ui.create_event.CreateEventFragment"
+        android:label="Создание мероприятия"/>
+
+    <action
+        android:id="@+id/action_calendarFragment_to_createEventFragment"
+        app:destination="@id/createEventFragment"/>
+
+
 </navigation>

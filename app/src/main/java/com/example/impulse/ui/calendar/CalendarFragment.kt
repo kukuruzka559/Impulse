@@ -1,60 +1,316 @@
+
 package com.example.impulse.ui.calendar
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
+import com.example.impulse.data.model.Event
+import com.example.impulse.data.repository.EventRepository
+import com.google.android.material.datepicker.MaterialDatePicker
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
+class CalendarFragment : Fragment(R.layout.fragment_calendar) {
 
-/**
- * A simple [Fragment] subclass.
- * Use the [CalendarFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
-class CalendarFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
+    private lateinit var rvCalendar: RecyclerView
+    private lateinit var tvSelectedMonth: TextView
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
+    private lateinit var calendarAdapter: CalendarAdapter
+
+    private var selectedDate = Calendar.getInstance()
+
+    private val today = Calendar.getInstance()
+
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?
+    ) {
+        super.onViewCreated(view, savedInstanceState)
+
+        rvCalendar = view.findViewById(R.id.rvCalendar)
+        tvSelectedMonth = view.findViewById(R.id.tvSelectedMonth)
+
+        setupRecyclerView()
+        setupDatePicker()
+        setupAddButton()
+        setupScrollListener()
+
+        refreshCalendar(scrollToSelectedDate = true)
+    }
+
+    private fun setupRecyclerView() {
+
+        calendarAdapter = CalendarAdapter()
+
+        rvCalendar.layoutManager =
+            LinearLayoutManager(requireContext())
+
+        rvCalendar.adapter = calendarAdapter
+    }
+
+    private fun setupDatePicker() {
+
+        tvSelectedMonth.setOnClickListener {
+            showDatePicker()
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_calendar, container, false)
+    private fun showDatePicker() {
+
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText("Выберите дату")
+            .setSelection(toUtcDate(selectedDate))
+            .build()
+
+        picker.addOnPositiveButtonClickListener { selection ->
+
+            val utcCalendar = Calendar.getInstance(
+                TimeZone.getTimeZone("UTC")
+            ).apply {
+                timeInMillis = selection
+            }
+
+            selectedDate = Calendar.getInstance().apply {
+                set(
+                    utcCalendar.get(Calendar.YEAR),
+                    utcCalendar.get(Calendar.MONTH),
+                    utcCalendar.get(Calendar.DAY_OF_MONTH),
+                    0, 0, 0
+                )
+                set(Calendar.MILLISECOND, 0)
+            }
+
+            refreshCalendar(scrollToSelectedDate = true)
+        }
+
+        picker.show(
+            parentFragmentManager,
+            "CALENDAR_DATE_PICKER"
+        )
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment CalendarFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            CalendarFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
+    private fun toUtcDate(calendar: Calendar): Long {
+
+        return Calendar.getInstance(
+            TimeZone.getTimeZone("UTC")
+        ).apply {
+            clear()
+
+            set(
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+            )
+        }.timeInMillis
+    }
+
+    private fun setupAddButton() {
+
+        requireView()
+            .findViewById<View>(R.id.btnAddEvent)
+            .setOnClickListener {
+
+                findNavController().navigate(
+                    R.id.action_calendarFragment_to_createEventFragment
+                )
+            }
+    }
+
+    private fun setupScrollListener() {
+
+        rvCalendar.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+
+                override fun onScrolled(
+                    recyclerView: RecyclerView,
+                    dx: Int,
+                    dy: Int
+                ) {
+                    super.onScrolled(recyclerView, dx, dy)
+
+                    val layoutManager =
+                        recyclerView.layoutManager as LinearLayoutManager
+
+                    val position =
+                        layoutManager.findFirstVisibleItemPosition()
+
+                    if (position != RecyclerView.NO_POSITION) {
+                        updateHeader(position)
+                    }
                 }
             }
+        )
+    }
+
+    private fun updateHeader(position: Int) {
+
+        val item = calendarAdapter.getItem(position)
+            ?: return
+
+        val calendar = when (item) {
+
+            is CalendarListItem.Day -> {
+                Calendar.getInstance().apply {
+                    timeInMillis = item.dateMillis
+                }
+            }
+
+            is CalendarListItem.Month -> {
+                Calendar.getInstance().apply {
+                    set(Calendar.YEAR, item.year)
+                    set(Calendar.MONTH, item.month)
+                }
+            }
+
+            is CalendarListItem.Year -> {
+                return
+            }
+        }
+
+        val formatter = SimpleDateFormat(
+            "LLLL, yyyy",
+            Locale("ru")
+        )
+
+        tvSelectedMonth.text = formatter
+            .format(calendar.time)
+            .replaceFirstChar { it.uppercase() }
+    }
+
+    private fun refreshCalendar(
+        scrollToSelectedDate: Boolean = false
+    ) {
+
+        val events = EventRepository.getAllEvents()
+
+        val items = buildCalendarItems(events)
+
+        calendarAdapter.submitList(items)
+
+        if (scrollToSelectedDate) {
+            scrollToDate()
+        }
+    }
+
+    private fun buildCalendarItems(
+        events: List<Event>
+    ): List<CalendarListItem> {
+
+        val result = mutableListOf<CalendarListItem>()
+
+        val startCalendar = selectedDate.clone() as Calendar
+
+        startCalendar.set(Calendar.DAY_OF_MONTH, 1)
+        startCalendar.set(Calendar.HOUR_OF_DAY, 0)
+        startCalendar.set(Calendar.MINUTE, 0)
+        startCalendar.set(Calendar.SECOND, 0)
+        startCalendar.set(Calendar.MILLISECOND, 0)
+
+        var previousYear = -1
+
+        // Показываем 12 месяцев, начиная с выбранного
+        for (monthOffset in 0 until 12) {
+
+            val monthCalendar =
+                startCalendar.clone() as Calendar
+
+            monthCalendar.add(Calendar.MONTH, monthOffset)
+
+            val year = monthCalendar.get(Calendar.YEAR)
+            val month = monthCalendar.get(Calendar.MONTH)
+
+            if (year != previousYear) {
+
+                result.add(
+                    CalendarListItem.Year(year)
+                )
+
+                previousYear = year
+            }
+
+            result.add(
+                CalendarListItem.Month(year, month)
+            )
+
+            val daysInMonth =
+                monthCalendar.getActualMaximum(
+                    Calendar.DAY_OF_MONTH
+                )
+
+            for (day in 1..daysInMonth) {
+
+                val dayCalendar =
+                    monthCalendar.clone() as Calendar
+
+                dayCalendar.set(Calendar.DAY_OF_MONTH, day)
+
+                dayCalendar.set(Calendar.HOUR_OF_DAY, 0)
+                dayCalendar.set(Calendar.MINUTE, 0)
+                dayCalendar.set(Calendar.SECOND, 0)
+                dayCalendar.set(Calendar.MILLISECOND, 0)
+
+                val dayStart = dayCalendar.timeInMillis
+
+                val nextDay = dayCalendar.clone() as Calendar
+                nextDay.add(Calendar.DAY_OF_MONTH, 1)
+
+                val dayEnd = nextDay.timeInMillis
+
+                val dayEvents = events
+                    .filter { event ->
+                        event.startAtMillis < dayEnd &&
+                                event.endAtMillis > dayStart
+                    }
+                    .sortedBy { it.startAtMillis }
+
+                result.add(
+                    CalendarListItem.Day(
+                        dateMillis = dayStart,
+                        events = dayEvents
+                    )
+                )
+            }
+        }
+
+        return result
+    }
+
+    private fun scrollToDate() {
+
+        val targetTime = selectedDate.timeInMillis
+
+        val position = (0 until calendarAdapter.itemCount)
+            .firstOrNull { index ->
+
+                val item = calendarAdapter.getItem(index)
+
+                item is CalendarListItem.Day &&
+                        item.dateMillis == targetTime
+            }
+
+        if (position != null) {
+
+            rvCalendar.post {
+                rvCalendar.scrollToPosition(position)
+                updateHeader(position)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        // После возвращения из создания мероприятия
+        // заново получаем данные из общего хранилища
+        if (::calendarAdapter.isInitialized) {
+            refreshCalendar()
+        }
     }
 }

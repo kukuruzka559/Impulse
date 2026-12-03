@@ -41,16 +41,16 @@ class EventAdapter(
         val event = events[position]
         val binding = holder.binding
 
-        binding.ivEventImage.setImageResource(event.image)
+//        binding.ivEventImage.setImageResource(event.image)
         binding.tvEventTitle.text = event.title
         binding.tvEventDescription.text = event.description
-        binding.tvEventDate.text = event.date
-        binding.tvEventTime.text = event.time
+        binding.tvEventDate.text = "Ноябрь 10";
+        binding.tvEventTime.text = "10 00";
         binding.tvAuthorName.text = event.authorName
-        binding.ivAuthorAvatar.setImageResource(event.authorAvatar)
-        binding.tvEventAddress.text = event.address
+//        binding.ivAuthorAvatar.setImageResource()
+        binding.tvEventAddress.text = event.location
         binding.tvParticipants.text =
-            "${event.participants} участников"
+            "${event.participantsCount} участников"
 
 
         binding.btnEditEvent.visibility =
