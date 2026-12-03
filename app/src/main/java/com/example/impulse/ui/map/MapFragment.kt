@@ -3,11 +3,17 @@ package com.example.impulse.ui.map
 
 import android.os.Bundle
 import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.impulse
 
 .R
+import com.example.impulse.data.model.Event
+import com.example.impulse.data.repository.EventRepository
 import com.example.impulse
 
 .databinding.FragmentMapBinding
@@ -16,6 +22,10 @@ import com.yandex.mapkit.map.CameraPosition
 import com.yandex.mapkit.map.MapObjectTapListener
 import com.yandex.runtime.image.ImageProvider
 import java.lang.ref.WeakReference
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.Locale.getDefault
 
 class MapFragment : Fragment(R.layout.fragment_map) {
 
@@ -29,6 +39,13 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         val latitude: Double,
         val longitude: Double
     )
+
+
+    private var selectedEventCard: View? = null
+    private var cardVisible = false
+    private var dragStartY = 0f
+    private var cardStartTranslationY = 0f
+
 
     private val events = listOf(
         MapEvent(
@@ -98,6 +115,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                     Toast.LENGTH_SHORT
                 ).show()
 
+                showEventCard()
+
                 true
             }
 
@@ -121,4 +140,40 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         _binding = null
         super.onDestroyView()
     }
+
+
+
+    private fun showEventCard() {
+        val event = EventRepository.getAllEvents().firstOrNull() ?: return
+
+        val card = requireView().findViewById<FrameLayout>(R.id.mapEventCard)
+        val container = card.findViewById<LinearLayout>(R.id.eventCardContainer)
+
+        // Не создаём карточку повторно
+        if (selectedEventCard == null) {
+            val eventView = layoutInflater.inflate(
+                R.layout.item_event,
+                container,
+                false
+            )
+
+            container.addView(eventView)
+            selectedEventCard = eventView
+
+            // Здесь используй существующий метод заполнения карточки
+//            bindEvent(eventView, event)
+        }
+
+        card.visibility = View.VISIBLE
+        card.translationY = card.height.toFloat().coerceAtLeast(1f)
+
+        card.animate()
+            .translationY(0f)
+            .setDuration(250)
+            .start()
+
+        cardVisible = true
+    }
+
+
 }

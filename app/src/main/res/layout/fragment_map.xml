@@ -59,15 +59,21 @@
     </com.google.android.material.card.MaterialCardView>
 
     <!-- Карточка выбранного мероприятия -->
+<!--    <include-->
+<!--        android:id="@+id/mapEventCard"-->
+<!--        layout="@layout/item_event"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:layout_gravity="bottom"-->
+<!--        android:layout_marginStart="12dp"-->
+<!--        android:layout_marginEnd="12dp"-->
+<!--        android:layout_marginBottom="12dp"-->
+<!--        android:visibility="gone" />-->
+
     <include
-        android:id="@+id/mapEventCard"
         layout="@layout/view_map_event_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="12dp"
-        android:visibility="gone" />
+        android:layout_gravity="bottom" />
 
 </FrameLayout>

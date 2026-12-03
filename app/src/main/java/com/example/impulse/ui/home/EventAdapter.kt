@@ -4,12 +4,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.impulse
-
-.data.model.Event
-import com.example.impulse
-
-.databinding.ItemEventBinding
+import com.example.impulse.data.model.Event
+import com.example.impulse.databinding.ItemEventBinding
 
 class EventAdapter(
     private val events: List<Event>,
