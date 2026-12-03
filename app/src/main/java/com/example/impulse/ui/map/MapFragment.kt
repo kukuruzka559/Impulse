@@ -75,7 +75,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         // Загружаем изображение маркера
         val markerImage = ImageProvider.fromResource(
             requireContext(),
-            R.drawable.ic_map_marker
+            R.drawable.ic_map_marker_png
         )
 
         // Добавляем мероприятия
