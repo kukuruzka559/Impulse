@@ -1,55 +1,26 @@
 package com.example.impulse.ui.chat
 
-
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.impulse
-
-.R
-import com.example.impulse
-
-.adapter.ChatAdapter
-import com.example.impulse
-
-.data.model.Chat
-import com.example.impulse
-
-.databinding.FragmentChatBinding
+import com.example.impulse.R
+import com.example.impulse.adapter.ChatAdapter
+import com.example.impulse.data.model.Chat
+import com.example.impulse.data.repository.ChatRepository
+import com.example.impulse.databinding.FragmentChatBinding
+import com.google.android.material.tabs.TabLayout
 
 class ChatFragment : Fragment(R.layout.fragment_chat) {
 
     private var _binding: FragmentChatBinding? = null
     private val binding get() = _binding!!
 
-    private val groups = listOf(
-        Chat(
-            "Название",
-            "Ежедневная порция Слова: как небольшой стих из Притч может...",
-            "ПН"
-        ),
-        Chat(
-            "Волонтёры Минска",
-            "Обсуждение предстоящих мероприятий",
-            "ВТ"
-        )
-    )
-
-    private val personalChats = listOf(
-        Chat(
-            "Антон Горкин",
-            "Привет! Увидимся на мероприятии?",
-            "СР"
-        ),
-        Chat(
-            "Мария Иванова",
-            "Спасибо за помощь!",
-            "ЧТ"
-        )
-    )
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?
+    ) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentChatBinding.bind(view)
@@ -57,34 +28,64 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         binding.chatsRecyclerView.layoutManager =
             LinearLayoutManager(requireContext())
 
-        binding.chatsRecyclerView.adapter =
-            ChatAdapter(groups)
-
         binding.chatTabs.addOnTabSelectedListener(
-            object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
+            object : TabLayout.OnTabSelectedListener {
 
-                override fun onTabSelected(
-                    tab: com.google.android.material.tabs.TabLayout.Tab
-                ) {
-                    val chats = if (tab.position == 0) {
-                        groups
-                    } else {
-                        personalChats
-                    }
-
-                    binding.chatsRecyclerView.adapter =
-                        ChatAdapter(chats)
+                override fun onTabSelected(tab: TabLayout.Tab) {
+                    showChats(
+                        if (tab.position == 0) {
+                            ChatRepository.groups
+                        } else {
+                            ChatRepository.personalChats
+                        }
+                    )
                 }
 
-                override fun onTabUnselected(
-                    tab: com.google.android.material.tabs.TabLayout.Tab
-                ) {}
+                override fun onTabUnselected(tab: TabLayout.Tab) {}
 
-                override fun onTabReselected(
-                    tab: com.google.android.material.tabs.TabLayout.Tab
-                ) {}
+                override fun onTabReselected(tab: TabLayout.Tab) {}
             }
         )
+
+        binding.newChatButton.setOnClickListener {
+            findNavController().navigate(
+                R.id.action_chatFragment_to_newMessageFragment
+            )
+        }
+
+        refreshChats()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshChats()
+    }
+
+    private fun refreshChats() {
+        if (_binding == null) return
+
+        val chats = if (binding.chatTabs.selectedTabPosition == 0) {
+            ChatRepository.groups
+        } else {
+            ChatRepository.personalChats
+        }
+
+        showChats(chats)
+    }
+
+    private fun showChats(chats: List<Chat>) {
+        binding.chatsRecyclerView.adapter =
+            ChatAdapter(chats) { chat ->
+
+                val bundle = Bundle().apply {
+                    putString("chatTitle", chat.title)
+                }
+
+                findNavController().navigate(
+                    R.id.action_chatFragment_to_conversationFragment,
+                    bundle
+                )
+            }
     }
 
     override fun onDestroyView() {
@@ -92,4 +93,3 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         _binding = null
     }
 }
-

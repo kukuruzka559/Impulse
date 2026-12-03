@@ -7,7 +7,8 @@ import com.example.impulse.data.model.Chat
 import com.example.impulse.databinding.ItemChatBinding
 
 class ChatAdapter(
-    private val chats: List<Chat>
+    private val chats: List<Chat>,
+    private val onClick: (Chat) -> Unit
 ) : RecyclerView.Adapter<ChatAdapter.ChatViewHolder>() {
 
     inner class ChatViewHolder(
@@ -23,6 +24,7 @@ class ChatAdapter(
             parent,
             false
         )
+
         return ChatViewHolder(binding)
     }
 
@@ -36,6 +38,10 @@ class ChatAdapter(
             chatTitle.text = chat.title
             chatLastMessage.text = chat.lastMessage
             chatDate.text = chat.date
+
+            root.setOnClickListener {
+                onClick(chat)
+            }
         }
     }
 
