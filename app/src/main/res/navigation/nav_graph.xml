@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <navigation
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -22,7 +23,7 @@
         android:name="com.example.impulse.ui.auth.ProfileSetupFragment"
         android:label="Настройка профиля" />
 
-    <!-- Основное приложение -->
+    <!-- Основные экраны -->
 
     <fragment
         android:id="@+id/mapFragment"
@@ -32,7 +33,13 @@
     <fragment
         android:id="@+id/calendarFragment"
         android:name="com.example.impulse.ui.calendar.CalendarFragment"
-        android:label="Календарь" />
+        android:label="Календарь">
+
+        <action
+            android:id="@+id/action_calendarFragment_to_createEventFragment"
+            app:destination="@id/createEventFragment" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/homeFragment"
@@ -45,24 +52,76 @@
         android:label="Новости" />
 
     <fragment
-        android:id="@+id/chatFragment"
-        android:name="com.example.impulse.ui.chat.ChatFragment"
-        android:label="Чат" />
-
-    <fragment
         android:id="@+id/profileFragment"
         android:name="com.example.impulse.ui.profile.ProfileFragment"
         android:label="Профиль" />
 
+    <!-- Мероприятия -->
 
     <fragment
         android:id="@+id/createEventFragment"
         android:name="com.example.impulse.ui.create_event.CreateEventFragment"
-        android:label="Создание мероприятия"/>
+        android:label="Создание мероприятия" />
 
-    <action
-        android:id="@+id/action_calendarFragment_to_createEventFragment"
-        app:destination="@id/createEventFragment"/>
+    <!-- Чаты -->
 
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.example.impulse.ui.chat.ChatFragment"
+        android:label="Чат">
+
+        <action
+            android:id="@+id/action_chatFragment_to_newMessageFragment"
+            app:destination="@id/newMessageFragment" />
+
+        <action
+            android:id="@+id/action_chatFragment_to_conversationFragment"
+            app:destination="@id/conversationFragment" />
+
+    </fragment>
+
+    <!-- Новое сообщение -->
+
+    <fragment
+        android:id="@+id/newMessageFragment"
+        android:name="com.example.impulse.ui.chat.NewMessageFragment"
+        android:label="Новое сообщение">
+
+        <action
+            android:id="@+id/action_newMessageFragment_to_createGroupFragment"
+            app:destination="@id/createGroupFragment" />
+
+        <action
+            android:id="@+id/action_newMessageFragment_to_conversationFragment"
+            app:destination="@id/conversationFragment" />
+
+    </fragment>
+
+    <!-- Выбор участников группы -->
+
+    <fragment
+        android:id="@+id/createGroupFragment"
+        android:name="com.example.impulse.ui.chat.CreateGroupFragment"
+        android:label="Создать группу">
+
+        <action
+            android:id="@+id/action_createGroupFragment_to_createGroupDetailsFragment"
+            app:destination="@id/createGroupDetailsFragment" />
+
+    </fragment>
+
+    <!-- Информация о группе -->
+
+    <fragment
+        android:id="@+id/createGroupDetailsFragment"
+        android:name="com.example.impulse.ui.chat.CreateGroupDetailsFragment"
+        android:label="Информация о группе" />
+
+    <!-- Переписка -->
+
+    <fragment
+        android:id="@+id/conversationFragment"
+        android:name="com.example.impulse.ui.chat.ConversationFragment"
+        android:label="Сообщения" />
 
 </navigation>
