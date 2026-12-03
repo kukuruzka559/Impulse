@@ -44,7 +44,7 @@ class NewsAdapter(
 
             ivNewsImage.setImageResource(news.imageRes)
 
-            ivEditNews.visibility = if (showEditButton) {
+            btnEditNews.visibility = if (showEditButton) {
                 View.VISIBLE
             } else {
                 View.GONE
