@@ -112,6 +112,9 @@
 
     <!-- Информация о группе -->
 
+
+
+<!--    rtbtesrbtrsbnrstnbrstnrns-->
     <fragment
         android:id="@+id/createGroupDetailsFragment"
         android:name="com.example.impulse.ui.chat.CreateGroupDetailsFragment"
