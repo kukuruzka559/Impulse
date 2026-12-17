@@ -9,6 +9,7 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
 import com.example.impulse.data.model.Event
@@ -25,7 +26,7 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
 
     private var _binding: FragmentCreateEventBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: CreateEventViewModel by androidx.fragment.app.viewModels()
+    private val viewModel: CreateEventViewModel by viewModels()
 
     private var selectedDate = Calendar.getInstance()
 

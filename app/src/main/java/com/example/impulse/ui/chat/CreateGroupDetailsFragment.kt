@@ -3,6 +3,7 @@ package com.example.impulse.ui.chat
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentCreateGroupDetailsBinding
@@ -10,7 +11,7 @@ import com.example.impulse.databinding.FragmentCreateGroupDetailsBinding
 class CreateGroupDetailsFragment :
     Fragment(R.layout.fragment_create_group_details) {
 
-    private val viewModel: ChatViewModel by androidx.fragment.app.viewModels()
+    private val viewModel: ChatViewModel by viewModels()
 
     private var _binding: FragmentCreateGroupDetailsBinding? = null
     private val binding get() = _binding!!

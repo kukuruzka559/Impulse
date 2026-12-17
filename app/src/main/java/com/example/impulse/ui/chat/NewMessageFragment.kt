@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
@@ -14,7 +15,7 @@ class NewMessageFragment : Fragment(R.layout.fragment_new_message) {
 
     private var _binding: FragmentNewMessageBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ChatViewModel by androidx.fragment.app.viewModels()
+    private val viewModel: ChatViewModel by viewModels()
 
     override fun onViewCreated(
         view: View,

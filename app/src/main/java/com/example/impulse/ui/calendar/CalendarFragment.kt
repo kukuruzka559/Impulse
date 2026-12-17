@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -26,7 +27,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     private var selectedDate = Calendar.getInstance()
 
     private val today = Calendar.getInstance()
-    private val viewModel: CalendarViewModel by androidx.fragment.app.viewModels()
+    private val viewModel: CalendarViewModel by viewModels()
 
     override fun onViewCreated(
         view: View,

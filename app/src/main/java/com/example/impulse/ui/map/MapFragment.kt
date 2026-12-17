@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import com.example.impulse.R
 import com.example.impulse.data.model.Event
 import com.example.impulse.databinding.FragmentMapBinding
@@ -26,7 +27,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: MapViewModel by androidx.fragment.app.viewModels()
+    private val viewModel: MapViewModel by viewModels()
 
     private val tapListeners = mutableListOf<MapObjectTapListener>()
 
