@@ -95,8 +95,18 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 Log.e("NAV_DEBUG", "ОШИБКА перехода: ${e.message}") } } else { Log.d("NAV_DEBUG", "Мы уже на profileFragment, переход не нужен") } }
 
+        binding.settingsButton.setOnClickListener {
+            navController.navigate(R.id.settingsFragment)
+        }
+
         navController.addOnDestinationChangedListener {
                 _, destination, _ ->
+
+            val profileUserId = navController.currentBackStackEntry?.arguments
+                ?.getLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, -1L) ?: -1L
+            val isOwnProfile = destination.id == R.id.profileFragment && profileUserId <= 0L
+            binding.avatar.visibility = if (isOwnProfile) View.GONE else View.VISIBLE
+            binding.settingsButton.visibility = if (isOwnProfile) View.VISIBLE else View.GONE
 
             val isAuthScreen = destination.id in setOf(
                 R.id.loginFragment,

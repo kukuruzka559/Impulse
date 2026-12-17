@@ -70,6 +70,11 @@
             android:defaultValue="-1L" />
     </fragment>
 
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.example.impulse.ui.settings.SettingsFragment"
+        android:label="Настройки аккаунта" />
+
     <!-- Мероприятия -->
 
     <fragment
