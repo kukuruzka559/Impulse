@@ -7,14 +7,13 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
 import com.example.impulse.data.model.Event
-import com.example.impulse.data.model.UpcomingEvent
-import com.example.impulse.data.repository.EventRepository.getAllEvents
 import com.example.impulse.databinding.FragmentHomeBinding
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+    private val viewModel: HomeViewModel by androidx.fragment.app.viewModels()
 
     override fun onViewCreated(
         view: View,
@@ -30,33 +29,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun setupUpcomingEvents() {
 
-        val upcomingEvents = listOf(
-            UpcomingEvent(
-                "ПН, 26 Ноября",
-                "Уборка листьев",
-                "9:00 - 11:00"
-            ),
-            UpcomingEvent(
-                "ПН, 26 Ноября",
-                "Уборка листьев",
-                "9:00 - 11:00"
-            ),
-            UpcomingEvent(
-                "ВТ, 27 Ноября",
-                "Помощь животным",
-                "12:00 - 14:00"
-            ),
-            UpcomingEvent(
-                "СР, 28 Ноября",
-                "Благотворительная акция",
-                "15:00 - 17:00"
-            ),
-            UpcomingEvent(
-                "ЧТ, 29 Ноября",
-                "Сбор вещей",
-                "10:00 - 12:00"
-            )
-        )
+        val upcomingEvents = viewModel.getUpcomingEvents()
 
         binding.rvUpcomingEvents.apply {
             layoutManager = LinearLayoutManager(
@@ -72,7 +45,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun setupEvents() {
-        val events = getAllEvents()
+        val events = viewModel.getEvents()
 
 //        val events = listOf(
 //

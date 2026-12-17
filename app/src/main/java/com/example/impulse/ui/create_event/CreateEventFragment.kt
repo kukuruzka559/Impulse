@@ -11,9 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
-import com.example.impulse.ui.profile.MockUser
 import com.example.impulse.data.model.Event
-import com.example.impulse.data.repository.EventRepository
 import com.example.impulse.databinding.FragmentCreateEventBinding
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
@@ -27,6 +25,7 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
 
     private var _binding: FragmentCreateEventBinding? = null
     private val binding get() = _binding!!
+    private val viewModel: CreateEventViewModel by androidx.fragment.app.viewModels()
 
     private var selectedDate = Calendar.getInstance()
 
@@ -311,10 +310,10 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
             return
         }
 
-        val user = MockUser.currentUser
+        val user = viewModel.getCurrentUser()
 
         val event = Event(
-            id = EventRepository.generateId(),
+            id = viewModel.generateId(),
             title = title,
             description = description,
             authorId = user.id,
@@ -327,7 +326,7 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
             imageUri = selectedImageUri?.toString()
         )
 
-        EventRepository.addEvent(event)
+        viewModel.addEvent(event)
 
         Toast.makeText(
             requireContext(),

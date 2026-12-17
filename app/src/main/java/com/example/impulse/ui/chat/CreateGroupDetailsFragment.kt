@@ -5,11 +5,12 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
-import com.example.impulse.data.repository.ChatRepository
 import com.example.impulse.databinding.FragmentCreateGroupDetailsBinding
 
 class CreateGroupDetailsFragment :
     Fragment(R.layout.fragment_create_group_details) {
+
+    private val viewModel: ChatViewModel by androidx.fragment.app.viewModels()
 
     private var _binding: FragmentCreateGroupDetailsBinding? = null
     private val binding get() = _binding!!
@@ -57,7 +58,7 @@ class CreateGroupDetailsFragment :
                 return@setOnClickListener
             }
 
-            ChatRepository.addGroup(title, description)
+            viewModel.addGroup(title, description)
 
             findNavController().popBackStack(
                 R.id.chatFragment,

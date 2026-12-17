@@ -6,7 +6,6 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
-import com.example.impulse.data.mock.MockNews
 import com.example.impulse.databinding.FragmentProfileBinding
 import com.example.impulse.ui.home.EventAdapter
 import com.example.impulse.ui.news.NewsAdapter
@@ -16,7 +15,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
 
-    private val user = MockUser.currentUser
+    private val viewModel: ProfileViewModel by androidx.fragment.app.viewModels()
+    private val user get() = viewModel.getUser()
 
     override fun onViewCreated(
         view: View,
@@ -89,7 +89,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 //    }
 
     private fun setupNews() {
-        val userNews = MockNews.getNewsByAuthor(user.id)
+        val userNews = viewModel.getNews(user.id)
 
         binding.rvProfileNews.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -108,7 +108,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         binding.rvProfileEvents.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = EventAdapter(
-                events = user.events,
+                events = viewModel.getEvents(user.id),
                 showEditButton = true
             )
             setHasFixedSize(false)

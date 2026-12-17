@@ -6,9 +6,8 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
-import com.example.impulse.adapter.ChatAdapter
+import com.example.impulse.ui.chat.adapter.ChatAdapter
 import com.example.impulse.data.model.Chat
-import com.example.impulse.data.repository.ChatRepository
 import com.example.impulse.databinding.FragmentChatBinding
 import com.google.android.material.tabs.TabLayout
 
@@ -16,6 +15,7 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
 
     private var _binding: FragmentChatBinding? = null
     private val binding get() = _binding!!
+    private val viewModel: ChatViewModel by androidx.fragment.app.viewModels()
 
     override fun onViewCreated(
         view: View,
@@ -34,9 +34,9 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
                 override fun onTabSelected(tab: TabLayout.Tab) {
                     showChats(
                         if (tab.position == 0) {
-                            ChatRepository.groups
+                            viewModel.getGroups()
                         } else {
-                            ChatRepository.personalChats
+                            viewModel.getPersonalChats()
                         }
                     )
                 }
@@ -65,9 +65,9 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         if (_binding == null) return
 
         val chats = if (binding.chatTabs.selectedTabPosition == 0) {
-            ChatRepository.groups
+            viewModel.getGroups()
         } else {
-            ChatRepository.personalChats
+            viewModel.getPersonalChats()
         }
 
         showChats(chats)

@@ -6,13 +6,13 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
-import com.example.impulse.data.mock.MockNews
 import com.example.impulse.databinding.FragmentNewsBinding
 
 class NewsFragment : Fragment(R.layout.fragment_news) {
 
     private var _binding: FragmentNewsBinding? = null
     private val binding get() = _binding!!
+    private val viewModel: NewsViewModel by androidx.fragment.app.viewModels()
 
     override fun onViewCreated(
         view: View,
@@ -29,7 +29,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         binding.rvNews.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = NewsAdapter(
-                newsList = MockNews.allNews,
+                newsList = viewModel.getNews(),
                 showEditButton = false
             )
             setHasFixedSize(false)

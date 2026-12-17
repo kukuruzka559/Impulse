@@ -6,8 +6,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
-import com.example.impulse.adapter.ContactAdapter
-import com.example.impulse.data.repository.ContactRepository
+import com.example.impulse.ui.chat.adapter.ContactAdapter
 import com.example.impulse.databinding.FragmentCreateGroupBinding
 
 class CreateGroupFragment : Fragment(R.layout.fragment_create_group) {
@@ -16,6 +15,7 @@ class CreateGroupFragment : Fragment(R.layout.fragment_create_group) {
     private val binding get() = _binding!!
 
     private lateinit var adapter: ContactAdapter
+    private val viewModel: ChatViewModel by androidx.fragment.app.viewModels()
 
     override fun onViewCreated(
         view: View,
@@ -26,7 +26,7 @@ class CreateGroupFragment : Fragment(R.layout.fragment_create_group) {
         _binding = FragmentCreateGroupBinding.bind(view)
 
         adapter = ContactAdapter(
-            ContactRepository.contacts,
+            viewModel.getContacts(),
             selectionMode = true
         ) { _, _ ->
             binding.selectedCount.text =

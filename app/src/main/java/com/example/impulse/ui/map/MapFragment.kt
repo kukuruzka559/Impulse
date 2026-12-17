@@ -9,14 +9,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import com.example.impulse
-
-.R
+import com.example.impulse.R
 import com.example.impulse.data.model.Event
-import com.example.impulse.data.repository.EventRepository
-import com.example.impulse
-
-.databinding.FragmentMapBinding
+import com.example.impulse.databinding.FragmentMapBinding
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
 import com.yandex.mapkit.map.MapObjectTapListener
@@ -31,6 +26,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
+    private val viewModel: MapViewModel by androidx.fragment.app.viewModels()
 
     private val tapListeners = mutableListOf<MapObjectTapListener>()
 
@@ -144,7 +140,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
 
     private fun showEventCard() {
-        val event = EventRepository.getAllEvents().firstOrNull() ?: return
+        val event = viewModel.getEvents().firstOrNull() ?: return
 
         val card = requireView().findViewById<FrameLayout>(R.id.mapEventCard)
         val container = card.findViewById<LinearLayout>(R.id.eventCardContainer)

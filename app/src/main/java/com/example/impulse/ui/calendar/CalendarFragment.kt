@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
 import com.example.impulse.data.model.Event
-import com.example.impulse.data.repository.EventRepository
 import com.google.android.material.datepicker.MaterialDatePicker
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -27,6 +26,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     private var selectedDate = Calendar.getInstance()
 
     private val today = Calendar.getInstance()
+    private val viewModel: CalendarViewModel by androidx.fragment.app.viewModels()
 
     override fun onViewCreated(
         view: View,
@@ -188,7 +188,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         scrollToSelectedDate: Boolean = false
     ) {
 
-        val events = EventRepository.getAllEvents()
+        val events = viewModel.getEvents()
 
         val items = buildCalendarItems(events)
 

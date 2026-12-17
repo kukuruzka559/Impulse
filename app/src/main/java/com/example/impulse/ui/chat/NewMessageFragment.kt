@@ -7,14 +7,14 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
-import com.example.impulse.adapter.ContactAdapter
-import com.example.impulse.data.repository.ContactRepository
+import com.example.impulse.ui.chat.adapter.ContactAdapter
 import com.example.impulse.databinding.FragmentNewMessageBinding
 
 class NewMessageFragment : Fragment(R.layout.fragment_new_message) {
 
     private var _binding: FragmentNewMessageBinding? = null
     private val binding get() = _binding!!
+    private val viewModel: ChatViewModel by androidx.fragment.app.viewModels()
 
     override fun onViewCreated(
         view: View,
@@ -28,7 +28,7 @@ class NewMessageFragment : Fragment(R.layout.fragment_new_message) {
             LinearLayoutManager(requireContext())
 
         binding.contactsRecyclerView.adapter =
-            ContactAdapter(ContactRepository.contacts) { contact, _ ->
+            ContactAdapter(viewModel.getContacts()) { contact, _ ->
 
                 val bundle = Bundle().apply {
                     putString("chatTitle", contact.name)

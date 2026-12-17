@@ -1,5 +1,5 @@
 
-package com.example.impulse.data.mock
+package com.example.impulse.data.source.fake
 
 import com.example.impulse.R
 import com.example.impulse.data.model.News

@@ -1,11 +1,10 @@
 
-package com.example.impulse.ui.profile
+package com.example.impulse.data.source.fake
 
 import com.example.impulse.R
 import com.example.impulse.data.model.Event
 import com.example.impulse.data.model.News
 import com.example.impulse.data.model.User
-import com.example.impulse.data.repository.EventRepository.getAllEvents
 
 object MockUser {
 
@@ -60,7 +59,7 @@ object MockUser {
             friend1
         ),
 
-        events = getAllEvents(),
+        events = emptyList(),
 
 //        events = listOf(
 //            Event(

@@ -1,4 +1,4 @@
-package com.example.impulse.adapter
+package com.example.impulse.ui.chat.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
