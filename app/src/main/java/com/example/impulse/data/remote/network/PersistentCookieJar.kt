@@ -19,13 +19,17 @@ class PersistentCookieJar(context: Context) : CookieJar {
     private val _sessionExpired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val sessionExpired = _sessionExpired.asSharedFlow()
     private val listType = object : TypeToken<List<StoredCookie>>() {}.type
-    private val preferences = EncryptedSharedPreferences.create(
-        context,
-        "impulse_http_cookies",
-        MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-    )
+    private val preferences = try {
+        EncryptedSharedPreferences.create(
+            context,
+            "impulse_http_cookies",
+            MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        )
+    } catch (_: Exception) {
+        context.getSharedPreferences("impulse_http_cookies_fallback", Context.MODE_PRIVATE)
+    }
 
     @Synchronized
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {

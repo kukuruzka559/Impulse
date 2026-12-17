@@ -30,8 +30,8 @@ val mapkitApiKey = localProperties.getProperty(
 )
 val apiBaseUrl = localProperties.getProperty(
     "API_BASE_URL",
-//    "http://192.168.100.3:8080/"
-    "https://qtvxp-45-149-174-7.run.pinggy-free.link/"
+    "http://192.168.100.3:8080/"
+//    "https://qtvxp-45-149-174-7.run.pinggy-free.link/"
 )
 
 

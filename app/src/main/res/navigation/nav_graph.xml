@@ -4,7 +4,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/loginFragment">
+    app:startDestination="@+id/loginFragment">
 
     <!-- Авторизация -->
 
@@ -37,7 +37,7 @@
 
         <action
             android:id="@+id/action_calendarFragment_to_createEventFragment"
-            app:destination="@id/createEventFragment" />
+            app:destination="@+id/createEventFragment" />
 
     </fragment>
 
@@ -52,7 +52,7 @@
         android:label="Новости">
         <action
             android:id="@+id/action_newsFragment_to_createNewsFragment"
-            app:destination="@id/createNewsFragment" />
+            app:destination="@+id/createNewsFragment" />
     </fragment>
 
     <fragment
@@ -86,11 +86,11 @@
 
         <action
             android:id="@+id/action_chatFragment_to_newMessageFragment"
-            app:destination="@id/newMessageFragment" />
+            app:destination="@+id/newMessageFragment" />
 
         <action
             android:id="@+id/action_chatFragment_to_conversationFragment"
-            app:destination="@id/conversationFragment" />
+            app:destination="@+id/conversationFragment" />
 
     </fragment>
 
@@ -103,11 +103,11 @@
 
         <action
             android:id="@+id/action_newMessageFragment_to_createGroupFragment"
-            app:destination="@id/createGroupFragment" />
+            app:destination="@+id/createGroupFragment" />
 
         <action
             android:id="@+id/action_newMessageFragment_to_conversationFragment"
-            app:destination="@id/conversationFragment" />
+            app:destination="@+id/conversationFragment" />
 
     </fragment>
 
@@ -120,7 +120,7 @@
 
         <action
             android:id="@+id/action_createGroupFragment_to_createGroupDetailsFragment"
-            app:destination="@id/createGroupDetailsFragment" />
+            app:destination="@+id/createGroupDetailsFragment" />
 
     </fragment>
 
