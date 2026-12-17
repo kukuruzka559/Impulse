@@ -30,7 +30,7 @@ val mapkitApiKey = localProperties.getProperty(
 )
 val apiBaseUrl = localProperties.getProperty(
     "API_BASE_URL",
-    "http://10.0.2.2:8080/"
+    "http://192.168.100.3:8080/"
 )
 
 

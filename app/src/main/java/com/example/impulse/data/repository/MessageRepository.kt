@@ -24,7 +24,7 @@ class MessageRepository(
         val response = apiRequest(gson) { remote.messages.history(chatId) }
         val entities = response.content.orEmpty().map { it.toEntity(chatId) }
         local.database.withTransaction {
-            ensureUsers(entities.mapNotNull { it.senderId })
+            local.ensureUsers(entities.mapNotNull { it.senderId })
             local.messages.upsert(entities)
         }
     }
@@ -34,7 +34,7 @@ class MessageRepository(
         require(text.isNotEmpty()) { "Введите текст сообщения" }
         val entity = apiRequest(gson) { remote.messages.send(chatId, MessageRequestDto(content = text)) }.toEntity(chatId)
         local.database.withTransaction {
-            ensureUsers(listOfNotNull(entity.senderId))
+            local.ensureUsers(listOfNotNull(entity.senderId))
             local.messages.upsert(entity)
         }
         return entity.toDomain()

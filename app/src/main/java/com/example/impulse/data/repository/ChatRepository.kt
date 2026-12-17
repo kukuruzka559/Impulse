@@ -71,7 +71,7 @@ class ChatRepository(
 
     private suspend fun saveChats(items: List<com.example.impulse.data.local.entity.ChatEntity>, members: List<com.example.impulse.data.local.entity.ChatParticipantEntity>) {
         local.database.withTransaction {
-            ensureUsers(items.mapNotNull { it.creatorId } + members.map { it.userId })
+            local.ensureUsers(items.mapNotNull { it.creatorId } + members.map { it.userId })
             items.forEach { local.chats.clearParticipants(it.id) }
             local.chats.upsert(items)
             if (members.isNotEmpty()) local.chats.upsertParticipants(members)

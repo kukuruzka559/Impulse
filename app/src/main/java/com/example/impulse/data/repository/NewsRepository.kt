@@ -42,7 +42,7 @@ class NewsRepository(
         val response = apiRequest(gson) { remote.news.list() }
         val entities = response.content.orEmpty().map { it.toEntity() }
         local.database.withTransaction {
-            ensureUsers(entities.mapNotNull { it.authorId })
+            local.ensureUsers(entities.mapNotNull { it.authorId })
             local.news.clear()
             local.news.upsert(entities)
         }
@@ -52,7 +52,7 @@ class NewsRepository(
         val response = apiRequest(gson) { remote.news.authored(authorId) }
         val entities = response.content.orEmpty().map { it.toEntity() }
         local.database.withTransaction {
-            ensureUsers(entities.mapNotNull { it.authorId })
+            local.ensureUsers(entities.mapNotNull { it.authorId })
             local.news.upsert(entities)
         }
     }
@@ -60,7 +60,7 @@ class NewsRepository(
     suspend fun create(request: NewsRequestDto): News {
         val entity = apiRequest(gson) { remote.news.create(request) }.toEntity()
         local.database.withTransaction {
-            ensureUsers(listOfNotNull(entity.authorId))
+            local.ensureUsers(listOfNotNull(entity.authorId))
             local.news.upsert(entity)
         }
         return entity.toDomain(local.userName(entity.authorId))
@@ -69,7 +69,7 @@ class NewsRepository(
     suspend fun update(id: Long, request: NewsRequestDto): News {
         val entity = apiRequest(gson) { remote.news.update(id, request) }.toEntity()
         local.database.withTransaction {
-            ensureUsers(listOfNotNull(entity.authorId))
+            local.ensureUsers(listOfNotNull(entity.authorId))
             local.news.upsert(entity)
         }
         return entity.toDomain(local.userName(entity.authorId))
@@ -114,7 +114,7 @@ class NewsRepository(
         val response = apiRequest(gson) { remote.news.comments(newsId) }
         val entities = response.content.orEmpty().map { it.toEntity(newsId) }
         local.database.withTransaction {
-            ensureUsers(entities.mapNotNull { it.authorId })
+            local.ensureUsers(entities.mapNotNull { it.authorId })
             local.comments.clearForNews(newsId)
             local.comments.upsert(entities)
         }
@@ -123,7 +123,7 @@ class NewsRepository(
     suspend fun addComment(newsId: Long, content: String): Comment {
         val entity = apiRequest(gson) { remote.news.comment(newsId, CommentRequestDto(content)) }.toEntity(newsId)
         local.database.withTransaction {
-            ensureUsers(listOfNotNull(entity.authorId))
+            local.ensureUsers(listOfNotNull(entity.authorId))
             local.comments.upsert(entity)
             local.news.get(newsId)?.let { local.news.upsert(it.copy(commentsCount = it.commentsCount + 1)) }
         }

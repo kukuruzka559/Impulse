@@ -8,7 +8,6 @@ import com.google.gson.reflect.TypeToken
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -30,19 +29,26 @@ class PersistentCookieJar(context: Context) : CookieJar {
 
     @Synchronized
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-        val current = readCookies().filter { it.value.expiresAt > System.currentTimeMillis() }
-            .associateBy { key(it.value) }.toMutableMap()
+        val current = readCookies()
+            .filter { it.second.expiresAt > System.currentTimeMillis() }
+            .associateBy { key(it.second) }
+            .toMutableMap()
+
         cookies.forEach { cookie ->
             val cookieKey = key(cookie)
-            if (cookie.expiresAt <= System.currentTimeMillis()) current.remove(cookieKey)
-            else current[cookieKey] = StoredCookie(url.toString(), cookie.toString())
+            if (cookie.expiresAt <= System.currentTimeMillis()) {
+                current.remove(cookieKey)
+            } else {
+                current[cookieKey] = StoredCookie(url.toString(), cookie.toString()) to cookie
+            }
         }
-        preferences.edit().putString(COOKIES_KEY, gson.toJson(current.values.toList())).apply()
+        val storedList = current.values.map { it.first }
+        preferences.edit().putString(COOKIES_KEY, gson.toJson(storedList)).apply()
     }
 
     @Synchronized
     override fun loadForRequest(url: HttpUrl): List<Cookie> = readCookies()
-        .mapNotNull { stored -> stored.origin.toHttpUrlOrNull()?.let { Cookie.parse(it, stored.value) } }
+        .map { it.second }
         .filter { it.expiresAt > System.currentTimeMillis() && it.matches(url) }
 
     @Synchronized
@@ -59,7 +65,9 @@ class PersistentCookieJar(context: Context) : CookieJar {
         val encoded = preferences.getString(COOKIES_KEY, null) ?: return emptyList()
         val stored: List<StoredCookie> = runCatching { gson.fromJson<List<StoredCookie>>(encoded, listType) }.getOrNull() ?: return emptyList()
         return stored.mapNotNull { item ->
-            item.origin.toHttpUrlOrNull()?.let { origin -> Cookie.parse(origin, item.value)?.let { item to it } }
+            item.origin.toHttpUrlOrNull()?.let { origin ->
+                Cookie.parse(origin, item.value)?.let { cookie -> item to cookie }
+            }
         }
     }
 

@@ -34,7 +34,7 @@ class EventRepository(
         val response = apiRequest(gson) { remote.events.list() }
         val entities = response.content.orEmpty().map { it.toEntity() }
         local.database.withTransaction {
-            ensureUsers(entities.mapNotNull { it.authorId })
+            local.ensureUsers(entities.mapNotNull { it.authorId })
             local.events.clear()
             local.events.upsert(entities)
         }
@@ -44,7 +44,7 @@ class EventRepository(
         val response = apiRequest(gson) { remote.events.authored(authorId) }
         val entities = response.content.orEmpty().map { it.toEntity() }
         local.database.withTransaction {
-            ensureUsers(entities.mapNotNull { it.authorId })
+            local.ensureUsers(entities.mapNotNull { it.authorId })
             local.events.upsert(entities)
         }
     }
@@ -53,7 +53,7 @@ class EventRepository(
         val response = apiRequest(gson) { remote.events.joined(userId) }
         val entities = response.content.orEmpty().map { it.toEntity() }
         local.database.withTransaction {
-            ensureUsers(entities.mapNotNull { it.authorId })
+            local.ensureUsers(entities.mapNotNull { it.authorId })
             local.events.upsert(entities)
         }
     }
@@ -61,7 +61,7 @@ class EventRepository(
     suspend fun create(request: EventRequestDto): Event {
         val entity = apiRequest(gson) { remote.events.create(request) }.toEntity()
         local.database.withTransaction {
-            ensureUsers(listOfNotNull(entity.authorId))
+            local.ensureUsers(listOfNotNull(entity.authorId))
             local.events.upsert(entity)
         }
         return entity.toDomain(local.userName(entity.authorId))
@@ -70,7 +70,7 @@ class EventRepository(
     suspend fun update(id: Long, request: EventRequestDto): Event {
         val entity = apiRequest(gson) { remote.events.update(id, request) }.toEntity()
         local.database.withTransaction {
-            ensureUsers(listOfNotNull(entity.authorId))
+            local.ensureUsers(listOfNotNull(entity.authorId))
             local.events.upsert(entity)
         }
         return entity.toDomain(local.userName(entity.authorId))
