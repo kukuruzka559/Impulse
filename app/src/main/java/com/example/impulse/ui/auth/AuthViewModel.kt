@@ -10,11 +10,14 @@ import com.example.impulse.ui.ScreenState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import okhttp3.MultipartBody
 
 class AuthViewModel(application: Application) : AppViewModel(application) {
     private val _state = MutableStateFlow<ScreenState<User>>(ScreenState.Empty)
     val state: StateFlow<ScreenState<User>> = _state
     val session = container.authRepository.currentUser
+    private val _avatarState = MutableStateFlow<ScreenState<User>>(ScreenState.Empty)
+    val avatarState: StateFlow<ScreenState<User>> = _avatarState
     fun currentUser(): User? = container.authRepository.currentUser.value
 
     fun login(phone: String, password: String) {
@@ -32,6 +35,15 @@ class AuthViewModel(application: Application) : AppViewModel(application) {
             runCatching { container.authRepository.register(request) }
                 .onSuccess { _state.value = ScreenState.Success(it) }
                 .onFailure { _state.value = ScreenState.Error(it.userMessage()) }
+        }
+    }
+
+    fun uploadAvatar(file: MultipartBody.Part) {
+        _avatarState.value = ScreenState.Loading
+        viewModelScope.launch {
+            runCatching { container.authRepository.uploadAvatar(file) }
+                .onSuccess { _avatarState.value = ScreenState.Success(it) }
+                .onFailure { _avatarState.value = ScreenState.Error(it.userMessage()) }
         }
     }
 

@@ -12,6 +12,7 @@ import com.example.impulse.data.remote.network.apiRequest
 import com.example.impulse.data.remote.source.ImpulseRemoteDataSource
 import com.example.impulse.data.settings.AppSettingsStore
 import com.example.impulse.domain.model.User
+import okhttp3.MultipartBody
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,9 @@ class AuthRepository(
 
     suspend fun register(request: RegisterRequestDto): User =
         persist(apiRequest(gson) { remote.auth.register(request) })
+
+    suspend fun uploadAvatar(file: MultipartBody.Part): User =
+        persist(apiRequest(gson) { remote.users.uploadAvatar(file) })
 
     suspend fun restoreSession(): User? {
         val savedId = settings.currentUserId.first()

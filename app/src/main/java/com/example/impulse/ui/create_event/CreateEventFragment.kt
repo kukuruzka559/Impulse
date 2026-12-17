@@ -16,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
 import com.example.impulse.data.remote.dto.EventRequestDto
+import com.example.impulse.data.remote.upload.toUploadPart
 import com.example.impulse.databinding.FragmentCreateEventBinding
 import com.example.impulse.ui.ScreenState
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -94,7 +95,10 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
                     binding.btnCreateEvent.isEnabled = state !is ScreenState.Loading
                     when (state) {
                         is ScreenState.Success -> {
-                            Toast.makeText(requireContext(), "Мероприятие создано", Toast.LENGTH_SHORT).show()
+                            val message = state.data.coverUploadError?.let {
+                                "Мероприятие создано, но не удалось загрузить обложку: $it"
+                            } ?: "Мероприятие создано"
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
                             findNavController().popBackStack()
                         }
                         is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
@@ -341,15 +345,19 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
             else -> return
         }
 
-        viewModel.create(EventRequestDto(
-            title = title,
-            description = description,
-            startDateTime = Instant.ofEpochMilli(start.timeInMillis).toString(),
-            endDateTime = Instant.ofEpochMilli(end.timeInMillis).toString(),
-            address = location.ifBlank { null },
-            imageUrl = null,
-            visibility = visibilityCode
-        ))
+        val coverFile = selectedImageUri?.let { requireContext().toUploadPart(it) }
+        viewModel.create(
+            EventRequestDto(
+                title = title,
+                description = description,
+                startDateTime = Instant.ofEpochMilli(start.timeInMillis).toString(),
+                endDateTime = Instant.ofEpochMilli(end.timeInMillis).toString(),
+                address = location.ifBlank { null },
+                imageUrl = null,
+                visibility = visibilityCode
+            ),
+            coverFile
+        )
     }
 
     override fun onDestroyView() {

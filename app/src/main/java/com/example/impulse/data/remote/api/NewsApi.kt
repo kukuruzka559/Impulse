@@ -14,6 +14,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface NewsApi {
+    // TODO(news UI): upload cover with POST api/news/{id}/cover (multipart field "file") when news creation/edit UI is implemented.
     @GET("api/news") suspend fun list(@Query("page") page: Int = 0, @Query("size") size: Int = 50): PageDto<NewsDto>
     @GET("api/news/{id}") suspend fun get(@Path("id") id: Long): NewsDto
     @POST("api/news") suspend fun create(@Body request: NewsRequestDto): NewsDto

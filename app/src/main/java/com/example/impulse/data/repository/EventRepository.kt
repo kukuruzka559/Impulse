@@ -8,7 +8,9 @@ import com.example.impulse.data.remote.dto.EventRequestDto
 import com.example.impulse.data.remote.network.apiRequest
 import com.example.impulse.data.remote.source.ImpulseRemoteDataSource
 import com.example.impulse.domain.model.Event
+import com.example.impulse.domain.model.EventCreationResult
 import com.google.gson.Gson
+import okhttp3.MultipartBody
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -58,13 +60,25 @@ class EventRepository(
         }
     }
 
-    suspend fun create(request: EventRequestDto): Event {
-        val entity = apiRequest(gson) { remote.events.create(request) }.toEntity()
+    suspend fun create(request: EventRequestDto, coverFile: MultipartBody.Part? = null): EventCreationResult {
+        var entity = apiRequest(gson) { remote.events.create(request) }.toEntity()
         local.database.withTransaction {
             local.ensureUsers(listOfNotNull(entity.authorId))
             local.events.upsert(entity)
         }
-        return entity.toDomain(local.userName(entity.authorId))
+        var coverUploadError: String? = null
+        if (coverFile != null) {
+            try {
+                entity = apiRequest(gson) { remote.events.uploadCover(entity.id, coverFile) }.toEntity()
+                local.database.withTransaction {
+                    local.ensureUsers(listOfNotNull(entity.authorId))
+                    local.events.upsert(entity)
+                }
+            } catch (error: com.example.impulse.data.remote.network.ApiError) {
+                coverUploadError = error.message
+            }
+        }
+        return EventCreationResult(entity.toDomain(local.userName(entity.authorId)), coverUploadError)
     }
 
     suspend fun update(id: Long, request: EventRequestDto): Event {
