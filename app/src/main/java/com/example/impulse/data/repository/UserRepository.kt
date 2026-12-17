@@ -31,6 +31,8 @@ class UserRepository(
         if (id == null) emptyFlow() else local.users.observe(id).map { it?.toDomain() }
     }
 
+    fun observeUser(id: Long): Flow<User?> = local.users.observe(id).map { it?.toDomain() }
+
     fun observeSearch(query: String): Flow<List<Contact>> = local.users.searchCached(query)
         .map { items -> items.filter { it.id != 0L }.map { it.toContact() } }
 
@@ -49,6 +51,20 @@ class UserRepository(
         }
         local.users.upsert(entity)
         return entity.toDomain()
+    }
+
+    suspend fun getProfile(id: Long): User = coroutineScope {
+        val profile = async { apiRequest(gson) { remote.users.get(id) }.toEntity() }
+        val followers = async { apiRequest(gson) { remote.users.followers(id) }.size }
+        val following = async { apiRequest(gson) { remote.users.following(id) }.size }
+        val entity = profile.await().copy(followersCount = followers.await(), followingCount = following.await())
+        local.users.upsert(entity)
+        entity.toDomain()
+    }
+
+    suspend fun isFollowing(userId: Long): Boolean {
+        val currentId = settings.currentUserId.first() ?: error("Нет авторизованного пользователя")
+        return apiRequest(gson) { remote.users.following(currentId) }.any { it.id == userId }
     }
 
     suspend fun refreshMe(): User = coroutineScope {
@@ -80,12 +96,19 @@ class UserRepository(
 
     suspend fun follow(id: Long) {
         apiRequest(gson) { remote.users.follow(id) }
+        adjustFollowerCount(id, 1)
         refreshMe()
     }
 
     suspend fun unfollow(id: Long) {
         apiRequest(gson) { remote.users.unfollow(id) }
+        adjustFollowerCount(id, -1)
         refreshMe()
+    }
+
+    private suspend fun adjustFollowerCount(id: Long, delta: Int) {
+        val user = local.users.get(id) ?: return
+        local.users.upsert(user.copy(followersCount = (user.followersCount + delta).coerceAtLeast(0)))
     }
 
     private suspend fun AppSettingsStore.currentUserIdValue(): Long =

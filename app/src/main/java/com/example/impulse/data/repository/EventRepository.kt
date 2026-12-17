@@ -22,19 +22,20 @@ class EventRepository(
     fun observeEvents(): Flow<List<Event>> = combine(local.events.observeAll(), local.users.observeAll()) { events, users ->
         val usersById = users.associateBy { it.id }
         events.map { event ->
-            val author = event.authorId?.let { usersById[it]?.let { user -> "${user.firstName} ${user.lastName}".trim() } }
-            event.toDomain(author)
+            val author = event.authorId?.let { usersById[it] }
+            event.toDomain(author?.let { "${it.firstName} ${it.lastName}".trim() }, author?.avatarUrl)
         }
     }
 
     fun observeByAuthor(authorId: Long): Flow<List<Event>> = combine(local.events.observeByAuthor(authorId), local.users.observeAll()) { events, users ->
-        val author = users.firstOrNull { it.id == authorId }?.let { "${it.firstName} ${it.lastName}".trim() }
-        events.map { it.toDomain(author) }
+        val author = users.firstOrNull { it.id == authorId }
+        events.map { it.toDomain(author?.let { "${it.firstName} ${it.lastName}".trim() }, author?.avatarUrl) }
     }
 
     suspend fun refreshEvents() {
         val response = apiRequest(gson) { remote.events.list() }
         val entities = response.content.orEmpty().map { it.toEntity() }
+        refreshAuthorProfiles(entities.mapNotNull { it.authorId })
         local.database.withTransaction {
             local.ensureUsers(entities.mapNotNull { it.authorId })
             local.events.clear()
@@ -45,6 +46,7 @@ class EventRepository(
     suspend fun refreshAuthored(authorId: Long) {
         val response = apiRequest(gson) { remote.events.authored(authorId) }
         val entities = response.content.orEmpty().map { it.toEntity() }
+        refreshAuthorProfiles(entities.mapNotNull { it.authorId })
         local.database.withTransaction {
             local.ensureUsers(entities.mapNotNull { it.authorId })
             local.events.upsert(entities)
@@ -54,6 +56,7 @@ class EventRepository(
     suspend fun refreshJoined(userId: Long) {
         val response = apiRequest(gson) { remote.events.joined(userId) }
         val entities = response.content.orEmpty().map { it.toEntity() }
+        refreshAuthorProfiles(entities.mapNotNull { it.authorId })
         local.database.withTransaction {
             local.ensureUsers(entities.mapNotNull { it.authorId })
             local.events.upsert(entities)
@@ -62,6 +65,7 @@ class EventRepository(
 
     suspend fun create(request: EventRequestDto, coverFile: MultipartBody.Part? = null): EventCreationResult {
         var entity = apiRequest(gson) { remote.events.create(request) }.toEntity()
+        refreshAuthorProfiles(listOfNotNull(entity.authorId))
         local.database.withTransaction {
             local.ensureUsers(listOfNotNull(entity.authorId))
             local.events.upsert(entity)
@@ -83,6 +87,7 @@ class EventRepository(
 
     suspend fun update(id: Long, request: EventRequestDto): Event {
         val entity = apiRequest(gson) { remote.events.update(id, request) }.toEntity()
+        refreshAuthorProfiles(listOfNotNull(entity.authorId))
         local.database.withTransaction {
             local.ensureUsers(listOfNotNull(entity.authorId))
             local.events.upsert(entity)
@@ -103,5 +108,14 @@ class EventRepository(
     suspend fun leave(id: Long) {
         apiRequest(gson) { remote.events.leave(id) }
         local.events.get(id)?.let { local.events.upsert(it.copy(participantCount = (it.participantCount - 1).coerceAtLeast(0))) }
+    }
+
+    private suspend fun refreshAuthorProfiles(authorIds: Collection<Long>) {
+        authorIds.distinct().forEach { id ->
+            if (!local.users.get(id)?.firstName.isNullOrBlank()) return@forEach
+            runCatching { apiRequest(gson) { remote.users.get(id) }.toEntity() }
+                .getOrNull()
+                ?.let { local.users.upsert(it) }
+        }
     }
 }

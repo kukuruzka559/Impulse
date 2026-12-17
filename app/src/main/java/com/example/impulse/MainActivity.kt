@@ -86,9 +86,11 @@ class MainActivity : AppCompatActivity() {
 
         // Логи для avatar
         binding.avatar.setOnClickListener { Log.d("NAV_DEBUG", "Клик по avatar (ImageButton) сработал!")
-            if (navController.currentDestination?.id != R.id.profileFragment)
+            val viewingOtherProfile = navController.currentDestination?.id == R.id.profileFragment &&
+                (navController.currentBackStackEntry?.arguments?.getLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, -1L) ?: -1L) > 0L
+            if (navController.currentDestination?.id != R.id.profileFragment || viewingOtherProfile)
             { try
-            { navController.navigate(R.id.profileFragment)
+            { navController.navigate(R.id.profileFragment, Bundle())
                 Log.d("NAV_DEBUG", "Успешный переход на profileFragment")
             } catch (e: Exception) {
                 Log.e("NAV_DEBUG", "ОШИБКА перехода: ${e.message}") } } else { Log.d("NAV_DEBUG", "Мы уже на profileFragment, переход не нужен") } }

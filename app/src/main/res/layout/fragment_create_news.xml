@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_white"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Создание новости"
+                style="@style/Heading1"
+                android:textColor="@color/color_charcoal" />
+
+            <ImageButton
+                android:id="@+id/btnClose"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_close"
+                android:contentDescription="Закрыть" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Заголовок"
+            android:textColor="@color/color_dark_gray" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/color_background_light_gray"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etNewsTitle"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:hint="Заголовок новости"
+                android:paddingHorizontal="16dp"
+                android:singleLine="true"
+                android:textColor="@color/color_charcoal"
+                android:textColorHint="@color/color_placeholder_gray" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Текст новости"
+            android:textColor="@color/color_dark_gray" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/color_background_light_gray"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etNewsContent"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:gravity="top"
+                android:hint="Расскажите, что нового"
+                android:padding="16dp"
+                android:textColor="@color/color_charcoal"
+                android:textColorHint="@color/color_placeholder_gray" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            style="@style/Body14Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Фотография новости"
+            android:textColor="@color/color_dark_gray" />
+
+        <FrameLayout
+            android:id="@+id/btnAddPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_image_picker">
+
+            <ImageView
+                android:id="@+id/newsPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/photoPlaceholder"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_users"
+                    android:tint="@color/color_accent_blue" />
+
+                <TextView
+                    style="@style/Body14Light"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Добавить фотографию"
+                    android:textColor="@color/color_accent_blue" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCreateNews"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="28dp"
+            android:text="Опубликовать"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textColor="@color/color_white"
+            app:backgroundTint="@color/color_accent_blue"
+            app:cornerRadius="10dp"
+            app:elevation="0dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancel"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:text="Отмена"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textColor="@color/color_accent_blue"
+            app:backgroundTint="@color/color_background_light_gray"
+            app:cornerRadius="10dp"
+            app:elevation="0dp" />
+    </LinearLayout>
+</ScrollView>

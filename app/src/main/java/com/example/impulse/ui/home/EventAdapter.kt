@@ -14,7 +14,8 @@ import java.util.Locale
 
 class EventAdapter(
     private val events: List<Event>,
-    private val showEditButton: Boolean = false
+    private val showEditButton: Boolean = false,
+    private val onAuthorClick: (Long) -> Unit = {}
 ) : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
     inner class EventViewHolder(
@@ -49,7 +50,12 @@ class EventAdapter(
         binding.tvEventTime.text = SimpleDateFormat("H:mm", Locale.getDefault()).format(Date(event.startAtMillis)) +
             event.endAtMillis.takeIf { it != event.startAtMillis }?.let { " - " + SimpleDateFormat("H:mm", Locale.getDefault()).format(Date(it)) }.orEmpty()
         binding.tvAuthorName.text = event.authorName
-        binding.ivAuthorAvatar.setImageResource(R.drawable.ic_avatar_placeholder)
+        binding.ivAuthorAvatar.loadImpulseImage(event.authorAvatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
+        val openAuthor = View.OnClickListener {
+            if (event.authorId > 0L) onAuthorClick(event.authorId)
+        }
+        binding.tvAuthorName.setOnClickListener(openAuthor)
+        binding.ivAuthorAvatar.setOnClickListener(openAuthor)
         binding.tvEventAddress.text = event.location
         binding.tvParticipants.text =
             "${event.participantsCount} участников"

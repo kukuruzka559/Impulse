@@ -49,12 +49,26 @@
     <fragment
         android:id="@+id/newsFragment"
         android:name="com.example.impulse.ui.news.NewsFragment"
-        android:label="Новости" />
+        android:label="Новости">
+        <action
+            android:id="@+id/action_newsFragment_to_createNewsFragment"
+            app:destination="@id/createNewsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/createNewsFragment"
+        android:name="com.example.impulse.ui.news.CreateNewsFragment"
+        android:label="Создание новости" />
 
     <fragment
         android:id="@+id/profileFragment"
         android:name="com.example.impulse.ui.profile.ProfileFragment"
-        android:label="Профиль" />
+        android:label="Профиль">
+        <argument
+            android:name="profileUserId"
+            app:argType="long"
+            android:defaultValue="-1" />
+    </fragment>
 
     <!-- Мероприятия -->
 

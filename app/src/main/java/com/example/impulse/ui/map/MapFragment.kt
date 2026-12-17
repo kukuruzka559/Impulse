@@ -8,6 +8,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -94,6 +95,15 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventView.findViewById<TextView>(R.id.tvEventDate).text = SimpleDateFormat("d MMMM", Locale("ru")).format(Date(event.startAtMillis))
         eventView.findViewById<TextView>(R.id.tvEventTime).text = SimpleDateFormat("H:mm", Locale.getDefault()).format(Date(event.startAtMillis))
         eventView.findViewById<TextView>(R.id.tvAuthorName).text = event.authorName
+        val authorAvatar = eventView.findViewById<android.widget.ImageView>(R.id.ivAuthorAvatar)
+        authorAvatar.loadImpulseImage(event.authorAvatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
+        val openAuthor = View.OnClickListener {
+            if (event.authorId > 0L) findNavController().navigate(R.id.profileFragment, Bundle().apply {
+                putLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, event.authorId)
+            })
+        }
+        authorAvatar.setOnClickListener(openAuthor)
+        eventView.findViewById<TextView>(R.id.tvAuthorName).setOnClickListener(openAuthor)
         eventView.findViewById<TextView>(R.id.tvEventAddress).text = event.location
         eventView.findViewById<TextView>(R.id.tvParticipants).text = event.participantsCount.toString()
         eventView.findViewById<android.widget.ImageView>(R.id.ivEventImage)

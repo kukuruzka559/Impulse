@@ -9,6 +9,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import android.content.res.ColorStateList
+import androidx.core.content.ContextCompat
+import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentProfileBinding
 import com.example.impulse.ui.ScreenState
@@ -21,6 +24,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
     private val viewModel: ProfileViewModel by viewModels()
+    private var renderedFollowing: Boolean? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -35,6 +39,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
             override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
         })
+        binding.btnSendMessage.visibility = View.GONE
+        binding.btnFollow.setOnClickListener { viewModel.toggleFollow() }
         showTab(binding.profileTabs.selectedTabPosition.coerceAtLeast(0))
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -71,7 +77,23 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileEvents.adapter = EventAdapter(items)
+                        binding.rvProfileEvents.adapter = EventAdapter(items, onAuthorClick = ::openProfile)
+                    }
+                }
+                launch {
+                    viewModel.isOwnProfile.collect { isOwn ->
+                        binding.btnFollow.visibility = if (isOwn) View.GONE else View.VISIBLE
+                    }
+                }
+                launch {
+                    viewModel.isFollowing.collect { following -> renderFollowButton(following) }
+                }
+                launch {
+                    viewModel.followLoading.collect { binding.btnFollow.isEnabled = !it }
+                }
+                launch {
+                    viewModel.actionError.collect { message ->
+                        if (message != null) Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -80,7 +102,39 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     override fun onResume() {
         super.onResume()
-        viewModel.refresh()
+        val profileId = arguments?.getLong(ARG_PROFILE_USER_ID, -1L)?.takeIf { it > 0L }
+        viewModel.loadProfile(profileId)
+    }
+
+    private fun openProfile(userId: Long) {
+        findNavController().navigate(R.id.profileFragment, Bundle().apply { putLong(ARG_PROFILE_USER_ID, userId) })
+    }
+
+    private fun renderFollowButton(following: Boolean) {
+        if (_binding == null) return
+        val button = binding.btnFollow
+        val changed = renderedFollowing != null && renderedFollowing != following
+        renderedFollowing = following
+        fun applyStyle() {
+            button.text = if (following) "Отписаться" else "Подписаться"
+            button.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(requireContext(), if (following) R.color.color_background_light_gray else R.color.color_accent_blue)
+            )
+            button.setTextColor(ContextCompat.getColor(requireContext(), if (following) R.color.color_dark_gray else R.color.color_white))
+            button.icon = if (following) null else ContextCompat.getDrawable(requireContext(), R.drawable.ic_add)
+            button.iconTint = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), if (following) R.color.color_dark_gray else R.color.color_white))
+        }
+        if (!changed) {
+            applyStyle()
+            return
+        }
+        button.animate().cancel()
+        button.animate().scaleX(0.92f).scaleY(0.92f).setDuration(90).withEndAction {
+            if (_binding != null) {
+                applyStyle()
+                button.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+            }
+        }.start()
     }
 
     private fun showTab(position: Int) {
@@ -90,7 +144,12 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     }
 
     override fun onDestroyView() {
+        renderedFollowing = null
         _binding = null
         super.onDestroyView()
+    }
+
+    companion object {
+        const val ARG_PROFILE_USER_ID = "profileUserId"
     }
 }

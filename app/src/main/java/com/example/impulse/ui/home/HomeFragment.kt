@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -35,7 +36,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         is ScreenState.Error -> state.cachedData.orEmpty()
                         else -> emptyList()
                     }
-                    binding.eventsRecyclerView.adapter = EventAdapter(events)
+                    binding.eventsRecyclerView.adapter = EventAdapter(events, onAuthorClick = { userId ->
+                        findNavController().navigate(R.id.profileFragment, Bundle().apply {
+                            putLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, userId)
+                        })
+                    })
                     binding.rvUpcomingEvents.adapter = UpcomingEventAdapter(viewModel.upcoming(events))
                     if (state is ScreenState.Error) Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                 }

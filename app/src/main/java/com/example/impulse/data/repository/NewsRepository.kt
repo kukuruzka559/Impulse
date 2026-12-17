@@ -12,7 +12,9 @@ import com.example.impulse.data.remote.network.apiRequest
 import com.example.impulse.data.remote.source.ImpulseRemoteDataSource
 import com.example.impulse.domain.model.Comment
 import com.example.impulse.domain.model.News
+import com.example.impulse.domain.model.NewsCreationResult
 import com.google.gson.Gson
+import okhttp3.MultipartBody
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -57,13 +59,27 @@ class NewsRepository(
         }
     }
 
-    suspend fun create(request: NewsRequestDto): News {
-        val entity = apiRequest(gson) { remote.news.create(request) }.toEntity()
+    suspend fun create(request: NewsRequestDto, coverFile: MultipartBody.Part? = null): NewsCreationResult {
+        var entity = apiRequest(gson) { remote.news.create(request) }.toEntity()
+            .let { it.copy(authorId = it.authorId ?: auth.currentUser.value?.id) }
         local.database.withTransaction {
             local.ensureUsers(listOfNotNull(entity.authorId))
             local.news.upsert(entity)
         }
-        return entity.toDomain(local.userName(entity.authorId))
+        var coverUploadError: String? = null
+        if (coverFile != null) {
+            try {
+                entity = apiRequest(gson) { remote.news.uploadCover(entity.id, coverFile) }.toEntity()
+                    .let { it.copy(authorId = it.authorId ?: auth.currentUser.value?.id) }
+                local.database.withTransaction {
+                    local.ensureUsers(listOfNotNull(entity.authorId))
+                    local.news.upsert(entity)
+                }
+            } catch (error: ApiError) {
+                coverUploadError = error.message
+            }
+        }
+        return NewsCreationResult(entity.toDomain(local.userName(entity.authorId)), coverUploadError)
     }
 
     suspend fun update(id: Long, request: NewsRequestDto): News {

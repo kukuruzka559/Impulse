@@ -80,7 +80,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="10:10"
                         style="@style/Body14Light"
                         android:textColor="@color/color_accent_blue"/>
 
@@ -103,7 +102,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="10 Ноября"
                         style="@style/Body14Light"
                         android:textColor="@color/color_accent_blue"/>
 

@@ -12,12 +12,17 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
+import okhttp3.MultipartBody
+import retrofit2.http.Multipart
+import retrofit2.http.Part
 
 interface NewsApi {
-    // TODO(news UI): upload cover with POST api/news/{id}/cover (multipart field "file") when news creation/edit UI is implemented.
     @GET("api/news") suspend fun list(@Query("page") page: Int = 0, @Query("size") size: Int = 50): PageDto<NewsDto>
     @GET("api/news/{id}") suspend fun get(@Path("id") id: Long): NewsDto
     @POST("api/news") suspend fun create(@Body request: NewsRequestDto): NewsDto
+    @Multipart
+    @POST("api/news/{id}/cover")
+    suspend fun uploadCover(@Path("id") id: Long, @Part file: MultipartBody.Part): NewsDto
     @PUT("api/news/{id}") suspend fun update(@Path("id") id: Long, @Body request: NewsRequestDto): NewsDto
     @DELETE("api/news/{id}") suspend fun delete(@Path("id") id: Long)
     @POST("api/news/{id}/likes") suspend fun like(@Path("id") id: Long)

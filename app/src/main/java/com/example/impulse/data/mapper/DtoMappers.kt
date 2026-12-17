@@ -70,7 +70,7 @@ fun EventDto.toEntity() = EventEntity(
     participantCount = participantCount ?: 0
 )
 
-fun EventEntity.toDomain(authorName: String? = null) = Event(
+fun EventEntity.toDomain(authorName: String? = null, authorAvatarUrl: String? = null) = Event(
     id = id,
     title = title,
     description = description,
@@ -83,7 +83,8 @@ fun EventEntity.toDomain(authorName: String? = null) = Event(
     visibility = visibility,
     imageUrl = imageUrl,
     latitude = latitude,
-    longitude = longitude
+    longitude = longitude,
+    authorAvatarUrl = authorAvatarUrl
 )
 
 fun NewsDto.toEntity() = NewsEntity(
@@ -178,7 +179,11 @@ fun MessageEntity.toDomain() = Message(
 
 private fun String?.toEpochMillis(): Long = this?.let { value ->
     runCatching { Instant.parse(value).toEpochMilli() }.getOrElse {
-        runCatching { OffsetDateTime.parse(value).toInstant().toEpochMilli() }.getOrDefault(0L)
+        runCatching { OffsetDateTime.parse(value).toInstant().toEpochMilli() }.getOrElse {
+            runCatching {
+                java.time.LocalDateTime.parse(value).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+            }.getOrDefault(0L)
+        }
     }
 } ?: 0L
 

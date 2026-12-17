@@ -27,7 +27,8 @@ data class Event(
 
     val imageUrl: String? = null,
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    val authorAvatarUrl: String? = null
 )
 
 
