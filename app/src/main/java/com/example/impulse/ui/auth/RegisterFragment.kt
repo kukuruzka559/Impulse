@@ -27,13 +27,18 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         _binding = FragmentRegisterBinding.bind(view)
 
         binding.registerButton.setOnClickListener {
-            val nameParts = binding.loginInput.text?.toString()?.trim().orEmpty().split(Regex("\\s+")).filter(String::isNotBlank)
+            val firstName = binding.firstNameInput.text?.toString()?.trim().orEmpty()
+            val lastName = binding.lastNameInput.text?.toString()?.trim().orEmpty()
             val phone = binding.phoneInput.text?.toString()?.trim().orEmpty()
             val password = binding.passwordInput.text?.toString().orEmpty()
             val repeated = binding.repeatPasswordInput.text?.toString().orEmpty()
 
-            if (nameParts.size < 2) {
-                binding.loginInput.error = "Введите имя и фамилию"
+            if (firstName.isBlank()) {
+                binding.firstNameInput.error = "Введите имя"
+                return@setOnClickListener
+            }
+            if (lastName.isBlank()) {
+                binding.lastNameInput.error = "Введите фамилию"
                 return@setOnClickListener
             }
             if (!Regex("^\\+?[0-9]{7,15}$").matches(phone)) {
@@ -49,7 +54,14 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
                 return@setOnClickListener
             }
 
-            viewModel.register(RegisterRequestDto(nameParts.first(), nameParts.drop(1).joinToString(" "), phone, password))
+            viewModel.register(
+                RegisterRequestDto(
+                    firstName = firstName,
+                    lastName = lastName,
+                    phone = phone,
+                    password = password
+                )
+            )
         }
 
         viewLifecycleOwner.lifecycleScope.launch {

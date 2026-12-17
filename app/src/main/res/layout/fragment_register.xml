@@ -33,17 +33,38 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Логин"
+            android:text="Имя"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/loginInput"
+            android:id="@+id/firstNameInput"
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginTop="2dp"
             android:background="@drawable/bg_auth_input"
-            android:hint="Например: Имя Фамилия"
+            android:hint="Введите имя"
+            android:inputType="textPersonName"
+            android:paddingHorizontal="16dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="#C9D1DC"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Фамилия"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/lastNameInput"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_auth_input"
+            android:hint="Введите фамилию"
             android:inputType="textPersonName"
             android:paddingHorizontal="16dp"
             android:textColor="@color/text_primary"
