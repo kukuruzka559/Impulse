@@ -18,6 +18,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
+import okhttp3.Cookie
+import okhttp3.HttpUrl
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -51,6 +53,10 @@ class NetworkModule(context: Context, private val cookieJar: PersistentCookieJar
     init {
         settingsScope.launch { settings.backendBaseUrl.collect(backendUrlInterceptor::updateBaseUrl) }
     }
+
+    fun resolveImageUrl(value: String): HttpUrl? = backendUrlInterceptor.resolveImageUrl(value)
+
+    fun cookiesFor(url: HttpUrl): List<Cookie> = cookieJar.loadForRequest(url)
 
     private fun String.normalized() = trim().let { if (it.endsWith('/')) it else "$it/" }
 }

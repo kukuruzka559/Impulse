@@ -16,6 +16,7 @@ import com.example.impulse.databinding.ActivityMainBinding
 import com.yandex.mapkit.MapKitFactory
 import com.example.impulse.ui.auth.AuthViewModel
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.images.loadImpulseImage
 import kotlinx.coroutines.launch
 
 
@@ -43,26 +44,28 @@ class MainActivity : AppCompatActivity() {
 
         binding.bottomNavigation.setupWithNavController(navController)
 
-        if (savedInstanceState == null) {
-            lifecycleScope.launch {
-                repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    var hadSession = false
-                    launch {
-                        authViewModel.state.collect { state ->
-                            if (state is ScreenState.Success && navController.currentDestination?.id == R.id.loginFragment) {
-                                navController.navigate(
-                                    R.id.homeFragment,
-                                    null,
-                                    NavOptions.Builder().setPopUpTo(R.id.loginFragment, true).build()
-                                )
-                            }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var hadSession = authViewModel.session.value != null
+                launch {
+                    authViewModel.state.collect { state ->
+                        if (state is ScreenState.Success && navController.currentDestination?.id == R.id.loginFragment) {
+                            navController.navigate(
+                                R.id.homeFragment,
+                                null,
+                                NavOptions.Builder().setPopUpTo(R.id.loginFragment, true).build()
+                            )
                         }
                     }
-                    launch {
-                        authViewModel.session.collect { user ->
-                            if (user != null) {
-                                hadSession = true
-                            } else if (hadSession && navController.currentDestination?.id != R.id.loginFragment) {
+                }
+                launch {
+                    authViewModel.session.collect { user ->
+                        if (user != null) {
+                            hadSession = true
+                            binding.avatar.loadImpulseImage(user.avatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
+                        } else {
+                            binding.avatar.setImageResource(R.drawable.ic_avatar_placeholder)
+                            if (hadSession && navController.currentDestination?.id != R.id.loginFragment) {
                                 navController.navigate(
                                     R.id.loginFragment,
                                     null,
@@ -72,8 +75,8 @@ class MainActivity : AppCompatActivity() {
                             }
                         }
                     }
-                    authViewModel.restoreSession()
                 }
+                if (savedInstanceState == null) authViewModel.restoreSession()
             }
         }
 

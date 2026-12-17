@@ -4,10 +4,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.example.impulse.R
 import com.example.impulse.domain.model.Event
 import com.example.impulse.databinding.ItemEventBinding
+import com.example.impulse.ui.images.loadImpulseImage
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -42,11 +42,7 @@ class EventAdapter(
         val event = events[position]
         val binding = holder.binding
 
-        Glide.with(binding.ivEventImage)
-            .load(event.imageUrl)
-            .placeholder(R.drawable.event_placeholder)
-            .error(R.drawable.event_placeholder)
-            .into(binding.ivEventImage)
+        binding.ivEventImage.loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
         binding.tvEventTitle.text = event.title
         binding.tvEventDescription.text = event.description
         binding.tvEventDate.text = SimpleDateFormat("d MMMM", Locale("ru")).format(Date(event.startAtMillis))

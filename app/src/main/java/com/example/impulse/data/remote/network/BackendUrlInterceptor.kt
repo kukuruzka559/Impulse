@@ -4,6 +4,7 @@ import okhttp3.Interceptor
 import okhttp3.Response
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.concurrent.atomic.AtomicReference
 
 class BackendUrlInterceptor(initialUrl: String) : Interceptor {
@@ -11,6 +12,14 @@ class BackendUrlInterceptor(initialUrl: String) : Interceptor {
 
     fun updateBaseUrl(value: String) {
         baseUrl.set(value.normalizedBaseUrl())
+    }
+
+    fun resolveImageUrl(value: String): HttpUrl? {
+        val base = baseUrl.get()
+        val candidate = value.trim().toHttpUrlOrNull() ?: return base.resolve(value.trim())
+        return if (candidate.host == "localhost" || candidate.host == "127.0.0.1" || candidate.host == "0.0.0.0") {
+            candidate.newBuilder().scheme(base.scheme).host(base.host).port(base.port).build()
+        } else candidate
     }
 
     override fun intercept(chain: Interceptor.Chain): Response {

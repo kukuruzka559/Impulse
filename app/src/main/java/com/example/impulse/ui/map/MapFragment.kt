@@ -11,11 +11,11 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.bumptech.glide.Glide
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentMapBinding
 import com.example.impulse.domain.model.Event
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.images.loadImpulseImage
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
 import com.yandex.mapkit.map.MapObjectTapListener
@@ -96,11 +96,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventView.findViewById<TextView>(R.id.tvAuthorName).text = event.authorName
         eventView.findViewById<TextView>(R.id.tvEventAddress).text = event.location
         eventView.findViewById<TextView>(R.id.tvParticipants).text = event.participantsCount.toString()
-        Glide.with(eventView.findViewById<android.widget.ImageView>(R.id.ivEventImage))
-            .load(event.imageUrl)
-            .placeholder(R.drawable.event_placeholder)
-            .error(R.drawable.event_placeholder)
-            .into(eventView.findViewById(R.id.ivEventImage))
+        eventView.findViewById<android.widget.ImageView>(R.id.ivEventImage)
+            .loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
 
         card.visibility = View.VISIBLE
         card.translationY = card.height.toFloat().coerceAtLeast(1f)

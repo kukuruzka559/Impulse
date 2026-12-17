@@ -19,6 +19,7 @@ import com.example.impulse.data.remote.upload.toUploadPart
 import com.example.impulse.data.remote.dto.ProfileRequestDto
 import com.example.impulse.databinding.FragmentProfileSetupBinding
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.images.loadImpulseImage
 import kotlinx.coroutines.launch
 
 class ProfileSetupFragment : Fragment(R.layout.fragment_profile_setup) {
@@ -89,14 +90,12 @@ class ProfileSetupFragment : Fragment(R.layout.fragment_profile_setup) {
                     when (state) {
                         is ScreenState.Success -> {
                             val url = state.data.avatarUrl
-                            if (!url.isNullOrBlank()) Glide.with(this@ProfileSetupFragment).load(url).circleCrop()
-                                .placeholder(R.drawable.ic_avatar_placeholder).into(binding.avatarImage)
+                            if (!url.isNullOrBlank()) binding.avatarImage.loadImpulseImage(url, R.drawable.ic_avatar_placeholder, circleCrop = true)
                         }
                         is ScreenState.Error -> {
                             val savedAvatar = viewModel.currentUser()?.avatarUrl
                             if (!savedAvatar.isNullOrBlank()) {
-                                Glide.with(this@ProfileSetupFragment).load(savedAvatar).circleCrop()
-                                    .placeholder(R.drawable.ic_avatar_placeholder).into(binding.avatarImage)
+                                binding.avatarImage.loadImpulseImage(savedAvatar, R.drawable.ic_avatar_placeholder, circleCrop = true)
                             } else {
                                 binding.avatarImage.setImageResource(R.drawable.ic_person_outline)
                             }

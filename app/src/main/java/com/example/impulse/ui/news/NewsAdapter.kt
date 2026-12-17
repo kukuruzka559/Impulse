@@ -7,10 +7,10 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import android.content.res.ColorStateList
 import androidx.core.content.ContextCompat
-import com.bumptech.glide.Glide
 import com.example.impulse.R
 import com.example.impulse.domain.model.News
 import com.example.impulse.databinding.ItemNewsBinding
+import com.example.impulse.ui.images.loadImpulseImage
 
 class NewsAdapter(
     private val newsList: List<News>,
@@ -48,14 +48,8 @@ class NewsAdapter(
             tvNewsAuthor.text = news.author
             tvNewsLikes.text = news.likes.toString()
             tvNewsComments.text = "${news.commentsCount} комментариев"
-            Glide.with(ivNewsImage).load(news.imageUrl)
-                .placeholder(R.drawable.news_placeholder)
-                .error(R.drawable.news_placeholder)
-                .into(ivNewsImage)
-            Glide.with(ivNewsAuthorAvatar).load(news.authorAvatarUrl)
-                .placeholder(R.drawable.ic_avatar_placeholder)
-                .error(R.drawable.ic_avatar_placeholder)
-                .into(ivNewsAuthorAvatar)
+            ivNewsImage.loadImpulseImage(news.imageUrl, R.drawable.news_placeholder)
+            ivNewsAuthorAvatar.loadImpulseImage(news.authorAvatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
             ivNewsLike.imageTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(root.context, if (news.isLiked) R.color.color_accent_blue else R.color.color_gray)
             )

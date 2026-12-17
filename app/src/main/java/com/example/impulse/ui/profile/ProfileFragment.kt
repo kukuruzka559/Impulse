@@ -9,11 +9,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.bumptech.glide.Glide
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentProfileBinding
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.home.EventAdapter
+import com.example.impulse.ui.images.loadImpulseImage
 import com.example.impulse.ui.news.NewsAdapter
 import kotlinx.coroutines.launch
 
@@ -47,10 +47,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                                 tvProfileDescription.text = state.data.description.orEmpty()
                                 tvFollowingCount.text = state.data.followingCount.toString()
                                 tvFollowersCount.text = state.data.followersCount.toString()
-                                Glide.with(ivProfileAvatar).load(state.data.avatarUrl)
-                                    .placeholder(R.drawable.ic_avatar_placeholder)
-                                    .error(R.drawable.ic_avatar_placeholder)
-                                    .into(ivProfileAvatar)
+                                ivProfileAvatar.loadImpulseImage(state.data.avatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
                             }
                             is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                             else -> Unit
