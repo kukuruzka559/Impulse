@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
-import com.example.impulse.data.model.Event
+import com.example.impulse.domain.model.Event
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date

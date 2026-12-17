@@ -3,7 +3,7 @@ package com.example.impulse.ui.chat.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.impulse.data.model.Chat
+import com.example.impulse.domain.model.Chat
 import com.example.impulse.databinding.ItemChatBinding
 
 class ChatAdapter(

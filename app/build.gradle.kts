@@ -6,6 +6,8 @@ import java.io.FileInputStream
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 val localProperties = Properties()
@@ -26,6 +28,10 @@ val mapkitApiKey = localProperties.getProperty(
     "MAPKIT_API_KEY",
     ""
 )
+val apiBaseUrl = localProperties.getProperty(
+    "API_BASE_URL",
+    "http://10.0.2.2:8080/"
+)
 
 
 
@@ -41,6 +47,7 @@ android {
         versionName = "1.0"
 
         buildConfigField( "String", "MAPKIT_API_KEY", "\"$mapkitApiKey\"" )
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildFeatures {
@@ -53,6 +60,10 @@ android {
             isMinifyEnabled = false
         }
     }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
@@ -78,4 +89,16 @@ dependencies {
 
     // Yandex Maps
     implementation("com.yandex.android:maps.mobile:4.45.0-lite")
+
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+    implementation(libs.gson)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    implementation(libs.datastore.preferences)
+    implementation(libs.security.crypto)
+    implementation(libs.lifecycle.viewmodel.ktx)
+    ksp(libs.room.compiler)
 }

@@ -4,18 +4,24 @@ package com.example.impulse.ui.calendar
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
-import com.example.impulse.data.model.Event
+import com.example.impulse.domain.model.Event
+import com.example.impulse.ui.ScreenState
 import com.google.android.material.datepicker.MaterialDatePicker
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.launch
 
 class CalendarFragment : Fragment(R.layout.fragment_calendar) {
 
@@ -28,6 +34,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
 
     private val today = Calendar.getInstance()
     private val viewModel: CalendarViewModel by viewModels()
+    private var currentEvents: List<Event> = emptyList()
 
     override fun onViewCreated(
         view: View,
@@ -44,6 +51,23 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         setupScrollListener()
 
         refreshCalendar(scrollToSelectedDate = true)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.events.collect { state ->
+                    when (state) {
+                        is ScreenState.Success -> currentEvents = state.data
+                        is ScreenState.Error -> {
+                            currentEvents = state.cachedData.orEmpty()
+                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                        }
+                        ScreenState.Empty -> currentEvents = emptyList()
+                        ScreenState.Loading -> Unit
+                    }
+                    refreshCalendar()
+                }
+            }
+        }
     }
 
     private fun setupRecyclerView() {
@@ -189,9 +213,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         scrollToSelectedDate: Boolean = false
     ) {
 
-        val events = viewModel.getEvents()
-
-        val items = buildCalendarItems(events)
+        val items = buildCalendarItems(currentEvents)
 
         calendarAdapter.submitList(items)
 
@@ -308,10 +330,6 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     override fun onResume() {
         super.onResume()
 
-        // После возвращения из создания мероприятия
-        // заново получаем данные из общего хранилища
-        if (::calendarAdapter.isInitialized) {
-            refreshCalendar()
-        }
+        if (::calendarAdapter.isInitialized) viewModel.refresh()
     }
 }

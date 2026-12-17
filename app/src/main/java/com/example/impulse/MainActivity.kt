@@ -5,14 +5,24 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.example.impulse.databinding.ActivityMainBinding
 import com.yandex.mapkit.MapKitFactory
+import com.example.impulse.ui.auth.AuthViewModel
+import com.example.impulse.ui.ScreenState
+import kotlinx.coroutines.launch
 
 
 
 class MainActivity : AppCompatActivity() {
+
+    private val authViewModel: AuthViewModel by viewModels()
 
     private lateinit var binding: ActivityMainBinding
 
@@ -32,6 +42,40 @@ class MainActivity : AppCompatActivity() {
         val navController = navHost.navController
 
         binding.bottomNavigation.setupWithNavController(navController)
+
+        if (savedInstanceState == null) {
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    var hadSession = false
+                    launch {
+                        authViewModel.state.collect { state ->
+                            if (state is ScreenState.Success && navController.currentDestination?.id == R.id.loginFragment) {
+                                navController.navigate(
+                                    R.id.homeFragment,
+                                    null,
+                                    NavOptions.Builder().setPopUpTo(R.id.loginFragment, true).build()
+                                )
+                            }
+                        }
+                    }
+                    launch {
+                        authViewModel.session.collect { user ->
+                            if (user != null) {
+                                hadSession = true
+                            } else if (hadSession && navController.currentDestination?.id != R.id.loginFragment) {
+                                navController.navigate(
+                                    R.id.loginFragment,
+                                    null,
+                                    NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build()
+                                )
+                                hadSession = false
+                            }
+                        }
+                    }
+                    authViewModel.restoreSession()
+                }
+            }
+        }
 
         binding.searchButton.setOnClickListener{
             Log.d("NAV_DEBUG", "Клик по avatar1 (ImageView) сработал!")

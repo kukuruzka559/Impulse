@@ -1,7 +1,7 @@
 
 package com.example.impulse.ui.calendar
 
-import com.example.impulse.data.model.Event
+import com.example.impulse.domain.model.Event
 
 sealed class CalendarListItem {
 

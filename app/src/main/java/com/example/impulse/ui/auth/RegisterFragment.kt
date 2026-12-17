@@ -2,15 +2,24 @@ package com.example.impulse.ui.auth
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentRegisterBinding
+import com.example.impulse.data.remote.dto.RegisterRequestDto
+import com.example.impulse.ui.ScreenState
+import kotlinx.coroutines.launch
 
 class RegisterFragment : Fragment(R.layout.fragment_register) {
 
     private var _binding: FragmentRegisterBinding? = null
     private val binding get() = _binding!!
+    private val viewModel: AuthViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -18,7 +27,46 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         _binding = FragmentRegisterBinding.bind(view)
 
         binding.registerButton.setOnClickListener {
-            findNavController().navigate(R.id.profileSetupFragment)
+            val nameParts = binding.loginInput.text?.toString()?.trim().orEmpty().split(Regex("\\s+")).filter(String::isNotBlank)
+            val phone = binding.phoneInput.text?.toString()?.trim().orEmpty()
+            val password = binding.passwordInput.text?.toString().orEmpty()
+            val repeated = binding.repeatPasswordInput.text?.toString().orEmpty()
+
+            if (nameParts.size < 2) {
+                binding.loginInput.error = "Введите имя и фамилию"
+                return@setOnClickListener
+            }
+            if (!Regex("^\\+?[0-9]{7,15}$").matches(phone)) {
+                binding.phoneInput.error = "Введите корректный номер телефона"
+                return@setOnClickListener
+            }
+            if (password.length < 8) {
+                binding.passwordInput.error = "Пароль должен содержать не менее 8 символов"
+                return@setOnClickListener
+            }
+            if (password != repeated) {
+                binding.repeatPasswordInput.error = "Пароли не совпадают"
+                return@setOnClickListener
+            }
+
+            viewModel.register(RegisterRequestDto(nameParts.first(), nameParts.drop(1).joinToString(" "), phone, password))
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { state ->
+                    binding.registerButton.isEnabled = state !is ScreenState.Loading
+                    when (state) {
+                        is ScreenState.Success -> findNavController().navigate(
+                            R.id.profileSetupFragment,
+                            null,
+                            androidx.navigation.NavOptions.Builder().setPopUpTo(R.id.registerFragment, true).build()
+                        )
+                        is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                        else -> Unit
+                    }
+                }
+            }
         }
 
         binding.goToLoginButton.setOnClickListener {

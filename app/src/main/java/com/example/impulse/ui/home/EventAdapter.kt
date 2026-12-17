@@ -4,8 +4,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.impulse.data.model.Event
+import com.bumptech.glide.Glide
+import com.example.impulse.R
+import com.example.impulse.domain.model.Event
 import com.example.impulse.databinding.ItemEventBinding
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class EventAdapter(
     private val events: List<Event>,
@@ -37,13 +42,18 @@ class EventAdapter(
         val event = events[position]
         val binding = holder.binding
 
-//        binding.ivEventImage.setImageResource(event.image)
+        Glide.with(binding.ivEventImage)
+            .load(event.imageUrl)
+            .placeholder(R.drawable.event_placeholder)
+            .error(R.drawable.event_placeholder)
+            .into(binding.ivEventImage)
         binding.tvEventTitle.text = event.title
         binding.tvEventDescription.text = event.description
-        binding.tvEventDate.text = "Ноябрь 10";
-        binding.tvEventTime.text = "10 00";
+        binding.tvEventDate.text = SimpleDateFormat("d MMMM", Locale("ru")).format(Date(event.startAtMillis))
+        binding.tvEventTime.text = SimpleDateFormat("H:mm", Locale.getDefault()).format(Date(event.startAtMillis)) +
+            event.endAtMillis.takeIf { it != event.startAtMillis }?.let { " - " + SimpleDateFormat("H:mm", Locale.getDefault()).format(Date(it)) }.orEmpty()
         binding.tvAuthorName.text = event.authorName
-//        binding.ivAuthorAvatar.setImageResource()
+        binding.ivAuthorAvatar.setImageResource(R.drawable.ic_avatar_placeholder)
         binding.tvEventAddress.text = event.location
         binding.tvParticipants.text =
             "${event.participantsCount} участников"

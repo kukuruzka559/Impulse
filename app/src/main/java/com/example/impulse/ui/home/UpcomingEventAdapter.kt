@@ -4,12 +4,8 @@ package com.example.impulse.ui.home
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.impulse
-
-.data.model.UpcomingEvent
-import com.example.impulse
-
-.databinding.ItemUpcomingEventBinding
+import com.example.impulse.domain.model.UpcomingEvent
+import com.example.impulse.databinding.ItemUpcomingEventBinding
 
 class UpcomingEventAdapter(
     private val events: List<UpcomingEvent>

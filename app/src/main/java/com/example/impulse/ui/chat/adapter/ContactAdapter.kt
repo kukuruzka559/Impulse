@@ -3,16 +3,22 @@ package com.example.impulse.ui.chat.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.impulse.data.model.Contact
+import com.example.impulse.domain.model.Contact
 import com.example.impulse.databinding.ItemContactBinding
 
 class ContactAdapter(
-    private val contacts: List<Contact>,
+    contacts: List<Contact>,
     private val selectionMode: Boolean = false,
     private val onClick: (Contact, Boolean) -> Unit
 ) : RecyclerView.Adapter<ContactAdapter.ContactViewHolder>() {
 
-    private val selectedIds = mutableSetOf<Int>()
+    private var contacts: List<Contact> = contacts
+    private val selectedIds = mutableSetOf<Long>()
+
+    fun submitContacts(items: List<Contact>) {
+        contacts = items
+        notifyDataSetChanged()
+    }
 
     inner class ContactViewHolder(
         val binding: ItemContactBinding

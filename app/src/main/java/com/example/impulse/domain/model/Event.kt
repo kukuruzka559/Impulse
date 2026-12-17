@@ -1,5 +1,5 @@
 
-package com.example.impulse.data.model
+package com.example.impulse.domain.model
 
 
 
@@ -25,11 +25,9 @@ data class Event(
     // Видимость мероприятия
     val visibility: String,
 
-    // Изображение, выбранное пользователем
-    val imageUri: String? = null,
-
-    // Изображение из ресурсов приложения для тестовых данных
-    val imageRes: Int? = null
+    val imageUrl: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
 
 

@@ -2,11 +2,17 @@ package com.example.impulse.ui.chat
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentCreateGroupDetailsBinding
+import com.example.impulse.ui.ScreenState
+import kotlinx.coroutines.launch
 
 class CreateGroupDetailsFragment :
     Fragment(R.layout.fragment_create_group_details) {
@@ -17,6 +23,7 @@ class CreateGroupDetailsFragment :
     private val binding get() = _binding!!
 
     private var selectedNames = arrayListOf<String>()
+    private var selectedIds = longArrayOf()
 
     override fun onViewCreated(
         view: View,
@@ -29,6 +36,7 @@ class CreateGroupDetailsFragment :
         selectedNames =
             arguments?.getStringArrayList("selectedContactNames")
                 ?: arrayListOf()
+        selectedIds = arguments?.getLongArray("selectedContactIds") ?: longArrayOf()
 
         binding.selectedMembers.text =
             "Участников: ${selectedNames.size}"
@@ -59,12 +67,19 @@ class CreateGroupDetailsFragment :
                 return@setOnClickListener
             }
 
-            viewModel.addGroup(title, description)
+            viewModel.createGroup(title, description, selectedIds.toList())
+        }
 
-            findNavController().popBackStack(
-                R.id.chatFragment,
-                false
-            )
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.createdChat.collect { state ->
+                    when (state) {
+                        is ScreenState.Success -> findNavController().popBackStack(R.id.chatFragment, false)
+                        is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                        else -> Unit
+                    }
+                }
+            }
         }
     }
 

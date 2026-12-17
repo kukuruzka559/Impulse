@@ -1,44 +1,127 @@
-
 package com.example.impulse.ui.news
 
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentNewsBinding
+import com.example.impulse.domain.model.News
+import com.example.impulse.ui.ScreenState
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class NewsFragment : Fragment(R.layout.fragment_news) {
-
     private var _binding: FragmentNewsBinding? = null
     private val binding get() = _binding!!
     private val viewModel: NewsViewModel by viewModels()
+    private var commentsJob: Job? = null
 
-    override fun onViewCreated(
-        view: View,
-        savedInstanceState: Bundle?
-    ) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         _binding = FragmentNewsBinding.bind(view)
+        binding.rvNews.layoutManager = LinearLayoutManager(requireContext())
 
-        setupNewsList()
-    }
-
-    private fun setupNewsList() {
-        binding.rvNews.apply {
-            layoutManager = LinearLayoutManager(requireContext())
-            adapter = NewsAdapter(
-                newsList = viewModel.getNews(),
-                showEditButton = false
-            )
-            setHasFixedSize(false)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.news.collect { state ->
+                        val items = when (state) {
+                            is ScreenState.Success -> state.data
+                            is ScreenState.Error -> state.cachedData.orEmpty()
+                            else -> emptyList()
+                        }
+                        binding.rvNews.adapter = NewsAdapter(
+                            newsList = items,
+                            onLike = { viewModel.toggleLike(it.id) },
+                            onComments = ::showComments
+                        )
+                        if (state is ScreenState.Error) Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+                launch {
+                    viewModel.commentError.collect { error ->
+                        if (error != null) Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.refresh()
+    }
+
+    private fun showComments(news: News) {
+        val density = resources.displayMetrics.density
+        val padding = (16 * density).toInt()
+        val root = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padding, 0, padding, 0)
+        }
+        val scroll = ScrollView(requireContext())
+        val commentsContainer = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(commentsContainer)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, (300 * density).toInt()))
+        val input = EditText(requireContext()).apply {
+            hint = "Комментарий"
+            gravity = Gravity.TOP
+            minLines = 2
+        }
+        root.addView(input, LinearLayout.LayoutParams(-1, -2))
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Комментарии")
+            .setView(root)
+            .setNegativeButton("Закрыть", null)
+            .setPositiveButton("Отправить", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val content = input.text?.toString()?.trim().orEmpty()
+                if (content.isBlank()) {
+                    input.error = "Введите комментарий"
+                    return@setOnClickListener
+                }
+                viewModel.addComment(news.id, content) { success -> if (success) input.setText("") }
+            }
+        }
+
+        commentsJob?.cancel()
+        commentsJob = viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.observeComments(news.id).collect { comments ->
+                commentsContainer.removeAllViews()
+                comments.forEach { comment ->
+                    commentsContainer.addView(TextView(requireContext()).apply {
+                        text = "${comment.authorName}: ${comment.content}"
+                        setPadding(0, padding / 2, 0, padding / 2)
+                    })
+                }
+            }
+        }
+        dialog.setOnDismissListener { commentsJob?.cancel(); commentsJob = null }
+        dialog.show()
+        viewModel.refreshComments(news.id)
+    }
+
     override fun onDestroyView() {
-        super.onDestroyView()
+        commentsJob?.cancel()
+        commentsJob = null
         _binding = null
+        super.onDestroyView()
     }
 }

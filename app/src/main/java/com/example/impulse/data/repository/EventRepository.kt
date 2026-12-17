@@ -1,118 +1,93 @@
-
 package com.example.impulse.data.repository
 
-import com.example.impulse.data.model.Event
-import java.util.Calendar
+import androidx.room.withTransaction
+import com.example.impulse.data.local.source.ImpulseLocalDataSource
+import com.example.impulse.data.mapper.toDomain
+import com.example.impulse.data.mapper.toEntity
+import com.example.impulse.data.remote.dto.EventRequestDto
+import com.example.impulse.data.remote.network.apiRequest
+import com.example.impulse.data.remote.source.ImpulseRemoteDataSource
+import com.example.impulse.domain.model.Event
+import com.google.gson.Gson
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
-object EventRepository {
-
-    private val events = mutableListOf<Event>()
-
-    private var nextId = 1L
-
-    init {
-        val today = Calendar.getInstance()
-
-        fun time(hour: Int, minute: Int = 0): Long {
-            return (today.clone() as Calendar).apply {
-                set(Calendar.HOUR_OF_DAY, hour)
-                set(Calendar.MINUTE, minute)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-            }.timeInMillis
+class EventRepository(
+    private val remote: ImpulseRemoteDataSource,
+    private val local: ImpulseLocalDataSource,
+    private val gson: Gson
+) {
+    fun observeEvents(): Flow<List<Event>> = combine(local.events.observeAll(), local.users.observeAll()) { events, users ->
+        val usersById = users.associateBy { it.id }
+        events.map { event ->
+            val author = event.authorId?.let { usersById[it]?.let { user -> "${user.firstName} ${user.lastName}".trim() } }
+            event.toDomain(author)
         }
-
-        events.addAll(
-            listOf(
-                Event(
-                    id = nextId++,
-                    title = "Уборка листьев",
-                    description = "Помогаем благоустроить территорию нашего района.",
-                    authorId = 1L,
-                    authorName = "Антон Горкин",
-                    startAtMillis = time(9),
-                    endAtMillis = time(11),
-                    location = "ул. Кого-нибудь 54",
-                    participantsCount = 112,
-                    visibility = "Для всех"
-                ),
-
-                Event(
-                    id = nextId++,
-                    title = "Встреча волонтёров",
-                    description = "Обсуждаем предстоящие мероприятия и планы.",
-                    authorId = 1L,
-                    authorName = "Антон Горкин",
-                    startAtMillis = time(14),
-                    endAtMillis = time(15),
-                    location = "Минск, центр города",
-                    participantsCount = 24,
-                    visibility = "Для подписчиков и друзей"
-                ),
-
-                Event(
-                    id = nextId++,
-                    title = "Прогулка в парке",
-                    description = "Совместная прогулка и знакомство.",
-                    authorId = 2L,
-                    authorName = "Мария Иванова",
-                    startAtMillis = time(12),
-                    endAtMillis = time(14),
-                    location = "Парк Победы",
-                    participantsCount = 18,
-                    visibility = "Для всех"
-                ),
-
-                Event(
-                    id = nextId++,
-                    title = "Рождественский концерт",
-                    description = "Благотворительное музыкальное мероприятие.",
-                    authorId = 1L,
-                    authorName = "Антон Горкин",
-                    startAtMillis = time(17),
-                    endAtMillis = time(20),
-                    location = "Минск, концертный зал",
-                    participantsCount = 256,
-                    visibility = "Для друзей"
-                )
-            )
-        )
     }
 
-    // Все мероприятия
-    fun getAllEvents(): List<Event> {
-        return events.sortedBy { it.startAtMillis }
+    fun observeByAuthor(authorId: Long): Flow<List<Event>> = combine(local.events.observeByAuthor(authorId), local.users.observeAll()) { events, users ->
+        val author = users.firstOrNull { it.id == authorId }?.let { "${it.firstName} ${it.lastName}".trim() }
+        events.map { it.toDomain(author) }
     }
 
-    // Мероприятия конкретного пользователя
-    fun getEventsByAuthor(authorId: Long): List<Event> {
-        return events
-            .filter { it.authorId == authorId }
-            .sortedBy { it.startAtMillis }
+    suspend fun refreshEvents() {
+        val response = apiRequest(gson) { remote.events.list() }
+        val entities = response.content.orEmpty().map { it.toEntity() }
+        local.database.withTransaction {
+            ensureUsers(entities.mapNotNull { it.authorId })
+            local.events.clear()
+            local.events.upsert(entities)
+        }
     }
 
-    // Мероприятия конкретного пользователя на выбранный день
-    fun getEventsByAuthorAndDate(
-        authorId: Long,
-        dateStartMillis: Long,
-        dateEndMillis: Long
-    ): List<Event> {
-        return events
-            .filter {
-                it.authorId == authorId &&
-                        it.startAtMillis < dateEndMillis &&
-                        it.endAtMillis > dateStartMillis
-            }
-            .sortedBy { it.startAtMillis }
+    suspend fun refreshAuthored(authorId: Long) {
+        val response = apiRequest(gson) { remote.events.authored(authorId) }
+        val entities = response.content.orEmpty().map { it.toEntity() }
+        local.database.withTransaction {
+            ensureUsers(entities.mapNotNull { it.authorId })
+            local.events.upsert(entities)
+        }
     }
 
-    // Добавление нового мероприятия
-    fun addEvent(event: Event) {
-        events.add(event)
+    suspend fun refreshJoined(userId: Long) {
+        val response = apiRequest(gson) { remote.events.joined(userId) }
+        val entities = response.content.orEmpty().map { it.toEntity() }
+        local.database.withTransaction {
+            ensureUsers(entities.mapNotNull { it.authorId })
+            local.events.upsert(entities)
+        }
     }
 
-    // Генерация ID для нового мероприятия
-    fun generateId(): Long {
-        return nextId++
+    suspend fun create(request: EventRequestDto): Event {
+        val entity = apiRequest(gson) { remote.events.create(request) }.toEntity()
+        local.database.withTransaction {
+            ensureUsers(listOfNotNull(entity.authorId))
+            local.events.upsert(entity)
+        }
+        return entity.toDomain(local.userName(entity.authorId))
+    }
+
+    suspend fun update(id: Long, request: EventRequestDto): Event {
+        val entity = apiRequest(gson) { remote.events.update(id, request) }.toEntity()
+        local.database.withTransaction {
+            ensureUsers(listOfNotNull(entity.authorId))
+            local.events.upsert(entity)
+        }
+        return entity.toDomain(local.userName(entity.authorId))
+    }
+
+    suspend fun delete(id: Long) {
+        apiRequest(gson) { remote.events.delete(id) }
+        local.events.delete(id)
+    }
+
+    suspend fun join(id: Long) {
+        apiRequest(gson) { remote.events.join(id) }
+        local.events.get(id)?.let { local.events.upsert(it.copy(participantCount = it.participantCount + 1)) }
+    }
+
+    suspend fun leave(id: Long) {
+        apiRequest(gson) { remote.events.leave(id) }
+        local.events.get(id)?.let { local.events.upsert(it.copy(participantCount = (it.participantCount - 1).coerceAtLeast(0))) }
     }
 }

@@ -2,15 +2,19 @@ package com.example.impulse.ui.chat
 
 import android.os.Bundle
 import android.view.View
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
 import com.example.impulse.ui.chat.adapter.ChatAdapter
-import com.example.impulse.data.model.Chat
+import com.example.impulse.domain.model.Chat
 import com.example.impulse.databinding.FragmentChatBinding
 import com.google.android.material.tabs.TabLayout
+import kotlinx.coroutines.launch
 
 class ChatFragment : Fragment(R.layout.fragment_chat) {
 
@@ -29,17 +33,23 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         binding.chatsRecyclerView.layoutManager =
             LinearLayoutManager(requireContext())
 
+        binding.chatsRecyclerView.adapter = ChatAdapter(emptyList()) { chat ->
+            findNavController().navigate(R.id.action_chatFragment_to_conversationFragment, Bundle().apply {
+                putLong("chatId", chat.id)
+                putString("chatTitle", chat.title)
+            })
+        }
         binding.chatTabs.addOnTabSelectedListener(
             object : TabLayout.OnTabSelectedListener {
 
                 override fun onTabSelected(tab: TabLayout.Tab) {
-                    showChats(
-                        if (tab.position == 0) {
-                            viewModel.getGroups()
-                        } else {
-                            viewModel.getPersonalChats()
-                        }
-                    )
+                    val state = viewModel.chats.value
+                    val items = when (state) {
+                        is com.example.impulse.ui.ScreenState.Success -> state.data
+                        is com.example.impulse.ui.ScreenState.Error -> state.cachedData.orEmpty()
+                        else -> emptyList()
+                    }
+                    renderChats(items)
                 }
 
                 override fun onTabUnselected(tab: TabLayout.Tab) {}
@@ -54,38 +64,33 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
             )
         }
 
-        refreshChats()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.chats.collect { state ->
+                    val items = when (state) {
+                        is com.example.impulse.ui.ScreenState.Success -> state.data
+                        is com.example.impulse.ui.ScreenState.Error -> state.cachedData.orEmpty()
+                        else -> emptyList()
+                    }
+                    renderChats(items)
+                }
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        refreshChats()
+        viewModel.refreshChats()
     }
 
-    private fun refreshChats() {
+    private fun renderChats(items: List<Chat> = emptyList()) {
         if (_binding == null) return
-
-        val chats = if (binding.chatTabs.selectedTabPosition == 0) {
-            viewModel.getGroups()
-        } else {
-            viewModel.getPersonalChats()
-        }
-
-        showChats(chats)
-    }
-
-    private fun showChats(chats: List<Chat>) {
-        binding.chatsRecyclerView.adapter =
-            ChatAdapter(chats) { chat ->
-
-                val bundle = Bundle().apply {
+        val type = if (binding.chatTabs.selectedTabPosition == 0) "GROUP" else "PRIVATE"
+        binding.chatsRecyclerView.adapter = ChatAdapter(items.filter { it.type == type }) { chat ->
+                findNavController().navigate(R.id.action_chatFragment_to_conversationFragment, Bundle().apply {
+                    putLong("chatId", chat.id)
                     putString("chatTitle", chat.title)
-                }
-
-                findNavController().navigate(
-                    R.id.action_chatFragment_to_conversationFragment,
-                    bundle
-                )
+                })
             }
     }
 

@@ -10,10 +10,14 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
-import com.example.impulse.data.model.Event
+import com.example.impulse.data.remote.dto.EventRequestDto
 import com.example.impulse.databinding.FragmentCreateEventBinding
+import com.example.impulse.ui.ScreenState
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
@@ -21,6 +25,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import java.time.Instant
+import kotlinx.coroutines.launch
 
 class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
 
@@ -81,6 +87,22 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
         setupTimePickers()
         setupImagePicker()
         setupButtons()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.createdEvent.collect { state ->
+                    binding.btnCreateEvent.isEnabled = state !is ScreenState.Loading
+                    when (state) {
+                        is ScreenState.Success -> {
+                            Toast.makeText(requireContext(), "Мероприятие создано", Toast.LENGTH_SHORT).show()
+                            findNavController().popBackStack()
+                        }
+                        is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                        else -> Unit
+                    }
+                }
+            }
+        }
 
         updateDateText()
         updateStartTimeText()
@@ -311,31 +333,23 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
             return
         }
 
-        val user = viewModel.getCurrentUser()
+        val visibilityCode = when (visibility) {
+            "Личный календарь" -> "PRIVATE"
+            "Для всех" -> "PUBLIC"
+            "Для подписчиков и друзей" -> "FOLLOWERS_AND_FRIENDS"
+            "Только для друзей" -> "FRIENDS_ONLY"
+            else -> return
+        }
 
-        val event = Event(
-            id = viewModel.generateId(),
+        viewModel.create(EventRequestDto(
             title = title,
             description = description,
-            authorId = user.id,
-            authorName = user.fullName,
-            startAtMillis = start.timeInMillis,
-            endAtMillis = end.timeInMillis,
-            location = location,
-            participantsCount = 0,
-            visibility = visibility,
-            imageUri = selectedImageUri?.toString()
-        )
-
-        viewModel.addEvent(event)
-
-        Toast.makeText(
-            requireContext(),
-            "Мероприятие создано",
-            Toast.LENGTH_SHORT
-        ).show()
-
-        findNavController().popBackStack()
+            startDateTime = Instant.ofEpochMilli(start.timeInMillis).toString(),
+            endDateTime = Instant.ofEpochMilli(end.timeInMillis).toString(),
+            address = location.ifBlank { null },
+            imageUrl = null,
+            visibility = visibilityCode
+        ))
     }
 
     override fun onDestroyView() {
