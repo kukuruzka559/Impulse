@@ -62,6 +62,11 @@ class UserRepository(
         entity.toDomain()
     }
 
+    suspend fun followingIds(): Set<Long> {
+        val currentId = settings.currentUserId.first() ?: error("Нет авторизованного пользователя")
+        return apiRequest(gson) { remote.users.following(currentId) }.mapNotNull { it.id }.toSet()
+    }
+
     suspend fun isFollowing(userId: Long): Boolean {
         val currentId = settings.currentUserId.first() ?: error("Нет авторизованного пользователя")
         return apiRequest(gson) { remote.users.following(currentId) }.any { it.id == userId }

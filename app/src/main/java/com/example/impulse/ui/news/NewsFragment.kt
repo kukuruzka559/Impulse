@@ -31,6 +31,8 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     private var commentsJob: Job? = null
     private var sort = NewsSort.NEWEST
     private var currentNews: List<News> = emptyList()
+    private var followingFeed = false
+    private var followingState: ScreenState<Set<Long>> = ScreenState.Loading
 
     private enum class NewsSort { NEWEST, POPULAR, OLDEST }
 
@@ -41,8 +43,20 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         sort = savedInstanceState?.getString("newsSort")?.let { name ->
             NewsSort.entries.firstOrNull { it.name == name }
         } ?: sort
+        followingFeed = savedInstanceState?.getBoolean("followingFeed") ?: followingFeed
+        binding.feedMode.check(if (followingFeed) R.id.feedFollowing else R.id.feedAll)
+        binding.feedMode.addOnButtonCheckedListener { _, checkedId, checked ->
+            if (checked) {
+                followingFeed = checkedId == R.id.feedFollowing
+                if (followingFeed) viewModel.refreshFollowing()
+                renderNews()
+                binding.rvNews.scrollToPosition(0)
+            }
+        }
+        binding.feedStatus.setOnClickListener { if (followingFeed) viewModel.refreshFollowing() }
         binding.filterNews.setOnClickListener { showSortOptions() }
         updateSortLabel()
+        if (followingFeed) viewModel.refreshFollowing()
         binding.fabCreateNews.setOnClickListener {
             findNavController().navigate(R.id.action_newsFragment_to_createNewsFragment)
         }
@@ -59,6 +73,12 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
                         currentNews = items
                         renderNews()
                         if (state is ScreenState.Error) Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+                launch {
+                    viewModel.following.collect { state ->
+                        followingState = state
+                        if (followingFeed) renderNews()
                     }
                 }
                 launch {
@@ -88,20 +108,40 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     private fun updateSortLabel() {
         binding.sortLabel.text = when (sort) {
             NewsSort.NEWEST -> "Сначала новые"
-            NewsSort.OLDEST -> visibleNews.sortedWith(
-                compareBy<News> { it.createdAtMillis }.thenBy { it.id }
-            )
             NewsSort.POPULAR -> "Популярные"
             NewsSort.OLDEST -> "Сначала старые"
         }
     }
 
     private fun renderNews() {
+        val visibleNews = if (followingFeed) {
+            when (val state = followingState) {
+                is ScreenState.Success -> currentNews.filter { it.authorId in state.data }
+                else -> emptyList()
+            }
+        } else currentNews
+
+        val status = when {
+            !followingFeed -> null
+            followingState is ScreenState.Loading -> "Загрузка подписок…"
+            followingState is ScreenState.Error -> (followingState as ScreenState.Error<Set<Long>>).message + "\nНажми, чтобы повторить"
+            followingState is ScreenState.Success && (followingState as ScreenState.Success<Set<Long>>).data.isEmpty() ->
+                "Ты пока ни на кого не подписана"
+            followingState is ScreenState.Success && visibleNews.isEmpty() -> "У твоих подписок пока нет новостей"
+            else -> null
+        }
+        binding.feedStatus.text = status.orEmpty()
+        binding.feedStatus.visibility = if (status == null) View.GONE else View.VISIBLE
+        binding.feedStatus.isClickable = followingFeed && followingState is ScreenState.Error
+
         val sorted = when (sort) {
-            NewsSort.NEWEST -> currentNews.sortedWith(
+            NewsSort.NEWEST -> visibleNews.sortedWith(
                 compareByDescending<News> { it.createdAtMillis }.thenByDescending { it.id }
             )
-            NewsSort.POPULAR -> currentNews.sortedWith(
+            NewsSort.OLDEST -> visibleNews.sortedWith(
+                compareBy<News> { it.createdAtMillis }.thenBy { it.id }
+            )
+            NewsSort.POPULAR -> visibleNews.sortedWith(
                 compareByDescending<News> { it.likes }.thenByDescending { it.createdAtMillis }.thenByDescending { it.id }
             )
         }
@@ -115,11 +155,13 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("newsSort", sort.name)
+        outState.putBoolean("followingFeed", followingFeed)
     }
 
     override fun onResume() {
         super.onResume()
         viewModel.refresh()
+        if (followingFeed) viewModel.refreshFollowing()
     }
 
     private fun showComments(news: News) {
