@@ -4,6 +4,7 @@ package com.example.impulse.ui.news
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import android.content.res.ColorStateList
 import androidx.core.content.ContextCompat
@@ -13,7 +14,7 @@ import com.example.impulse.databinding.ItemNewsBinding
 import com.example.impulse.ui.images.loadImpulseImage
 
 class NewsAdapter(
-    private val newsList: List<News>,
+    newsList: List<News>,
     private val showEditButton: Boolean = false,
     private val onLike: (News) -> Unit = {},
     private val onComments: (News) -> Unit = {},
@@ -21,6 +22,25 @@ class NewsAdapter(
     private val onEdit: (News) -> Unit = {},
     private val onNewsClick: (News) -> Unit = {}
 ) : RecyclerView.Adapter<NewsAdapter.NewsViewHolder>() {
+
+    private var newsList: List<News> = newsList.toList()
+
+    fun submitList(items: List<News>) {
+        val updatedItems = items.toList()
+        val previousItems = newsList
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = previousItems.size
+            override fun getNewListSize(): Int = updatedItems.size
+
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                previousItems[oldItemPosition].id == updatedItems[newItemPosition].id
+
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                previousItems[oldItemPosition] == updatedItems[newItemPosition]
+        })
+        newsList = updatedItems
+        diff.dispatchUpdatesTo(this)
+    }
 
     inner class NewsViewHolder(
         val binding: ItemNewsBinding

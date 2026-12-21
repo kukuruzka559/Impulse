@@ -22,6 +22,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     private var _binding: FragmentNewsBinding? = null
     private val binding get() = _binding!!
     private val viewModel: NewsViewModel by viewModels()
+    private var newsAdapter: NewsAdapter? = null
     private var sort = NewsSort.NEWEST
     private var currentNews: List<News> = emptyList()
     private var followingFeed = false
@@ -34,6 +35,14 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentNewsBinding.bind(view)
         binding.rvNews.layoutManager = LinearLayoutManager(requireContext())
+        newsAdapter = NewsAdapter(
+            newsList = emptyList(),
+            onLike = { viewModel.toggleLike(it.id) },
+            onComments = ::openNewsDetail,
+            onNewsClick = ::openNewsDetail,
+            onAuthorClick = ::openAuthorProfile
+        )
+        binding.rvNews.adapter = newsAdapter
         sort = savedInstanceState?.getString("newsSort")?.let { name ->
             NewsSort.entries.firstOrNull { it.name == name }
         } ?: sort
@@ -162,19 +171,14 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
                 compareByDescending<News> { it.likes }.thenByDescending { it.createdAtMillis }.thenByDescending { it.id }
             )
         }
-        binding.rvNews.adapter = NewsAdapter(
-            newsList = sorted,
-            onLike = { viewModel.toggleLike(it.id) },
-            onComments = ::openNewsDetail,
-            onNewsClick = ::openNewsDetail,
-            onAuthorClick = { userId ->
-                if (findNavController().currentDestination?.id == R.id.newsFragment) {
-                    findNavController().navigate(R.id.profileFragment, Bundle().apply {
-                        putLong(ProfileFragment.ARG_PROFILE_USER_ID, userId)
-                    })
-                }
-            }
-        )
+        newsAdapter?.submitList(sorted)
+    }
+
+    private fun openAuthorProfile(userId: Long) {
+        if (findNavController().currentDestination?.id != R.id.newsFragment) return
+        findNavController().navigate(R.id.profileFragment, Bundle().apply {
+            putLong(ProfileFragment.ARG_PROFILE_USER_ID, userId)
+        })
     }
 
     private fun openNewsDetail(news: News) {
@@ -199,6 +203,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     }
 
     override fun onDestroyView() {
+        newsAdapter = null
         _binding = null
         super.onDestroyView()
     }
