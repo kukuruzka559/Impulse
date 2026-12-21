@@ -11,9 +11,15 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class HomeViewModel(application: Application) : AppViewModel(application) {
+    private val _showPastEvents = MutableStateFlow(false)
+    val showPastEvents: StateFlow<Boolean> = _showPastEvents.asStateFlow()
+
+    fun setShowPastEvents(show: Boolean) { _showPastEvents.value = show }
+
     private val _events = MutableStateFlow<ScreenState<List<Event>>>(ScreenState.Loading)
     val events: StateFlow<ScreenState<List<Event>>> = _events
 
