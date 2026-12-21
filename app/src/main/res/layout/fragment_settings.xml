@@ -61,11 +61,11 @@
             android:background="@drawable/bg_auth_input" android:hint="Введите фамилию" android:inputType="textPersonName" android:paddingHorizontal="16dp"
             android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Номер телефона" android:textColor="@color/text_secondary" android:textSize="14sp" />
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/phoneInput" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="2dp"
-            android:background="@drawable/bg_auth_input" android:hint="Номер телефона" android:inputType="phone" android:paddingHorizontal="16dp"
-            android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />
+<!--        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Номер телефона (пока недоступно)" android:textColor="@color/text_secondary" android:textSize="14sp" />-->
+<!--        <com.google.android.material.textfield.TextInputEditText-->
+<!--            android:id="@+id/phoneInput" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="2dp"-->
+<!--            android:background="@drawable/bg_auth_input" android:hint="Номер телефона" android:inputType="phone" android:paddingHorizontal="16dp"-->
+<!--            android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />-->
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Описание профиля" android:textColor="@color/text_secondary" android:textSize="14sp" />
         <com.google.android.material.textfield.TextInputEditText
@@ -73,11 +73,11 @@
             android:background="@drawable/bg_auth_input" android:hint="Описание профиля" android:inputType="textCapSentences|textMultiLine" android:padding="16dp"
             android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Новый пароль (пока недоступно)" android:textColor="@color/text_secondary" android:textSize="14sp" />
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/passwordInput" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="2dp"
-            android:background="@drawable/bg_auth_input" android:hint="Смена пароля не поддерживается API" android:inputType="textPassword" android:paddingHorizontal="16dp"
-            android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />
+<!--        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Новый пароль (пока недоступно)" android:textColor="@color/text_secondary" android:textSize="14sp" />-->
+<!--        <com.google.android.material.textfield.TextInputEditText-->
+<!--            android:id="@+id/passwordInput" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="2dp"-->
+<!--            android:background="@drawable/bg_auth_input" android:hint="Смена пароля не поддерживается API" android:inputType="textPassword" android:paddingHorizontal="16dp"-->
+<!--            android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />-->
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="16dp">
             <com.google.android.material.button.MaterialButton

@@ -62,7 +62,8 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         val openPicker = View.OnClickListener { if (editing) avatarPicker.launch(arrayOf("image/*")) }
         binding.avatarContainer.setOnClickListener(openPicker)
         binding.editAvatarButton.setOnClickListener(openPicker)
-        listOf(binding.firstNameInput, binding.lastNameInput, binding.phoneInput, binding.profileDescription).forEach {
+//        listOf(binding.firstNameInput, binding.lastNameInput, binding.phoneInput, binding.profileDescription).forEach {
+        listOf(binding.firstNameInput, binding.lastNameInput, binding.profileDescription).forEach {
             it.doAfterTextChanged { if (!rendering) updateDirtyState() }
         }
         viewModel.load()
@@ -111,7 +112,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         rendering = true
         binding.firstNameInput.setText(user.firstName)
         binding.lastNameInput.setText(user.lastName)
-        binding.phoneInput.setText(user.phoneNumber.orEmpty())
+//        binding.phoneInput.setText(user.phoneNumber.orEmpty())
         binding.profileDescription.setText(user.description.orEmpty())
         pendingAvatarUri = null
         if (!user.avatarUrl.isNullOrBlank()) binding.avatarImage.loadImpulseImage(user.avatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
@@ -123,9 +124,8 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private fun setEditing(value: Boolean) {
         editing = value
         listOf(binding.firstNameInput, binding.lastNameInput, binding.profileDescription).forEach { it.isEnabled = value }
-        // Phone and password cannot be changed with the API contract currently in api/openapi.json.
-        binding.phoneInput.isEnabled = false
-        binding.passwordInput.isEnabled = false
+//        binding.phoneInput.isEnabled = false
+//        binding.passwordInput.isEnabled = false
         binding.avatarContainer.isClickable = value
         binding.editAvatarButton.isClickable = value
         binding.cancelButton.visibility = if (value) View.VISIBLE else View.GONE
@@ -161,7 +161,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             avatar
         )
         saving = true
-        // Keep the form editable while the request runs; successful response refreshes it below.
     }
 
     override fun onDestroyView() {
