@@ -27,6 +27,8 @@
     <color name="color_light_blue">#F3F8FF</color>
     <color name="color_charcoal">#464B52</color>
     <color name="color_placeholder_gray">#CDCDCD</color>
+    <color name="color_danger">#D94A4A</color>
+    <color name="color_danger_light">#FFF0F0</color>
 
     <!-- Compatibility aliases for existing layouts -->
 
