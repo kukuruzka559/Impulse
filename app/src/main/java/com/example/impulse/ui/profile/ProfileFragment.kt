@@ -18,6 +18,8 @@ import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.home.EventAdapter
 import com.example.impulse.ui.images.loadImpulseImage
 import com.example.impulse.ui.news.NewsAdapter
+import com.example.impulse.domain.model.News
+import com.example.impulse.domain.model.Event
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
@@ -72,7 +74,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileNews.adapter = NewsAdapter(items, showEditButton = false)
+                        binding.rvProfileNews.adapter = NewsAdapter(items, showEditButton = ownProfile, onEdit = ::editNews)
                     }
                 }
                 launch {
@@ -82,7 +84,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileEvents.adapter = EventAdapter(items, onAuthorClick = ::openProfile)
+                        binding.rvProfileEvents.adapter = EventAdapter(items, showEditButton = ownProfile, onAuthorClick = ::openProfile, onEdit = ::editEvent)
                     }
                 }
                 launch {
@@ -114,6 +116,24 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private fun openProfile(userId: Long) {
         findNavController().navigate(R.id.profileFragment, Bundle().apply { putLong(ARG_PROFILE_USER_ID, userId) })
+    }
+
+    private fun editNews(news: News) {
+        if (!ownProfile) return
+        findNavController().navigate(R.id.createNewsFragment, Bundle().apply {
+            putLong("newsId", news.id); putString("newsTitle", news.title)
+            putString("newsContent", news.description); putString("newsImageUrl", news.imageUrl)
+        })
+    }
+
+    private fun editEvent(event: Event) {
+        if (!ownProfile) return
+        findNavController().navigate(R.id.createEventFragment, Bundle().apply {
+            putLong("eventId", event.id); putString("eventTitle", event.title)
+            putString("eventDescription", event.description); putLong("eventStart", event.startAtMillis)
+            putLong("eventEnd", event.endAtMillis); putString("eventLocation", event.location)
+            putString("eventVisibility", event.visibility); putString("eventImageUrl", event.imageUrl)
+        })
     }
 
     private fun openUserList(following: Boolean) {
