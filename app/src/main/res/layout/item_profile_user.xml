@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="76dp" android:orientation="horizontal"
+    android:gravity="center_vertical" android:paddingVertical="8dp">
+    <ImageView android:id="@+id/ivAvatar" android:layout_width="52dp" android:layout_height="52dp"
+        android:background="@drawable/bg_profile_avatar" android:scaleType="centerCrop" android:clipToOutline="true"
+        android:contentDescription="Аватар пользователя" />
+    <TextView android:id="@+id/tvName" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:layout_marginStart="12dp" android:maxLines="2"
+        style="@style/Body16Medium" android:textColor="@color/color_charcoal" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnUnfollow" android:layout_width="wrap_content"
+        android:layout_height="44dp" android:text="Отписаться" android:textAllCaps="false" android:textSize="13sp"
+        android:visibility="gone" app:backgroundTint="@color/color_background_light_gray" app:cornerRadius="24dp"
+        app:icon="@drawable/ic_close" app:iconTint="@color/color_dark_gray" android:textColor="@color/color_dark_gray" />
+</LinearLayout>

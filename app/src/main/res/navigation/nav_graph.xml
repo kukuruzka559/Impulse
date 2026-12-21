@@ -71,6 +71,15 @@
     </fragment>
 
     <fragment
+        android:id="@+id/profileUserListFragment"
+        android:name="com.example.impulse.ui.profile.ProfileUserListFragment"
+        android:label="Подписки">
+        <argument android:name="ownerId" app:argType="long" />
+        <argument android:name="following" app:argType="boolean" />
+        <argument android:name="showUnfollow" app:argType="boolean" android:defaultValue="false" />
+    </fragment>
+
+    <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.impulse.ui.settings.SettingsFragment"
         android:label="Настройки аккаунта" />
