@@ -44,6 +44,9 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
         })
         binding.btnSendMessage.visibility = View.GONE
+        binding.btnSendMessage.setOnClickListener {
+            Toast.makeText(requireContext(), "Переход на чат с пользователем", Toast.LENGTH_SHORT).show()
+        }
         binding.btnFollow.setOnClickListener { viewModel.toggleFollow() }
         binding.btnFollowing.setOnClickListener { openUserList(following = true) }
         binding.btnFollowers.setOnClickListener { openUserList(following = false) }
@@ -90,6 +93,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                 launch {
                     viewModel.isOwnProfile.collect { isOwn ->
                         ownProfile = isOwn
+                        binding.btnSendMessage.visibility = if (isOwn) View.GONE else View.VISIBLE
                         binding.btnFollow.visibility = if (isOwn) View.GONE else View.VISIBLE
                     }
                 }
