@@ -120,83 +120,57 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        navController.addOnDestinationChangedListener {
-                _, destination, _ ->
-
-            val isProfileToolbar = destination.id in setOf(
-                R.id.profileFragment,
-                R.id.settingsFragment,
-                R.id.profileUserListFragment
-            )
-            binding.profileBackButton.visibility = if (isProfileToolbar) View.VISIBLE else View.GONE
-            binding.profileEditButton.visibility = if (isProfileToolbar) View.VISIBLE else View.GONE
-            binding.avatar.visibility = if (isProfileToolbar) View.GONE else View.VISIBLE
-            binding.settingsButton.visibility = View.GONE
-            binding.searchButton.visibility = if (isProfileToolbar) View.GONE else View.VISIBLE
-
-            val isAuthScreen = destination.id in setOf(
-                R.id.loginFragment,
-                R.id.registerFragment,
-                R.id.profileSetupFragment
-            )
-            val isNewsDetail = destination.id == R.id.newsDetailFragment
-
-            binding.toolbar.visibility =
-                if (isAuthScreen || isNewsDetail) View.GONE else View.VISIBLE
-            ConstraintSet().apply {
-                clone(binding.root)
-                clear(R.id.nav_host_fragment, ConstraintSet.TOP)
-                if (isNewsDetail) {
-                    connect(
-                        R.id.nav_host_fragment,
-                        ConstraintSet.TOP,
-                        ConstraintSet.PARENT_ID,
-                        ConstraintSet.TOP
-                    )
-                } else {
-                    connect(
-                        R.id.nav_host_fragment,
-                        ConstraintSet.TOP,
-                        R.id.toolbar,
-                        ConstraintSet.BOTTOM
-                    )
-                }
-                applyTo(binding.root)
-            }
-            val showNewsSearch = destination.id == R.id.newsFragment
-            binding.newsSearchInput.visibility = if (showNewsSearch) View.VISIBLE else View.GONE
-            binding.toolbarSpacer.visibility = if (showNewsSearch) View.GONE else View.VISIBLE
-            if (showNewsSearch) {
-                val query = (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)
-                    ?.currentSearchQuery.orEmpty()
-                if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
-            }
-
-            binding.toolbar.visibility =
-                if (isAuthScreen) View.GONE else View.VISIBLE
-            val showSearch = destination.id == R.id.newsFragment || destination.id == R.id.homeFragment
-            binding.newsSearchInput.visibility = if (showSearch) View.VISIBLE else View.GONE
-            binding.toolbarSpacer.visibility = if (showSearch) View.GONE else View.VISIBLE
-            if (showSearch) {
-                val query = when (destination.id) {
-                    R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.currentSearchQuery.orEmpty()
-                    else -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.currentSearchQuery.orEmpty()
-                }
-                binding.newsSearchInput.hint = if (destination.id == R.id.homeFragment) "Поиск по мероприятиям" else "Поиск по новостям"
-                if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
-            }
-
-
-
-            binding.bottomNavigation.visibility =
-                if (isAuthScreen) {
-                    View.GONE
-                } else {
-                    View.VISIBLE
-                }
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            updateToolbar(destination.id, navHost)
         }
     }
 
+    private fun updateToolbar(destinationId: Int, navHost: NavHostFragment) {
+        val isProfileScreen = destinationId in setOf(
+            R.id.profileFragment,
+            R.id.settingsFragment,
+            R.id.profileUserListFragment
+        )
+        val isAuthScreen = destinationId in setOf(
+            R.id.loginFragment,
+            R.id.registerFragment,
+            R.id.profileSetupFragment
+        )
+        val isNewsDetail = destinationId == R.id.newsDetailFragment
+        val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment
+
+        binding.profileBackButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
+        binding.profileEditButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
+        binding.avatar.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
+        binding.settingsButton.visibility = View.GONE
+        binding.searchButton.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
+        binding.toolbar.visibility = if (isAuthScreen || isNewsDetail) View.GONE else View.VISIBLE
+        binding.newsSearchInput.visibility = if (showSearch) View.VISIBLE else View.GONE
+        binding.toolbarSpacer.visibility = if (showSearch) View.GONE else View.VISIBLE
+        binding.bottomNavigation.visibility = if (isAuthScreen) View.GONE else View.VISIBLE
+
+        ConstraintSet().apply {
+            clone(binding.root)
+            clear(R.id.nav_host_fragment, ConstraintSet.TOP)
+            if (isNewsDetail) {
+                connect(R.id.nav_host_fragment, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+            } else {
+                connect(R.id.nav_host_fragment, ConstraintSet.TOP, R.id.toolbar, ConstraintSet.BOTTOM)
+            }
+            applyTo(binding.root)
+        }
+
+        if (showSearch) {
+            val fragment = navHost.childFragmentManager.primaryNavigationFragment
+            val query = if (destinationId == R.id.newsFragment) {
+                (fragment as? NewsFragment)?.currentSearchQuery.orEmpty()
+            } else {
+                (fragment as? HomeFragment)?.currentSearchQuery.orEmpty()
+            }
+            binding.newsSearchInput.hint = if (destinationId == R.id.homeFragment) "Поиск по мероприятиям" else "Поиск по новостям"
+            if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
+        }
+    }
     override fun onStart() {
         super.onStart()
         MapKitFactory.getInstance().onStart()
@@ -207,4 +181,5 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
     }
 }
+
 
