@@ -5,6 +5,8 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.domain.model.Chat
 import com.example.impulse.databinding.ItemChatBinding
+import com.example.impulse.ui.images.loadImpulseImage
+import com.example.impulse.R
 
 class ChatAdapter(
     private val chats: List<Chat>,
@@ -38,6 +40,11 @@ class ChatAdapter(
             chatTitle.text = chat.title
             chatLastMessage.text = chat.lastMessage
             chatDate.text = chat.date
+            chatAvatar.loadImpulseImage(
+                chat.avatarUrl,
+                if (chat.type == "GROUP") R.drawable.ic_users else R.drawable.ic_avatar_placeholder,
+                circleCrop = chat.type != "GROUP"
+            )
 
             root.setOnClickListener {
                 onClick(chat)
