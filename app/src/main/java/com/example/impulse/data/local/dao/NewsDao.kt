@@ -14,5 +14,6 @@ interface NewsDao {
     @Upsert suspend fun upsert(items: List<NewsEntity>)
     @Upsert suspend fun upsert(item: NewsEntity)
     @Query("DELETE FROM news") suspend fun clear()
+    @Query("DELETE FROM news WHERE id NOT IN (:ids)") suspend fun deleteExcept(ids: List<Long>)
     @Query("DELETE FROM news WHERE id = :id") suspend fun delete(id: Long)
 }

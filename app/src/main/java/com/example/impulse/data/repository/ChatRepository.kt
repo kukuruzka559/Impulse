@@ -2,6 +2,7 @@ package com.example.impulse.data.repository
 
 import androidx.room.withTransaction
 import com.example.impulse.data.local.dao.ChatWithParticipants
+import com.example.impulse.data.local.entity.UserEntity
 import com.example.impulse.data.local.source.ImpulseLocalDataSource
 import com.example.impulse.data.mapper.toDomain
 import com.example.impulse.data.mapper.toEntity
@@ -11,6 +12,9 @@ import com.example.impulse.data.remote.network.apiRequest
 import com.example.impulse.data.remote.source.ImpulseRemoteDataSource
 import com.example.impulse.domain.model.Chat
 import com.google.gson.Gson
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -25,14 +29,45 @@ class ChatRepository(
         chats.map { chat ->
             chat.toDomain(
                 titleOverride = displayTitle(chat, usersById, currentUser?.id),
-                lastMessage = ""
+                lastMessage = "",
+                avatarUrlOverride = displayAvatarUrl(chat, usersById, currentUser?.id)
             )
         }
     }
 
     suspend fun refreshChats() {
         val response = apiRequest(gson) { remote.chats.list() }
-        saveChats(response.map { it.toEntity() }, response.flatMap { it.toParticipants() })
+        val members = response.flatMap { it.toParticipants() }
+        val currentUserId = auth.currentUser.value?.id
+        val privateMemberIds = response.asSequence()
+            .filter { it.type == "PRIVATE" }
+            .flatMap { it.memberIds.orEmpty().asSequence() }
+            .filter { it != currentUserId }
+            .distinct()
+            .toList()
+        val cachedUsers = if (privateMemberIds.isEmpty()) {
+            emptyMap()
+        } else {
+            local.users.get(privateMemberIds).associateBy { it.id }
+        }
+        val missingProfiles = privateMemberIds.filter { id ->
+            val user = cachedUsers[id]
+            user == null || (user.firstName.isBlank() && user.lastName.isBlank())
+        }
+        val profiles = coroutineScope {
+            missingProfiles.map { id ->
+                async {
+                    try {
+                        apiRequest(gson) { remote.users.get(id) }.toEntity()
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+            }.awaitAll().filterNotNull()
+        }
+        saveChats(response.map { it.toEntity() }, members, profiles)
     }
 
     suspend fun createPrivateChat(userId: Long): Chat {
@@ -69,9 +104,14 @@ class ChatRepository(
         saveChats(listOf(response.toEntity()), response.toParticipants())
     }
 
-    private suspend fun saveChats(items: List<com.example.impulse.data.local.entity.ChatEntity>, members: List<com.example.impulse.data.local.entity.ChatParticipantEntity>) {
+    private suspend fun saveChats(
+        items: List<com.example.impulse.data.local.entity.ChatEntity>,
+        members: List<com.example.impulse.data.local.entity.ChatParticipantEntity>,
+        profiles: List<UserEntity> = emptyList()
+    ) {
         local.database.withTransaction {
             local.ensureUsers(items.mapNotNull { it.creatorId } + members.map { it.userId })
+            if (profiles.isNotEmpty()) local.users.upsert(profiles)
             items.forEach { local.chats.clearParticipants(it.id) }
             local.chats.upsert(items)
             if (members.isNotEmpty()) local.chats.upsertParticipants(members)
@@ -83,5 +123,16 @@ class ChatRepository(
         if (chat.chat.type == "GROUP") return "Группа"
         val other = chat.participants.firstOrNull { it.userId != currentUserId }?.userId
         return other?.let { otherId -> users[otherId]?.let { user -> "${user.firstName} ${user.lastName}".trim().ifBlank { "Пользователь $otherId" } } }
+    }
+
+    private fun displayAvatarUrl(
+        chat: ChatWithParticipants,
+        users: Map<Long, com.example.impulse.data.local.entity.UserEntity>,
+        currentUserId: Long?
+    ): String? {
+        if (chat.chat.type == "GROUP") return chat.chat.imageUrl
+        val otherId = chat.participants.firstOrNull { it.userId != currentUserId }?.userId
+            ?: chat.participants.firstOrNull()?.userId
+        return otherId?.let { users[it]?.avatarUrl } ?: chat.chat.imageUrl
     }
 }

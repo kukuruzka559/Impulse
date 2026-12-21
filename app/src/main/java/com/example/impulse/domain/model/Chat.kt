@@ -6,5 +6,6 @@ data class Chat(
     val lastMessage: String,
     val date: String,
     val type: String,
-    val memberIds: List<Long> = emptyList()
+    val memberIds: List<Long> = emptyList(),
+    val avatarUrl: String? = null
 )

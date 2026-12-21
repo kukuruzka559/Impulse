@@ -51,6 +51,16 @@ class NewsViewModel(application: Application) : AppViewModel(application) {
         }
     }
 
+    fun refreshDetail(newsId: Long) {
+        viewModelScope.launch {
+            runCatching { container.newsRepository.refreshNews() }
+                .onFailure { _news.value = ScreenState.Error(it.userMessage(), _news.value.dataOrNull()) }
+            runCatching { container.newsRepository.refreshComments(newsId) }
+                .onSuccess { _commentError.value = null }
+                .onFailure { _commentError.value = it.userMessage() }
+        }
+    }
+
     fun toggleLike(newsId: Long) {
         val userId = container.authRepository.currentUser.value?.id ?: run {
             _commentError.value = "Войдите в приложение, чтобы поставить отметку «Нравится»."
