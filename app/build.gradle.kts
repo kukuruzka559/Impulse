@@ -28,6 +28,7 @@ val mapkitApiKey = localProperties.getProperty(
     "MAPKIT_API_KEY",
     ""
 )
+val geocoderApiKey = localProperties.getProperty("Geocoder_API_KEY", "")
 val apiBaseUrl = localProperties.getProperty(
     "API_BASE_URL",
     "http://192.168.100.3:8080/"
@@ -49,6 +50,7 @@ android {
         versionName = "1.0"
 
         buildConfigField( "String", "MAPKIT_API_KEY", "\"$mapkitApiKey\"" )
+        buildConfigField("String", "GEOCODER_API_KEY", "\"$geocoderApiKey\"")
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 

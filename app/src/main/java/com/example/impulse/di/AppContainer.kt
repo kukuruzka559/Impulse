@@ -27,6 +27,7 @@ class AppContainer(context: Context) {
     val settings = AppSettingsStore(appContext)
     val cookieJar = PersistentCookieJar(appContext)
     val network = NetworkModule(appContext, cookieJar, settings)
+    val geocoderApi = network.geocoderApi
     val remote = ImpulseRemoteDataSource(
         auth = network.authApi,
         users = network.userApi,

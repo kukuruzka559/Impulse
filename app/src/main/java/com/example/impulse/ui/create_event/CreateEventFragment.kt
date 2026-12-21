@@ -380,16 +380,28 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
         }
 
         val coverFile = try { selectedImageUri?.let { requireContext().toUploadPart(it) } } catch (error: Exception) { Toast.makeText(requireContext(), error.message ?: "Не удалось прочитать изображение", Toast.LENGTH_LONG).show(); return }
-        val request = EventRequestDto(
+        binding.btnCreateEvent.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            val coordinates = try {
+                viewModel.coordinatesFor(location)
+            } catch (error: Exception) {
+                binding.btnCreateEvent.isEnabled = true
+                Toast.makeText(requireContext(), error.message ?: "Не удалось определить координаты адреса", Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            val request = EventRequestDto(
                 title = title,
                 description = description,
                 startDateTime = Instant.ofEpochMilli(start.timeInMillis).toString(),
                 endDateTime = Instant.ofEpochMilli(end.timeInMillis).toString(),
                 address = location.ifBlank { null },
+                latitude = coordinates?.first,
+                longitude = coordinates?.second,
                 imageUrl = originalImage,
                 visibility = visibilityCode
             )
-        if (editId != null) viewModel.update(editId!!, request, coverFile) else viewModel.create(request, coverFile)
+            if (editId != null) viewModel.update(editId!!, request, coverFile) else viewModel.create(request, coverFile)
+        }
     }
 
     private fun restoreEvent() {

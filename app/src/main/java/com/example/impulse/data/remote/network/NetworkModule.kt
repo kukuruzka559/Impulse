@@ -8,6 +8,7 @@ import com.example.impulse.data.remote.api.EventApi
 import com.example.impulse.data.remote.api.MessageApi
 import com.example.impulse.data.remote.api.NewsApi
 import com.example.impulse.data.remote.api.UserApi
+import com.example.impulse.data.remote.api.YandexGeocoderApi
 import com.example.impulse.data.remote.dto.ApiErrorDto
 import com.example.impulse.data.settings.AppSettingsStore
 import com.google.gson.Gson
@@ -49,6 +50,12 @@ class NetworkModule(context: Context, private val cookieJar: PersistentCookieJar
     val newsApi: NewsApi = retrofit.create(NewsApi::class.java)
     val chatApi: ChatApi = retrofit.create(ChatApi::class.java)
     val messageApi: MessageApi = retrofit.create(MessageApi::class.java)
+    val geocoderApi: YandexGeocoderApi = Retrofit.Builder()
+        .baseUrl("https://geocode-maps.yandex.ru/")
+        .client(OkHttpClient.Builder().build())
+        .addConverterFactory(GsonConverterFactory.create(gson))
+        .build()
+        .create(YandexGeocoderApi::class.java)
 
     init {
         settingsScope.launch { settings.backendBaseUrl.collect(backendUrlInterceptor::updateBaseUrl) }
