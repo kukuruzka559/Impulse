@@ -17,6 +17,7 @@ class NewsAdapter(
     private val showEditButton: Boolean = false,
     private val onLike: (News) -> Unit = {},
     private val onComments: (News) -> Unit = {},
+    private val onAuthorClick: (Long) -> Unit = {},
     private val onEdit: (News) -> Unit = {}
 ) : RecyclerView.Adapter<NewsAdapter.NewsViewHolder>() {
 
@@ -57,6 +58,11 @@ class NewsAdapter(
             tvNewsLikes.setOnClickListener { onLike(news) }
             ivNewsLike.setOnClickListener { onLike(news) }
             tvNewsComments.setOnClickListener { onComments(news) }
+            val openAuthor = View.OnClickListener {
+                if (news.authorId > 0L) onAuthorClick(news.authorId)
+            }
+            tvNewsAuthor.setOnClickListener(openAuthor)
+            ivNewsAuthorAvatar.setOnClickListener(openAuthor)
 
             btnEditNews.visibility = if (showEditButton) {
                 View.VISIBLE

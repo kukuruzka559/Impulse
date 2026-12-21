@@ -77,7 +77,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileNews.adapter = NewsAdapter(items, showEditButton = ownProfile, onEdit = ::editNews)
+                        binding.rvProfileNews.adapter = NewsAdapter(items, showEditButton = ownProfile, onAuthorClick = ::openProfile, onEdit = ::editNews)
                     }
                 }
                 launch {
@@ -87,7 +87,12 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileEvents.adapter = EventAdapter(items, showEditButton = ownProfile, onAuthorClick = ::openProfile, onEdit = ::editEvent)
+                        binding.rvProfileEvents.adapter = EventAdapter(
+                            items,
+                            showEditButton = ownProfile,
+                            onAuthorClick = ::openProfile,
+                            onEdit = ::editEvent
+                        )
                     }
                 }
                 launch {

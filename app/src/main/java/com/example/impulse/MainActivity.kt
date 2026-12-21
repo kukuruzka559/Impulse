@@ -9,6 +9,8 @@ import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.core.widget.doAfterTextChanged
+import com.example.impulse.ui.news.NewsFragment
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -80,8 +82,21 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        binding.searchButton.setOnClickListener{
-            Log.d("NAV_DEBUG", "Клик по avatar1 (ImageView) сработал!")
+        binding.newsSearchInput.doAfterTextChanged { text ->
+            if (navController.currentDestination?.id == R.id.newsFragment) {
+                (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)
+                    ?.onSearchQueryChanged(text?.toString().orEmpty())
+            }
+        }
+
+        binding.searchButton.setOnClickListener {
+            if (navController.currentDestination?.id == R.id.newsFragment) {
+                binding.newsSearchInput.requestFocus()
+                binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
+                val inputMethod = getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+                    as android.view.inputmethod.InputMethodManager
+                inputMethod.showSoftInput(binding.newsSearchInput, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+            }
         }
 
         // Логи для avatar
@@ -129,6 +144,14 @@ class MainActivity : AppCompatActivity() {
 
             binding.toolbar.visibility =
                 if (isAuthScreen) View.GONE else View.VISIBLE
+            val showNewsSearch = destination.id == R.id.newsFragment
+            binding.newsSearchInput.visibility = if (showNewsSearch) View.VISIBLE else View.GONE
+            binding.toolbarSpacer.visibility = if (showNewsSearch) View.GONE else View.VISIBLE
+            if (showNewsSearch) {
+                val query = (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)
+                    ?.currentSearchQuery.orEmpty()
+                if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
+            }
 
             binding.bottomNavigation.visibility =
                 if (isAuthScreen) {

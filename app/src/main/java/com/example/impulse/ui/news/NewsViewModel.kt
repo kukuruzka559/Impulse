@@ -10,10 +10,29 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 
 class NewsViewModel(application: Application) : AppViewModel(application) {
     private val _news = MutableStateFlow<ScreenState<List<News>>>(ScreenState.Loading)
     val news: StateFlow<ScreenState<List<News>>> = _news
+    private val _following = MutableStateFlow<ScreenState<Set<Long>>>(ScreenState.Loading)
+    val following: StateFlow<ScreenState<Set<Long>>> = _following
+    private var followingJob: Job? = null
+
+    fun refreshFollowing() {
+        followingJob?.cancel()
+        followingJob = viewModelScope.launch {
+            _following.value = ScreenState.Loading
+            try {
+                _following.value = ScreenState.Success(container.userRepository.followingIds())
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _following.value = ScreenState.Error(error.userMessage())
+            }
+        }
+    }
+
     private val _commentError = MutableStateFlow<String?>(null)
     val commentError: StateFlow<String?> = _commentError
 
