@@ -19,6 +19,7 @@ import com.example.impulse.data.remote.upload.toUploadPart
 import com.example.impulse.databinding.FragmentCreateNewsBinding
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
@@ -55,20 +56,20 @@ class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
             binding.etNewsTitle.setText(originalTitle)
             binding.etNewsContent.setText(originalContent)
             originalImage?.let { binding.newsPhoto.loadImpulseImage(it, R.drawable.news_placeholder); binding.newsPhoto.visibility = View.VISIBLE; binding.photoPlaceholder.visibility = View.GONE }
-            binding.btnCreateNews.text = "Изменить"
-            binding.btnCancel.visibility = View.GONE
-            setEditing(false)
+            setEditing(true)
+            binding.btnDeleteNews.visibility = View.VISIBLE
         }
-        binding.btnAddPhoto.setOnClickListener { if (editId == null || editing) imagePicker.launch(arrayOf("image/*")) }
+        binding.btnAddPhoto.setOnClickListener { imagePicker.launch(arrayOf("image/*")) }
         binding.btnClose.setOnClickListener { findNavController().popBackStack() }
         binding.btnCancel.setOnClickListener {
             binding.etNewsTitle.setText(originalTitle); binding.etNewsContent.setText(originalContent)
             selectedImageUri = null
             if (originalImage.isNullOrBlank()) { binding.newsPhoto.visibility = View.GONE; binding.photoPlaceholder.visibility = View.VISIBLE }
             else { binding.newsPhoto.loadImpulseImage(originalImage, R.drawable.news_placeholder); binding.newsPhoto.visibility = View.VISIBLE; binding.photoPlaceholder.visibility = View.GONE }
-            setEditing(false)
+            findNavController().popBackStack()
         }
-        binding.btnCreateNews.setOnClickListener { if (editId != null && !editing) setEditing(true) else publishNews() }
+        binding.btnCreateNews.setOnClickListener { publishNews() }
+        binding.btnDeleteNews.setOnClickListener { confirmDelete() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -96,8 +97,27 @@ class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
                         }
                     }
                 }
+                launch {
+                    viewModel.deletedNews.collect { state ->
+                        binding.btnDeleteNews.isEnabled = state !is ScreenState.Loading
+                        when (state) {
+                            is ScreenState.Success -> findNavController().popBackStack()
+                            is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                            else -> Unit
+                        }
+                    }
+                }
             }
         }
+    }
+
+    private fun confirmDelete() {
+        val id = editId ?: return
+        MaterialAlertDialogBuilder(requireContext(), R.style.CustomAlertDialog)
+            .setTitle("Уверены что хотите удалить новость")
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Удалить") { _, _ -> viewModel.delete(id) }
+            .show()
     }
 
     private fun publishNews() {
@@ -124,9 +144,9 @@ class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
     private fun setEditing(value: Boolean) {
         editing = value
         listOf(binding.etNewsTitle, binding.etNewsContent).forEach { it.isEnabled = editId == null || value; it.setTextColor(requireContext().getColor(if (editId == null || value) R.color.text_primary else R.color.color_gray)) }
-        binding.btnAddPhoto.isClickable = editId == null || value
-        binding.btnCancel.visibility = if (value) View.VISIBLE else View.GONE
-        if (editId != null) binding.btnCreateNews.text = if (value) "Сохранить" else "Изменить"
+        binding.btnAddPhoto.isClickable = true
+        binding.btnCancel.visibility = View.VISIBLE
+        if (editId != null) binding.btnCreateNews.text = "Сохранить"
     }
 
     override fun onDestroyView() {

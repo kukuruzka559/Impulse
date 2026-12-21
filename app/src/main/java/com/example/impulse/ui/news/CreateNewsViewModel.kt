@@ -17,6 +17,8 @@ class CreateNewsViewModel(application: Application) : AppViewModel(application) 
     val createdNews: StateFlow<ScreenState<NewsCreationResult>> = _createdNews
     private val _updatedNews = MutableStateFlow<ScreenState<News>>(ScreenState.Empty)
     val updatedNews: StateFlow<ScreenState<News>> = _updatedNews
+    private val _deletedNews = MutableStateFlow<ScreenState<Unit>>(ScreenState.Empty)
+    val deletedNews: StateFlow<ScreenState<Unit>> = _deletedNews
 
     fun create(request: NewsRequestDto, coverFile: MultipartBody.Part?) {
         _createdNews.value = ScreenState.Loading
@@ -33,6 +35,15 @@ class CreateNewsViewModel(application: Application) : AppViewModel(application) 
             runCatching { container.newsRepository.update(id, request, coverFile) }
                 .onSuccess { _updatedNews.value = ScreenState.Success(it) }
                 .onFailure { _updatedNews.value = ScreenState.Error(it.userMessage()) }
+        }
+    }
+
+    fun delete(id: Long) {
+        _deletedNews.value = ScreenState.Loading
+        viewModelScope.launch {
+            runCatching { container.newsRepository.delete(id) }
+                .onSuccess { _deletedNews.value = ScreenState.Success(Unit) }
+                .onFailure { _deletedNews.value = ScreenState.Error(it.userMessage()) }
         }
     }
 }
