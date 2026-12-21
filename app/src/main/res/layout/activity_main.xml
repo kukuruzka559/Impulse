@@ -43,9 +43,27 @@
 
 
         <View
+            android:id="@+id/toolbarSpacer"
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
+
+        <EditText
+            android:id="@+id/newsSearchInput"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_chat_input"
+            android:hint="Поиск по новостям"
+            android:singleLine="true"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:paddingHorizontal="12dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/searchButton"

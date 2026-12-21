@@ -34,6 +34,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     private var currentNews: List<News> = emptyList()
     private var followingFeed = false
     private var followingState: ScreenState<Set<Long>> = ScreenState.Loading
+    private var searchQuery = ""
 
     private enum class NewsSort { NEWEST, POPULAR, OLDEST }
 
@@ -45,6 +46,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
             NewsSort.entries.firstOrNull { it.name == name }
         } ?: sort
         followingFeed = savedInstanceState?.getBoolean("followingFeed") ?: followingFeed
+        searchQuery = savedInstanceState?.getString("newsSearchQuery").orEmpty()
         binding.feedMode.check(if (followingFeed) R.id.feedFollowing else R.id.feedAll)
         binding.feedMode.addOnButtonCheckedListener { _, checkedId, checked ->
             if (checked) {
@@ -91,6 +93,18 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         }
     }
 
+    fun onSearchQueryChanged(query: String) {
+        if (searchQuery == query) return
+        searchQuery = query
+        if (_binding != null) {
+            renderNews()
+            binding.rvNews.scrollToPosition(0)
+        }
+    }
+
+    val currentSearchQuery: String
+        get() = searchQuery
+
     private fun showSortOptions() {
         val options = arrayOf("Сначала новые", "Популярные", "Сначала старые")
         MaterialAlertDialogBuilder(requireContext())
@@ -121,14 +135,24 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
                 else -> emptyList()
             }
         } else currentNews
+        val query = searchQuery.trim()
+        val matchingNews = if (query.isBlank()) visibleNews else visibleNews.filter { news ->
+            news.title.contains(query, ignoreCase = true) ||
+                news.description.contains(query, ignoreCase = true) ||
+                news.author.contains(query, ignoreCase = true)
+        }
 
         val status = when {
-            !followingFeed -> null
-            followingState is ScreenState.Loading -> "Загрузка подписок…"
-            followingState is ScreenState.Error -> (followingState as ScreenState.Error<Set<Long>>).message + "\nНажми, чтобы повторить"
-            followingState is ScreenState.Success && (followingState as ScreenState.Success<Set<Long>>).data.isEmpty() ->
+            followingFeed && followingState is ScreenState.Loading -> "Загрузка подписок…"
+            followingFeed && followingState is ScreenState.Error ->
+                (followingState as ScreenState.Error<Set<Long>>).message + "\\nНажми, чтобы повторить"
+            followingFeed && followingState is ScreenState.Success &&
+                (followingState as ScreenState.Success<Set<Long>>).data.isEmpty() ->
                 "Ты пока ни на кого не подписана"
-            followingState is ScreenState.Success && visibleNews.isEmpty() -> "У твоих подписок пока нет новостей"
+            followingFeed && followingState is ScreenState.Success && visibleNews.isEmpty() ->
+                "У твоих подписок пока нет новостей"
+            matchingNews.isEmpty() && query.isNotBlank() -> "По запросу «$query» ничего не найдено"
+            matchingNews.isEmpty() -> "Новостей пока нет"
             else -> null
         }
         binding.feedStatus.text = status.orEmpty()
@@ -136,13 +160,13 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         binding.feedStatus.isClickable = followingFeed && followingState is ScreenState.Error
 
         val sorted = when (sort) {
-            NewsSort.NEWEST -> visibleNews.sortedWith(
+            NewsSort.NEWEST -> matchingNews.sortedWith(
                 compareByDescending<News> { it.createdAtMillis }.thenByDescending { it.id }
             )
-            NewsSort.OLDEST -> visibleNews.sortedWith(
+            NewsSort.OLDEST -> matchingNews.sortedWith(
                 compareBy<News> { it.createdAtMillis }.thenBy { it.id }
             )
-            NewsSort.POPULAR -> visibleNews.sortedWith(
+            NewsSort.POPULAR -> matchingNews.sortedWith(
                 compareByDescending<News> { it.likes }.thenByDescending { it.createdAtMillis }.thenByDescending { it.id }
             )
         }
@@ -164,6 +188,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         super.onSaveInstanceState(outState)
         outState.putString("newsSort", sort.name)
         outState.putBoolean("followingFeed", followingFeed)
+        outState.putString("newsSearchQuery", searchQuery)
     }
 
     override fun onResume() {
