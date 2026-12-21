@@ -84,11 +84,17 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileEvents.adapter = EventAdapter(items, onAuthorClick = ::openProfile)
+                        binding.rvProfileEvents.adapter = EventAdapter(
+                            items,
+                            showEditButton = ownProfile,
+                            onAuthorClick = ::openProfile,
+                            onEdit = ::editEvent
+                        )
                     }
                 }
                 launch {
                     viewModel.isOwnProfile.collect { isOwn ->
+                        ownProfile = isOwn
                         binding.btnFollow.visibility = if (isOwn) View.GONE else View.VISIBLE
                     }
                 }
