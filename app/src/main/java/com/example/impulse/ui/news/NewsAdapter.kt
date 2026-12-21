@@ -18,7 +18,8 @@ class NewsAdapter(
     private val onLike: (News) -> Unit = {},
     private val onComments: (News) -> Unit = {},
     private val onAuthorClick: (Long) -> Unit = {},
-    private val onEdit: (News) -> Unit = {}
+    private val onEdit: (News) -> Unit = {},
+    private val onNewsClick: (News) -> Unit = {}
 ) : RecyclerView.Adapter<NewsAdapter.NewsViewHolder>() {
 
     inner class NewsViewHolder(
@@ -43,6 +44,7 @@ class NewsAdapter(
         position: Int
     ) {
         val news = newsList[position]
+        holder.itemView.setOnClickListener { onNewsClick(news) }
 
         holder.binding.apply {
             tvNewsTitle.text = news.title

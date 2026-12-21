@@ -137,8 +137,17 @@ class NewsRepository(
     }
 
     suspend fun refreshComments(newsId: Long) {
-        val response = apiRequest(gson) { remote.news.comments(newsId) }
-        val entities = response.content.orEmpty().map { it.toEntity(newsId) }
+        val entities = mutableListOf<com.example.impulse.data.local.entity.CommentEntity>()
+        var page = 0
+        do {
+            val response = apiRequest(gson) { remote.news.comments(newsId, page = page, size = 50) }
+            val items = response.content.orEmpty()
+            entities.addAll(items.map { it.toEntity(newsId) })
+            page++
+            val hasMore = items.isNotEmpty() && (response.totalPages?.let { page < it }
+                ?: (response.last == false))
+            if (!hasMore) break
+        } while (true)
         local.database.withTransaction {
             local.ensureUsers(entities.mapNotNull { it.authorId })
             local.comments.clearForNews(newsId)

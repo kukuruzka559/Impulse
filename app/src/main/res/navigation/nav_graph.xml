@@ -6,6 +6,10 @@
     android:id="@+id/nav_graph"
     app:startDestination="@+id/loginFragment">
 
+    <action
+        android:id="@+id/action_global_newsDetailFragment"
+        app:destination="@id/newsDetailFragment" />
+
     <!-- Авторизация -->
 
     <fragment
@@ -53,6 +57,15 @@
         <action
             android:id="@+id/action_newsFragment_to_createNewsFragment"
             app:destination="@+id/createNewsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/newsDetailFragment"
+        android:name="com.example.impulse.ui.news.NewsDetailFragment"
+        android:label="Новость">
+        <argument
+            android:name="newsId"
+            app:argType="long" />
     </fragment>
 
     <fragment

@@ -1,14 +1,8 @@
 package com.example.impulse.ui.news
 
 import android.os.Bundle
-import android.view.Gravity
 import android.view.View
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -22,14 +16,12 @@ import com.example.impulse.domain.model.News
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.profile.ProfileFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class NewsFragment : Fragment(R.layout.fragment_news) {
     private var _binding: FragmentNewsBinding? = null
     private val binding get() = _binding!!
     private val viewModel: NewsViewModel by viewModels()
-    private var commentsJob: Job? = null
     private var sort = NewsSort.NEWEST
     private var currentNews: List<News> = emptyList()
     private var followingFeed = false
@@ -173,7 +165,8 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         binding.rvNews.adapter = NewsAdapter(
             newsList = sorted,
             onLike = { viewModel.toggleLike(it.id) },
-            onComments = ::showComments,
+            onComments = ::openNewsDetail,
+            onNewsClick = ::openNewsDetail,
             onAuthorClick = { userId ->
                 if (findNavController().currentDestination?.id == R.id.newsFragment) {
                     findNavController().navigate(R.id.profileFragment, Bundle().apply {
@@ -181,6 +174,14 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
                     })
                 }
             }
+        )
+    }
+
+    private fun openNewsDetail(news: News) {
+        if (findNavController().currentDestination?.id != R.id.newsFragment) return
+        findNavController().navigate(
+            R.id.action_global_newsDetailFragment,
+            Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, news.id) }
         )
     }
 
@@ -197,62 +198,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         if (followingFeed) viewModel.refreshFollowing()
     }
 
-    private fun showComments(news: News) {
-        val density = resources.displayMetrics.density
-        val padding = (16 * density).toInt()
-        val root = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(padding, 0, padding, 0)
-        }
-        val scroll = ScrollView(requireContext())
-        val commentsContainer = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
-        scroll.addView(commentsContainer)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, (300 * density).toInt()))
-        val input = EditText(requireContext()).apply {
-            hint = "Комментарий"
-            gravity = Gravity.TOP
-            minLines = 2
-        }
-        root.addView(input, LinearLayout.LayoutParams(-1, -2))
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Комментарии")
-            .setView(root)
-            .setNegativeButton("Закрыть", null)
-            .setPositiveButton("Отправить", null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val content = input.text?.toString()?.trim().orEmpty()
-                if (content.isBlank()) {
-                    input.error = "Введите комментарий"
-                    return@setOnClickListener
-                }
-                viewModel.addComment(news.id, content) { success -> if (success) input.setText("") }
-            }
-        }
-
-        commentsJob?.cancel()
-        commentsJob = viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.observeComments(news.id).collect { comments ->
-                commentsContainer.removeAllViews()
-                comments.forEach { comment ->
-                    commentsContainer.addView(TextView(requireContext()).apply {
-                        text = "${comment.authorName}: ${comment.content}"
-                        setPadding(0, padding / 2, 0, padding / 2)
-                    })
-                }
-            }
-        }
-        dialog.setOnDismissListener { commentsJob?.cancel(); commentsJob = null }
-        dialog.show()
-        viewModel.refreshComments(news.id)
-    }
-
     override fun onDestroyView() {
-        commentsJob?.cancel()
-        commentsJob = null
         _binding = null
         super.onDestroyView()
     }

@@ -17,6 +17,7 @@ import com.example.impulse.databinding.FragmentProfileBinding
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.home.EventAdapter
 import com.example.impulse.ui.images.loadImpulseImage
+import com.example.impulse.ui.news.NewsDetailFragment
 import com.example.impulse.ui.news.NewsAdapter
 import com.example.impulse.domain.model.News
 import com.example.impulse.domain.model.Event
@@ -74,7 +75,13 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileNews.adapter = NewsAdapter(items, showEditButton = ownProfile, onAuthorClick = ::openProfile, onEdit = ::editNews)
+                        binding.rvProfileNews.adapter = NewsAdapter(
+                            items,
+                            showEditButton = ownProfile,
+                            onAuthorClick = ::openProfile,
+                            onEdit = ::editNews,
+                            onNewsClick = ::openNewsDetail
+                        )
                     }
                 }
                 launch {
@@ -115,6 +122,13 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private fun openProfile(userId: Long) {
         findNavController().navigate(R.id.profileFragment, Bundle().apply { putLong(ARG_PROFILE_USER_ID, userId) })
+    }
+
+    private fun openNewsDetail(news: News) {
+        findNavController().navigate(
+            R.id.action_global_newsDetailFragment,
+            Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, news.id) }
+        )
     }
 
     private fun editNews(news: News) {
