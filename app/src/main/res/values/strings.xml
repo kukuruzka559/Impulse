@@ -12,4 +12,12 @@
     <string name="comment_hint">Комментарий</string>
     <string name="send_comment">Отправить комментарий</string>
     <string name="news_comments_count">%1$d комментариев</string>
+    <string name="news_feed_all">Все новости</string>
+    <string name="news_feed_following">Подписки</string>
+    <string name="news_sort_newest">Сначала новые</string>
+    <string name="news_sort_popular">Популярные</string>
+    <string name="news_sort_oldest">Сначала старые</string>
+    <string name="news_sort_dialog_title">Сортировка новостей</string>
+    <string name="news_sort_dialog_hint">Выбери порядок публикаций</string>
+    <string name="action_cancel">Отмена</string>
 </resources>
