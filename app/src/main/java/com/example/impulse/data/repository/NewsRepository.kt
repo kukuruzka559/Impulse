@@ -54,7 +54,8 @@ class NewsRepository(
         } while (true)
         local.database.withTransaction {
             local.ensureUsers(entities.mapNotNull { it.authorId })
-            local.news.clear()
+            if (entities.isEmpty()) local.news.clear()
+            else local.news.deleteExcept(entities.map { it.id })
             local.news.upsert(entities)
         }
     }
@@ -133,12 +134,27 @@ class NewsRepository(
 
     fun observeComments(newsId: Long): Flow<List<Comment>> = combine(local.comments.observe(newsId), local.users.observeAll()) { comments, users ->
         val usersById = users.associateBy { it.id }
-        comments.map { comment -> comment.toDomain(comment.authorId?.let { usersById[it]?.let { user -> "${user.firstName} ${user.lastName}".trim() } }) }
+        comments.map { comment ->
+            val author = comment.authorId?.let(usersById::get)
+            comment.toDomain(
+                authorName = author?.let { "${it.firstName} ${it.lastName}".trim() },
+                authorAvatarUrl = author?.avatarUrl
+            )
+        }
     }
 
     suspend fun refreshComments(newsId: Long) {
-        val response = apiRequest(gson) { remote.news.comments(newsId) }
-        val entities = response.content.orEmpty().map { it.toEntity(newsId) }
+        val entities = mutableListOf<com.example.impulse.data.local.entity.CommentEntity>()
+        var page = 0
+        do {
+            val response = apiRequest(gson) { remote.news.comments(newsId, page = page, size = 50) }
+            val items = response.content.orEmpty()
+            entities.addAll(items.map { it.toEntity(newsId) })
+            page++
+            val hasMore = items.isNotEmpty() && (response.totalPages?.let { page < it }
+                ?: (response.last == false))
+            if (!hasMore) break
+        } while (true)
         local.database.withTransaction {
             local.ensureUsers(entities.mapNotNull { it.authorId })
             local.comments.clearForNews(newsId)
@@ -153,9 +169,10 @@ class NewsRepository(
             local.comments.upsert(entity)
             local.news.get(newsId)?.let { local.news.upsert(it.copy(commentsCount = it.commentsCount + 1)) }
         }
-        return entity.toDomain(local.userName(entity.authorId))
+        return entity.toDomain(local.userName(entity.authorId), local.users.get(entity.authorId ?: 0L)?.avatarUrl)
     }
 
+    @Suppress("unused") // Операция нужна репозиторию, хотя интерфейс пока не предоставляет удаление комментария.
     suspend fun deleteComment(id: Long, newsId: Long) {
         apiRequest(gson) { remote.news.deleteComment(id) }
         local.database.withTransaction {

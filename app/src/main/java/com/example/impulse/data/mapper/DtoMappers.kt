@@ -120,13 +120,14 @@ fun CommentDto.toEntity(defaultNewsId: Long) = CommentEntity(
     newsId = newsId ?: defaultNewsId
 )
 
-fun CommentEntity.toDomain(authorName: String? = null) = Comment(
+fun CommentEntity.toDomain(authorName: String? = null, authorAvatarUrl: String? = null) = Comment(
     id = id,
     content = content,
     createdAtMillis = createdAtMillis,
     authorId = authorId ?: 0L,
     newsId = newsId,
-    authorName = authorName.orEmpty().ifBlank { authorId?.let { "Пользователь $it" } ?: "" }
+    authorName = authorName.orEmpty().ifBlank { authorId?.let { "Пользователь $it" } ?: "" },
+    authorAvatarUrl = authorAvatarUrl
 )
 
 fun ChatDto.toEntity() = ChatEntity(
@@ -147,16 +148,22 @@ fun ChatDto.toDomain(titleOverride: String? = null, lastMessage: String = "") = 
     lastMessage = lastMessage,
     date = createdAt.toEpochMillis().toDisplayDate(),
     type = type.orEmpty(),
-    memberIds = memberIds.orEmpty()
+    memberIds = memberIds.orEmpty(),
+    avatarUrl = imageUrl
 )
 
-fun ChatWithParticipants.toDomain(titleOverride: String? = null, lastMessage: String = "") = Chat(
+fun ChatWithParticipants.toDomain(
+    titleOverride: String? = null,
+    lastMessage: String = "",
+    avatarUrlOverride: String? = null
+) = Chat(
     id = chat.id,
     title = titleOverride ?: chat.title.orEmpty().ifBlank { if (chat.type == "GROUP") "Группа" else "Личный чат" },
     lastMessage = lastMessage,
     date = chat.createdAtMillis.toDisplayDate(),
     type = chat.type,
-    memberIds = participants.map { it.userId }
+    memberIds = participants.map { it.userId },
+    avatarUrl = avatarUrlOverride ?: chat.imageUrl
 )
 
 fun MessageDto.toEntity(defaultChatId: Long) = MessageEntity(

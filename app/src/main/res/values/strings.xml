@@ -2,4 +2,14 @@
     <string name="app_name">Impulse</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="news_loading">Загрузка новости…</string>
+    <string name="news_image_description">Изображение новости</string>
+    <string name="back">Назад</string>
+    <string name="news_author_avatar_description">Аватар автора</string>
+    <string name="like">Нравится</string>
+    <string name="share_news">Поделиться новостью</string>
+    <string name="comments">Комментарии</string>
+    <string name="comment_hint">Комментарий</string>
+    <string name="send_comment">Отправить комментарий</string>
+    <string name="news_comments_count">%1$d комментариев</string>
 </resources>

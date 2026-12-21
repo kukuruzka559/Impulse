@@ -4,8 +4,10 @@ package com.example.impulse
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -84,15 +86,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.newsSearchInput.doAfterTextChanged { text ->
-            val query = text?.toString().orEmpty()
-            when (navController.currentDestination?.id) {
-                R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)
-                R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)
+            if (navController.currentDestination?.id == R.id.newsFragment) {
+                (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)
+                    ?.onSearchQueryChanged(text?.toString().orEmpty())
             }
         }
 
         binding.searchButton.setOnClickListener {
-            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment)) {
+            if (navController.currentDestination?.id == R.id.newsFragment) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
                 val inputMethod = getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
@@ -143,6 +144,38 @@ class MainActivity : AppCompatActivity() {
                 R.id.registerFragment,
                 R.id.profileSetupFragment
             )
+            val isNewsDetail = destination.id == R.id.newsDetailFragment
+
+            binding.toolbar.visibility =
+                if (isAuthScreen || isNewsDetail) View.GONE else View.VISIBLE
+            ConstraintSet().apply {
+                clone(binding.root)
+                clear(R.id.nav_host_fragment, ConstraintSet.TOP)
+                if (isNewsDetail) {
+                    connect(
+                        R.id.nav_host_fragment,
+                        ConstraintSet.TOP,
+                        ConstraintSet.PARENT_ID,
+                        ConstraintSet.TOP
+                    )
+                } else {
+                    connect(
+                        R.id.nav_host_fragment,
+                        ConstraintSet.TOP,
+                        R.id.toolbar,
+                        ConstraintSet.BOTTOM
+                    )
+                }
+                applyTo(binding.root)
+            }
+            val showNewsSearch = destination.id == R.id.newsFragment
+            binding.newsSearchInput.visibility = if (showNewsSearch) View.VISIBLE else View.GONE
+            binding.toolbarSpacer.visibility = if (showNewsSearch) View.GONE else View.VISIBLE
+            if (showNewsSearch) {
+                val query = (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)
+                    ?.currentSearchQuery.orEmpty()
+                if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
+            }
 
             binding.toolbar.visibility =
                 if (isAuthScreen) View.GONE else View.VISIBLE
@@ -157,6 +190,8 @@ class MainActivity : AppCompatActivity() {
                 binding.newsSearchInput.hint = if (destination.id == R.id.homeFragment) "Поиск по мероприятиям" else "Поиск по новостям"
                 if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
             }
+
+
 
             binding.bottomNavigation.visibility =
                 if (isAuthScreen) {
