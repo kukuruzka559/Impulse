@@ -172,6 +172,7 @@ class NewsRepository(
         return entity.toDomain(local.userName(entity.authorId), local.users.get(entity.authorId ?: 0L)?.avatarUrl)
     }
 
+    @Suppress("unused") // Операция нужна репозиторию, хотя интерфейс пока не предоставляет удаление комментария.
     suspend fun deleteComment(id: Long, newsId: Long) {
         apiRequest(gson) { remote.news.deleteComment(id) }
         local.database.withTransaction {

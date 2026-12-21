@@ -25,7 +25,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:padding="24dp"
-                android:text="Загрузка новости…"
+                android:text="@string/news_loading"
                 android:textColor="@color/text_secondary" />
 
             <LinearLayout
@@ -43,7 +43,7 @@
                         android:id="@+id/ivDetailNewsImage"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:contentDescription="Изображение новости"
+                        android:contentDescription="@string/news_image_description"
                         android:scaleType="centerCrop"
                         android:src="@drawable/news_placeholder" />
 
@@ -54,7 +54,7 @@
                         android:layout_gravity="top|start"
                         android:layout_margin="14dp"
                         android:background="@drawable/bg_news_action"
-                        android:contentDescription="Назад"
+                        android:contentDescription="@string/back"
                         android:padding="10dp"
                         android:src="@drawable/ic_arrow_left"
                         app:tint="@color/color_dark_gray" />
@@ -95,7 +95,7 @@
                             android:id="@+id/ivDetailAuthorAvatar"
                             android:layout_width="34dp"
                             android:layout_height="34dp"
-                            android:contentDescription="Аватар автора"
+                            android:contentDescription="@string/news_author_avatar_description"
                             android:scaleType="centerCrop"
                             android:src="@drawable/ic_avatar_placeholder" />
 
@@ -124,7 +124,7 @@
                                 android:id="@+id/ivDetailLike"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
-                                android:contentDescription="Нравится"
+                                android:contentDescription="@string/like"
                                 android:src="@drawable/ic_heart"
                                 app:tint="@color/color_gray" />
 
@@ -143,7 +143,7 @@
                             android:layout_height="36dp"
                             android:layout_marginStart="7dp"
                             android:background="@drawable/bg_news_action"
-                            android:contentDescription="Поделиться новостью"
+                            android:contentDescription="@string/share_news"
                             android:padding="8dp"
                             android:src="@drawable/ic_share"
                             app:tint="@color/color_dark_gray" />
@@ -165,7 +165,7 @@
                     android:id="@+id/tvDetailCommentsTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Комментарии"
+                    android:text="@string/comments"
                     android:textColor="@color/color_dark_gray"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -217,7 +217,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@android:color/transparent"
-                android:hint="Комментарий"
+                android:hint="@string/comment_hint"
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLines="3"
                 android:minHeight="48dp"
@@ -230,7 +230,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Отправить комментарий"
+                android:contentDescription="@string/send_comment"
                 android:padding="9dp"
                 android:src="@drawable/ic_send"
                 app:tint="@color/color_accent_blue" />

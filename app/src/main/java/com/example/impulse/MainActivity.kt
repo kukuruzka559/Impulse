@@ -2,6 +2,7 @@
 package com.example.impulse
 
 import android.os.Bundle
+import android.content.Context
 import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
@@ -94,9 +95,9 @@ class MainActivity : AppCompatActivity() {
             if (navController.currentDestination?.id == R.id.newsFragment) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
-                val inputMethod = getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+                val inputMethod = getSystemService(Context.INPUT_METHOD_SERVICE)
                     as android.view.inputmethod.InputMethodManager
-                inputMethod.showSoftInput(binding.newsSearchInput, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+                inputMethod.showSoftInput(binding.newsSearchInput, 0)
             }
         }
 
