@@ -16,10 +16,7 @@ import com.example.impulse.databinding.FragmentHomeBinding
 import com.example.impulse.ui.ScreenState
 import kotlinx.coroutines.launch
 
-import android.view.ContextThemeWrapper
-
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import androidx.appcompat.app.AlertDialog
 
@@ -102,8 +99,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun updateSortTitle() {
         binding.tvSortTitle.text = when (sort) {
-            EventSort.DATE -> "Сортировка: ближайшая дата"
-            EventSort.POPULARITY -> "Сортировка: популярные"
+            EventSort.DATE -> "По дате: ближайшие"
+            EventSort.POPULARITY -> "По популярности"
         }
     }
 
