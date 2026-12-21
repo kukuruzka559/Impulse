@@ -98,6 +98,12 @@ class MainActivity : AppCompatActivity() {
         binding.settingsButton.setOnClickListener {
             navController.navigate(R.id.settingsFragment)
         }
+        binding.profileBackButton.setOnClickListener {
+            if (!navController.navigateUp()) finish()
+        }
+        binding.profileEditButton.setOnClickListener {
+            navController.navigate(R.id.settingsFragment)
+        }
 
         navController.addOnDestinationChangedListener {
                 _, destination, _ ->
@@ -105,8 +111,12 @@ class MainActivity : AppCompatActivity() {
             val profileUserId = navController.currentBackStackEntry?.arguments
                 ?.getLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, -1L) ?: -1L
             val isOwnProfile = destination.id == R.id.profileFragment && profileUserId <= 0L
-            binding.avatar.visibility = if (isOwnProfile) View.GONE else View.VISIBLE
-            binding.settingsButton.visibility = if (isOwnProfile) View.VISIBLE else View.GONE
+            val isProfile = destination.id == R.id.profileFragment
+            binding.profileBackButton.visibility = if (isProfile) View.VISIBLE else View.GONE
+            binding.profileEditButton.visibility = if (isOwnProfile) View.VISIBLE else View.GONE
+            binding.avatar.visibility = if (isProfile) View.GONE else View.VISIBLE
+            binding.settingsButton.visibility = View.GONE
+            binding.searchButton.visibility = if (isProfile) View.GONE else View.VISIBLE
 
             val isAuthScreen = destination.id in setOf(
                 R.id.loginFragment,

@@ -20,6 +20,16 @@
         android:layout_marginTop="52dp">
 <!--        android:elevation="8dp"-->
         <ImageButton
+            android:id="@+id/profileBackButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:visibility="gone"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_arrow_left"
+            android:contentDescription="Назад"
+            app:tint="@color/text_secondary" />
+
+        <ImageButton
             android:id="@+id/avatar"
             android:layout_width="40dp"
             android:layout_height="40dp"
@@ -46,6 +56,16 @@
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/profileEditButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:visibility="gone"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_edit"
+            android:contentDescription="Редактировать профиль"
+            app:tint="@color/text_secondary" />
 
         <ImageButton
             android:id="@+id/searchButton"
