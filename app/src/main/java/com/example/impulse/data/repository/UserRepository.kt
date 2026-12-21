@@ -72,6 +72,10 @@ class UserRepository(
         return apiRequest(gson) { remote.users.following(currentId) }.any { it.id == userId }
     }
 
+    suspend fun getFollowing(id: Long): List<User> = apiRequest(gson) { remote.users.following(id) }.map { it.toEntity().toDomain() }
+
+    suspend fun getFollowers(id: Long): List<User> = apiRequest(gson) { remote.users.followers(id) }.map { it.toEntity().toDomain() }
+
     suspend fun refreshMe(): User = coroutineScope {
         val profileDeferred = async { apiRequest(gson) { remote.auth.me() } }
         val dto = profileDeferred.await()

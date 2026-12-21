@@ -91,8 +91,9 @@ class NewsRepository(
         return NewsCreationResult(entity.toDomain(local.userName(entity.authorId)), coverUploadError)
     }
 
-    suspend fun update(id: Long, request: NewsRequestDto): News {
-        val entity = apiRequest(gson) { remote.news.update(id, request) }.toEntity()
+    suspend fun update(id: Long, request: NewsRequestDto, coverFile: MultipartBody.Part? = null): News {
+        var entity = apiRequest(gson) { remote.news.update(id, request) }.toEntity()
+        if (coverFile != null) entity = apiRequest(gson) { remote.news.uploadCover(id, coverFile) }.toEntity()
         local.database.withTransaction {
             local.ensureUsers(listOfNotNull(entity.authorId))
             local.news.upsert(entity)

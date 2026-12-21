@@ -19,6 +19,7 @@ import com.example.impulse.data.remote.dto.EventRequestDto
 import com.example.impulse.data.remote.upload.toUploadPart
 import com.example.impulse.databinding.FragmentCreateEventBinding
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.images.loadImpulseImage
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
@@ -44,6 +45,9 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
     private var endMinute = 0
 
     private var selectedImageUri: Uri? = null
+    private val editId get() = arguments?.getLong("eventId", -1L)?.takeIf { it > 0L }
+    private var editing = false
+    private var originalImage: String? = null
 
     private val imagePicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -89,9 +93,29 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
         setupImagePicker()
         setupButtons()
 
+        if (editId != null) {
+            binding.etEventTitle.setText(arguments?.getString("eventTitle"))
+            binding.etEventDescription.setText(arguments?.getString("eventDescription"))
+            binding.etEventLocation.setText(arguments?.getString("eventLocation"))
+            val start = arguments?.getLong("eventStart", 0L) ?: 0L
+            val end = arguments?.getLong("eventEnd", start) ?: start
+            selectedDate.timeInMillis = start
+            val startCalendar = Calendar.getInstance().apply { timeInMillis = start }
+            val endCalendar = Calendar.getInstance().apply { timeInMillis = end }
+            startHour = startCalendar.get(Calendar.HOUR_OF_DAY); startMinute = startCalendar.get(Calendar.MINUTE)
+            endHour = endCalendar.get(Calendar.HOUR_OF_DAY); endMinute = endCalendar.get(Calendar.MINUTE)
+            originalImage = arguments?.getString("eventImageUrl")
+            val visibility = arguments?.getString("eventVisibility").orEmpty()
+        binding.actvVisibility.setText(when (visibility) { "PRIVATE" -> visibilityOptions[0]; "PUBLIC" -> visibilityOptions[1]; "FOLLOWERS_AND_FRIENDS" -> visibilityOptions[2]; "FRIENDS_ONLY" -> visibilityOptions[3]; else -> visibilityOptions[0] }, false)
+            originalImage?.let { binding.ivEventPhoto.loadImpulseImage(it, R.drawable.event_placeholder); binding.ivEventPhoto.visibility = View.VISIBLE; binding.layoutPhotoPlaceholder.visibility = View.GONE }
+            binding.btnCreateEvent.text = "Изменить"
+            binding.btnCancel.visibility = View.GONE
+            setEditing(false)
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.createdEvent.collect { state ->
+                launch { viewModel.createdEvent.collect { state ->
                     binding.btnCreateEvent.isEnabled = state !is ScreenState.Loading
                     when (state) {
                         is ScreenState.Success -> {
@@ -103,6 +127,16 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
                         }
                         is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                         else -> Unit
+                    }
+                } }
+                launch {
+                    viewModel.updatedEvent.collect { state ->
+                        binding.btnCreateEvent.isEnabled = state !is ScreenState.Loading
+                        when (state) {
+                            is ScreenState.Success -> { Toast.makeText(requireContext(), "Мероприятие изменено", Toast.LENGTH_LONG).show(); findNavController().popBackStack() }
+                            is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                            else -> Unit
+                        }
                     }
                 }
             }
@@ -129,7 +163,7 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
 
     private fun setupDatePicker() {
         binding.etEventDate.setOnClickListener {
-            showDatePicker()
+            if (editId == null || editing) showDatePicker()
         }
     }
 
@@ -241,7 +275,7 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
 
     private fun setupImagePicker() {
         binding.btnAddPhoto.setOnClickListener {
-            imagePicker.launch(arrayOf("image/*"))
+            if (editId == null || editing) imagePicker.launch(arrayOf("image/*"))
         }
     }
 
@@ -252,11 +286,11 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
         }
 
         binding.btnCancel.setOnClickListener {
-            findNavController().popBackStack()
+            if (editId == null) findNavController().popBackStack() else { restoreEvent(); setEditing(false) }
         }
 
         binding.btnCreateEvent.setOnClickListener {
-            createEvent()
+            if (editId != null && !editing) setEditing(true) else createEvent()
         }
     }
 
@@ -345,19 +379,41 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
             else -> return
         }
 
-        val coverFile = selectedImageUri?.let { requireContext().toUploadPart(it) }
-        viewModel.create(
-            EventRequestDto(
+        val coverFile = try { selectedImageUri?.let { requireContext().toUploadPart(it) } } catch (error: Exception) { Toast.makeText(requireContext(), error.message ?: "Не удалось прочитать изображение", Toast.LENGTH_LONG).show(); return }
+        val request = EventRequestDto(
                 title = title,
                 description = description,
                 startDateTime = Instant.ofEpochMilli(start.timeInMillis).toString(),
                 endDateTime = Instant.ofEpochMilli(end.timeInMillis).toString(),
                 address = location.ifBlank { null },
-                imageUrl = null,
+                imageUrl = originalImage,
                 visibility = visibilityCode
-            ),
-            coverFile
-        )
+            )
+        if (editId != null) viewModel.update(editId!!, request, coverFile) else viewModel.create(request, coverFile)
+    }
+
+    private fun restoreEvent() {
+        binding.etEventTitle.setText(arguments?.getString("eventTitle")); binding.etEventDescription.setText(arguments?.getString("eventDescription")); binding.etEventLocation.setText(arguments?.getString("eventLocation"))
+        selectedDate.timeInMillis = arguments?.getLong("eventStart", selectedDate.timeInMillis) ?: selectedDate.timeInMillis
+        val s = Calendar.getInstance().apply { timeInMillis = selectedDate.timeInMillis }
+        val e = Calendar.getInstance().apply { timeInMillis = arguments?.getLong("eventEnd", selectedDate.timeInMillis) ?: selectedDate.timeInMillis }
+        startHour = s.get(Calendar.HOUR_OF_DAY); startMinute = s.get(Calendar.MINUTE); endHour = e.get(Calendar.HOUR_OF_DAY); endMinute = e.get(Calendar.MINUTE)
+        val visibility = arguments?.getString("eventVisibility").orEmpty()
+        binding.actvVisibility.setText(when (visibility) { "PRIVATE" -> visibilityOptions[0]; "PUBLIC" -> visibilityOptions[1]; "FOLLOWERS_AND_FRIENDS" -> visibilityOptions[2]; "FRIENDS_ONLY" -> visibilityOptions[3]; else -> visibilityOptions[0] }, false)
+        originalImage?.let { binding.ivEventPhoto.loadImpulseImage(it, R.drawable.event_placeholder); binding.ivEventPhoto.visibility = View.VISIBLE; binding.layoutPhotoPlaceholder.visibility = View.GONE } ?: run { binding.ivEventPhoto.visibility = View.GONE; binding.layoutPhotoPlaceholder.visibility = View.VISIBLE }
+        updateDateText(); updateStartTimeText(); updateEndTimeText()
+    }
+
+    private fun setEditing(value: Boolean) {
+        editing = value
+        val enabled = editId == null || value
+        listOf(binding.etEventTitle, binding.etEventDescription, binding.etEventLocation, binding.actvVisibility, binding.etEventDate, binding.etStartTime, binding.etEndTime).forEach { field ->
+            field.isEnabled = enabled
+            (field as? android.widget.TextView)?.setTextColor(requireContext().getColor(if (enabled) R.color.text_primary else R.color.color_gray))
+        }
+        binding.btnAddPhoto.isClickable = enabled
+        binding.btnCancel.visibility = if (value) View.VISIBLE else View.GONE
+        if (editId != null) binding.btnCreateEvent.text = if (value) "Сохранить" else "Изменить"
     }
 
     override fun onDestroyView() {

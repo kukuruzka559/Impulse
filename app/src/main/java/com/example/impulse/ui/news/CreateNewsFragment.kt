@@ -18,6 +18,7 @@ import com.example.impulse.data.remote.dto.NewsRequestDto
 import com.example.impulse.data.remote.upload.toUploadPart
 import com.example.impulse.databinding.FragmentCreateNewsBinding
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.images.loadImpulseImage
 import kotlinx.coroutines.launch
 
 class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
@@ -25,6 +26,11 @@ class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
     private val binding get() = _binding!!
     private val viewModel: CreateNewsViewModel by viewModels()
     private var selectedImageUri: Uri? = null
+    private val editId get() = arguments?.getLong("newsId", -1L)?.takeIf { it > 0L }
+    private var editing = false
+    private var originalTitle = ""
+    private var originalContent = ""
+    private var originalImage: String? = null
     private val imagePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             try {
@@ -42,14 +48,31 @@ class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentCreateNewsBinding.bind(view)
-        binding.btnAddPhoto.setOnClickListener { imagePicker.launch(arrayOf("image/*")) }
+        if (editId != null) {
+            originalTitle = arguments?.getString("newsTitle").orEmpty()
+            originalContent = arguments?.getString("newsContent").orEmpty()
+            originalImage = arguments?.getString("newsImageUrl")
+            binding.etNewsTitle.setText(originalTitle)
+            binding.etNewsContent.setText(originalContent)
+            originalImage?.let { binding.newsPhoto.loadImpulseImage(it, R.drawable.news_placeholder); binding.newsPhoto.visibility = View.VISIBLE; binding.photoPlaceholder.visibility = View.GONE }
+            binding.btnCreateNews.text = "Изменить"
+            binding.btnCancel.visibility = View.GONE
+            setEditing(false)
+        }
+        binding.btnAddPhoto.setOnClickListener { if (editId == null || editing) imagePicker.launch(arrayOf("image/*")) }
         binding.btnClose.setOnClickListener { findNavController().popBackStack() }
-        binding.btnCancel.setOnClickListener { findNavController().popBackStack() }
-        binding.btnCreateNews.setOnClickListener { publishNews() }
+        binding.btnCancel.setOnClickListener {
+            binding.etNewsTitle.setText(originalTitle); binding.etNewsContent.setText(originalContent)
+            selectedImageUri = null
+            if (originalImage.isNullOrBlank()) { binding.newsPhoto.visibility = View.GONE; binding.photoPlaceholder.visibility = View.VISIBLE }
+            else { binding.newsPhoto.loadImpulseImage(originalImage, R.drawable.news_placeholder); binding.newsPhoto.visibility = View.VISIBLE; binding.photoPlaceholder.visibility = View.GONE }
+            setEditing(false)
+        }
+        binding.btnCreateNews.setOnClickListener { if (editId != null && !editing) setEditing(true) else publishNews() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.createdNews.collect { state ->
+                launch { viewModel.createdNews.collect { state ->
                     binding.btnCreateNews.isEnabled = state !is ScreenState.Loading
                     when (state) {
                         is ScreenState.Success -> {
@@ -61,6 +84,16 @@ class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
                         }
                         is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                         else -> Unit
+                    }
+                } }
+                launch {
+                    viewModel.updatedNews.collect { state ->
+                        binding.btnCreateNews.isEnabled = state !is ScreenState.Loading
+                        when (state) {
+                            is ScreenState.Success -> { Toast.makeText(requireContext(), "Новость изменена", Toast.LENGTH_LONG).show(); findNavController().popBackStack() }
+                            is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                            else -> Unit
+                        }
                     }
                 }
             }
@@ -84,7 +117,16 @@ class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
             Toast.makeText(requireContext(), error.message ?: "Не удалось прочитать изображение", Toast.LENGTH_LONG).show()
             return
         }
-        viewModel.create(NewsRequestDto(title = title, content = content), coverFile)
+        val request = NewsRequestDto(title = title, content = content, imageUrl = originalImage)
+        if (editId != null) viewModel.update(editId!!, request, coverFile) else viewModel.create(request, coverFile)
+    }
+
+    private fun setEditing(value: Boolean) {
+        editing = value
+        listOf(binding.etNewsTitle, binding.etNewsContent).forEach { it.isEnabled = editId == null || value; it.setTextColor(requireContext().getColor(if (editId == null || value) R.color.text_primary else R.color.color_gray)) }
+        binding.btnAddPhoto.isClickable = editId == null || value
+        binding.btnCancel.visibility = if (value) View.VISIBLE else View.GONE
+        if (editId != null) binding.btnCreateNews.text = if (value) "Сохранить" else "Изменить"
     }
 
     override fun onDestroyView() {

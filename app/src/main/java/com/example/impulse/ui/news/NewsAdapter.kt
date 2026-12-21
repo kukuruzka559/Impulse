@@ -17,7 +17,8 @@ class NewsAdapter(
     private val showEditButton: Boolean = false,
     private val onLike: (News) -> Unit = {},
     private val onComments: (News) -> Unit = {},
-    private val onAuthorClick: (Long) -> Unit = {}
+    private val onAuthorClick: (Long) -> Unit = {},
+    private val onEdit: (News) -> Unit = {}
 ) : RecyclerView.Adapter<NewsAdapter.NewsViewHolder>() {
 
     inner class NewsViewHolder(
@@ -68,6 +69,7 @@ class NewsAdapter(
             } else {
                 View.GONE
             }
+            btnEditNews.setOnClickListener { onEdit(news) }
         }
     }
 

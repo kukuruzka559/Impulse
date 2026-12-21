@@ -58,7 +58,12 @@
     <fragment
         android:id="@+id/createNewsFragment"
         android:name="com.example.impulse.ui.news.CreateNewsFragment"
-        android:label="Создание новости" />
+        android:label="Создание новости">
+        <argument android:name="newsId" app:argType="long" android:defaultValue="-1L" />
+        <argument android:name="newsTitle" app:argType="string" android:defaultValue="" />
+        <argument android:name="newsContent" app:argType="string" android:defaultValue="" />
+        <argument android:name="newsImageUrl" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+    </fragment>
 
     <fragment
         android:id="@+id/profileFragment"
@@ -71,6 +76,15 @@
     </fragment>
 
     <fragment
+        android:id="@+id/profileUserListFragment"
+        android:name="com.example.impulse.ui.profile.ProfileUserListFragment"
+        android:label="Подписки">
+        <argument android:name="ownerId" app:argType="long" />
+        <argument android:name="following" app:argType="boolean" />
+        <argument android:name="showUnfollow" app:argType="boolean" android:defaultValue="false" />
+    </fragment>
+
+    <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.impulse.ui.settings.SettingsFragment"
         android:label="Настройки аккаунта" />
@@ -80,7 +94,16 @@
     <fragment
         android:id="@+id/createEventFragment"
         android:name="com.example.impulse.ui.create_event.CreateEventFragment"
-        android:label="Создание мероприятия" />
+        android:label="Создание мероприятия">
+        <argument android:name="eventId" app:argType="long" android:defaultValue="-1L" />
+        <argument android:name="eventTitle" app:argType="string" android:defaultValue="" />
+        <argument android:name="eventDescription" app:argType="string" android:defaultValue="" />
+        <argument android:name="eventStart" app:argType="long" android:defaultValue="0L" />
+        <argument android:name="eventEnd" app:argType="long" android:defaultValue="0L" />
+        <argument android:name="eventLocation" app:argType="string" android:defaultValue="" />
+        <argument android:name="eventVisibility" app:argType="string" android:defaultValue="PUBLIC" />
+        <argument android:name="eventImageUrl" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+    </fragment>
 
     <!-- Чаты -->
 

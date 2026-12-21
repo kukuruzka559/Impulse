@@ -15,7 +15,8 @@ import java.util.Locale
 class EventAdapter(
     private val events: List<Event>,
     private val showEditButton: Boolean = false,
-    private val onAuthorClick: (Long) -> Unit = {}
+    private val onAuthorClick: (Long) -> Unit = {},
+    private val onEdit: (Event) -> Unit = {}
 ) : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
     inner class EventViewHolder(
@@ -63,6 +64,7 @@ class EventAdapter(
 
         binding.btnEditEvent.visibility =
             if (showEditButton) View.VISIBLE else View.GONE
+        binding.btnEditEvent.setOnClickListener { onEdit(event) }
 
     }
 
