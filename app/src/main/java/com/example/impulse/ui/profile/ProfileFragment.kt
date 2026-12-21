@@ -67,7 +67,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileNews.adapter = NewsAdapter(items, showEditButton = false)
+                        binding.rvProfileNews.adapter = NewsAdapter(items, showEditButton = false, onAuthorClick = ::openProfile)
                     }
                 }
                 launch {

@@ -20,6 +20,7 @@ import com.example.impulse.R
 import com.example.impulse.databinding.FragmentNewsBinding
 import com.example.impulse.domain.model.News
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.profile.ProfileFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -148,7 +149,14 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         binding.rvNews.adapter = NewsAdapter(
             newsList = sorted,
             onLike = { viewModel.toggleLike(it.id) },
-            onComments = ::showComments
+            onComments = ::showComments,
+            onAuthorClick = { userId ->
+                if (findNavController().currentDestination?.id == R.id.newsFragment) {
+                    findNavController().navigate(R.id.profileFragment, Bundle().apply {
+                        putLong(ProfileFragment.ARG_PROFILE_USER_ID, userId)
+                    })
+                }
+            }
         )
     }
 
