@@ -160,7 +160,7 @@
                     android:layout_height="32dp"
                     android:scaleType="centerCrop"
                     android:src="@drawable/ic_avatar_placeholder"
-                    android:background="@color/color_gray"
+                    android:background="@drawable/bg_event_author_avatar"
                     android:clipToOutline="true"
                     android:contentDescription="Аватар автора"
                     />
