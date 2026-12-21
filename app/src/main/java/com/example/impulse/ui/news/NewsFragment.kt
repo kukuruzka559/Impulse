@@ -32,7 +32,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     private var sort = NewsSort.NEWEST
     private var currentNews: List<News> = emptyList()
 
-    private enum class NewsSort { NEWEST, POPULAR }
+    private enum class NewsSort { NEWEST, POPULAR, OLDEST }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -71,7 +71,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     }
 
     private fun showSortOptions() {
-        val options = arrayOf("Сначала новые", "Популярные")
+        val options = arrayOf("Сначала новые", "Популярные", "Сначала старые")
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Сортировка")
             .setSingleChoiceItems(options, sort.ordinal) { dialog, index ->
@@ -88,7 +88,11 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     private fun updateSortLabel() {
         binding.sortLabel.text = when (sort) {
             NewsSort.NEWEST -> "Сначала новые"
+            NewsSort.OLDEST -> visibleNews.sortedWith(
+                compareBy<News> { it.createdAtMillis }.thenBy { it.id }
+            )
             NewsSort.POPULAR -> "Популярные"
+            NewsSort.OLDEST -> "Сначала старые"
         }
     }
 
