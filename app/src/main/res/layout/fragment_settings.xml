@@ -1,22 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp"
-    android:background="@color/background">
+    android:background="@color/background"
+    android:fillViewport="true">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Выйти из аккаунта"
-        android:textColor="@color/text_primary"
-        android:textSize="18sp"
-        android:layout_marginBottom="12dp" />
+        android:orientation="vertical"
+        android:padding="24dp">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnLogout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Выйти" />
-</LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Настройки профиля"
+            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
+
+        <FrameLayout
+            android:id="@+id/avatarContainer"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_profile_avatar"
+            android:layout_marginBottom="20dp">
+            <ImageView
+                android:id="@+id/avatarImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="12dp"
+                android:src="@drawable/ic_person_outline"
+                android:scaleType="centerCrop"
+                android:contentDescription="Аватар пользователя" />
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/editAvatarButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="bottom|end"
+                android:src="@drawable/ic_edit"
+                android:contentDescription="Изменить аватар"
+                app:backgroundTint="@color/primary_light"
+                app:tint="@color/text_secondary"
+                app:elevation="0dp"
+                app:fabSize="mini" />
+        </FrameLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Имя" android:textColor="@color/text_secondary" android:textSize="14sp" />
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/firstNameInput" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="2dp"
+            android:background="@drawable/bg_auth_input" android:hint="Введите имя" android:inputType="textPersonName" android:paddingHorizontal="16dp"
+            android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Фамилия" android:textColor="@color/text_secondary" android:textSize="14sp" />
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/lastNameInput" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="2dp"
+            android:background="@drawable/bg_auth_input" android:hint="Введите фамилию" android:inputType="textPersonName" android:paddingHorizontal="16dp"
+            android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />
+
+<!--        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Номер телефона (пока недоступно)" android:textColor="@color/text_secondary" android:textSize="14sp" />-->
+<!--        <com.google.android.material.textfield.TextInputEditText-->
+<!--            android:id="@+id/phoneInput" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="2dp"-->
+<!--            android:background="@drawable/bg_auth_input" android:hint="Номер телефона" android:inputType="phone" android:paddingHorizontal="16dp"-->
+<!--            android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />-->
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Описание профиля" android:textColor="@color/text_secondary" android:textSize="14sp" />
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/profileDescription" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="50dp" android:layout_marginTop="2dp"
+            android:background="@drawable/bg_auth_input" android:hint="Описание профиля" android:inputType="textCapSentences|textMultiLine" android:padding="16dp"
+            android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />
+
+<!--        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Новый пароль (пока недоступно)" android:textColor="@color/text_secondary" android:textSize="14sp" />-->
+<!--        <com.google.android.material.textfield.TextInputEditText-->
+<!--            android:id="@+id/passwordInput" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="2dp"-->
+<!--            android:background="@drawable/bg_auth_input" android:hint="Смена пароля не поддерживается API" android:inputType="textPassword" android:paddingHorizontal="16dp"-->
+<!--            android:textColor="@color/text_primary" android:textColorHint="#C9D1DC" android:textSize="14sp" android:enabled="false" />-->
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="16dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/editSaveButton" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+                android:text="Изменить" android:textSize="14sp" android:textColor="@color/background"
+                app:backgroundTint="@color/primary" app:cornerRadius="9dp" app:elevation="0dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/cancelButton" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:layout_marginStart="12dp"
+                android:text="Отмена" android:textSize="14sp" android:textColor="@color/primary" android:visibility="gone"
+                app:backgroundTint="@color/primary_light" app:cornerRadius="9dp" app:elevation="0dp" />
+        </LinearLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Выйти из аккаунта" android:textColor="@color/text_primary" android:textSize="18sp" android:layout_marginTop="28dp" android:layout_marginBottom="12dp" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLogout" android:layout_width="match_parent" android:layout_height="48dp" android:text="Выйти"
+            android:textSize="14sp" android:textColor="@color/primary" app:backgroundTint="@color/primary_light" app:cornerRadius="9dp" app:elevation="0dp" />
+    </LinearLayout>
+</ScrollView>
