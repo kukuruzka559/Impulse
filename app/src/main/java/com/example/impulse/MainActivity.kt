@@ -102,21 +102,24 @@ class MainActivity : AppCompatActivity() {
             if (!navController.navigateUp()) finish()
         }
         binding.profileEditButton.setOnClickListener {
-            navController.navigate(R.id.settingsFragment)
+            if (navController.currentDestination?.id != R.id.settingsFragment) {
+                navController.navigate(R.id.settingsFragment)
+            }
         }
 
         navController.addOnDestinationChangedListener {
                 _, destination, _ ->
 
-            val profileUserId = navController.currentBackStackEntry?.arguments
-                ?.getLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, -1L) ?: -1L
-            val isOwnProfile = destination.id == R.id.profileFragment && profileUserId <= 0L
-            val isProfile = destination.id == R.id.profileFragment
-            binding.profileBackButton.visibility = if (isProfile) View.VISIBLE else View.GONE
-            binding.profileEditButton.visibility = if (isOwnProfile) View.VISIBLE else View.GONE
-            binding.avatar.visibility = if (isProfile) View.GONE else View.VISIBLE
+            val isProfileToolbar = destination.id in setOf(
+                R.id.profileFragment,
+                R.id.settingsFragment,
+                R.id.profileUserListFragment
+            )
+            binding.profileBackButton.visibility = if (isProfileToolbar) View.VISIBLE else View.GONE
+            binding.profileEditButton.visibility = if (isProfileToolbar) View.VISIBLE else View.GONE
+            binding.avatar.visibility = if (isProfileToolbar) View.GONE else View.VISIBLE
             binding.settingsButton.visibility = View.GONE
-            binding.searchButton.visibility = if (isProfile) View.GONE else View.VISIBLE
+            binding.searchButton.visibility = if (isProfileToolbar) View.GONE else View.VISIBLE
 
             val isAuthScreen = destination.id in setOf(
                 R.id.loginFragment,
