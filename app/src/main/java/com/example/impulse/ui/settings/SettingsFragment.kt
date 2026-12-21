@@ -50,6 +50,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentSettingsBinding.bind(view)
+        setEditing(false)
         binding.btnLogout.setOnClickListener { authViewModel.logout() }
         binding.editSaveButton.setOnClickListener {
             if (!editing) {
@@ -58,7 +59,11 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 saveChanges()
             }
         }
-        binding.cancelButton.setOnClickListener { originalUser?.let(::showUser); pendingAvatarUri = null; setEditing(false) }
+        binding.cancelButton.setOnClickListener {
+            originalUser?.let(::showUser)
+            pendingAvatarUri = null
+            setEditing(false)
+        }
         val openPicker = View.OnClickListener { if (editing) avatarPicker.launch(arrayOf("image/*")) }
         binding.avatarContainer.setOnClickListener(openPicker)
         binding.editAvatarButton.setOnClickListener(openPicker)
@@ -123,12 +128,19 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private fun setEditing(value: Boolean) {
         editing = value
-        listOf(binding.firstNameInput, binding.lastNameInput, binding.profileDescription).forEach { it.isEnabled = value }
+        listOf(binding.firstNameInput, binding.lastNameInput, binding.profileDescription).forEach {
+            it.isEnabled = value
+            it.setTextColor(requireContext().getColor(if (value) R.color.text_primary else R.color.color_gray))
+        }
 //        binding.phoneInput.isEnabled = false
 //        binding.passwordInput.isEnabled = false
         binding.avatarContainer.isClickable = value
         binding.editAvatarButton.isClickable = value
         binding.cancelButton.visibility = if (value) View.VISIBLE else View.GONE
+        val buttonParams = binding.editSaveButton.layoutParams as android.widget.LinearLayout.LayoutParams
+        buttonParams.width = if (value) 0 else android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        buttonParams.weight = if (value) 1f else 0f
+        binding.editSaveButton.layoutParams = buttonParams
         updateDirtyState()
     }
 
