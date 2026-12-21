@@ -6,4 +6,12 @@
     </style>
 
     <style name="Theme.Impulse" parent="Base.Theme.Impulse" />
+
+    <style name="CustomAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#464B52</item>
+        <item name="colorPrimary">#4792FF</item>
+        <item name="android:textColorPrimary">#464B52</item>
+        <item name="android:textColorSecondary">#707A85</item>
+    </style>
 </resources>
