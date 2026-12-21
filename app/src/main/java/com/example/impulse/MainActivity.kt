@@ -2,7 +2,7 @@
 package com.example.impulse
 
 import android.os.Bundle
-import android.content.Context
+import android.content.Context.INPUT_METHOD_SERVICE
 import android.util.Log
 import android.view.View
 import android.view.inputmethod.InputMethodManager
@@ -96,7 +96,7 @@ class MainActivity : AppCompatActivity() {
             if (navController.currentDestination?.id == R.id.newsFragment) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
-                val inputMethod = getSystemService(Context.INPUT_METHOD_SERVICE)
+                val inputMethod = getSystemService(INPUT_METHOD_SERVICE)
                     as InputMethodManager
                 inputMethod.showSoftInput(binding.newsSearchInput, 0)
             }

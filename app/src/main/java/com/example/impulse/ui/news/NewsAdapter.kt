@@ -42,7 +42,7 @@ class NewsAdapter(
         diff.dispatchUpdatesTo(this)
     }
 
-    inner class NewsViewHolder(
+    class NewsViewHolder(
         val binding: ItemNewsBinding
     ) : RecyclerView.ViewHolder(binding.root)
 
@@ -71,7 +71,7 @@ class NewsAdapter(
             tvNewsDescription.text = news.description
             tvNewsAuthor.text = news.author
             tvNewsLikes.text = news.likes.toString()
-            tvNewsComments.text = "${news.commentsCount} комментариев"
+            tvNewsComments.text = root.context.getString(R.string.news_comments_count, news.commentsCount)
             ivNewsImage.loadImpulseImage(news.imageUrl, R.drawable.news_placeholder)
             ivNewsAuthorAvatar.loadImpulseImage(news.authorAvatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
             ivNewsLike.imageTintList = ColorStateList.valueOf(
