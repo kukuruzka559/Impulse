@@ -29,11 +29,20 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     private val binding get() = _binding!!
     private val viewModel: NewsViewModel by viewModels()
     private var commentsJob: Job? = null
+    private var sort = NewsSort.NEWEST
+    private var currentNews: List<News> = emptyList()
+
+    private enum class NewsSort { NEWEST, POPULAR }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentNewsBinding.bind(view)
         binding.rvNews.layoutManager = LinearLayoutManager(requireContext())
+        sort = savedInstanceState?.getString("newsSort")?.let { name ->
+            NewsSort.entries.firstOrNull { it.name == name }
+        } ?: sort
+        binding.filterNews.setOnClickListener { showSortOptions() }
+        updateSortLabel()
         binding.fabCreateNews.setOnClickListener {
             findNavController().navigate(R.id.action_newsFragment_to_createNewsFragment)
         }
@@ -47,11 +56,8 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvNews.adapter = NewsAdapter(
-                            newsList = items,
-                            onLike = { viewModel.toggleLike(it.id) },
-                            onComments = ::showComments
-                        )
+                        currentNews = items
+                        renderNews()
                         if (state is ScreenState.Error) Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                     }
                 }
@@ -62,6 +68,49 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
                 }
             }
         }
+    }
+
+    private fun showSortOptions() {
+        val options = arrayOf("Сначала новые", "Популярные")
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Сортировка")
+            .setSingleChoiceItems(options, sort.ordinal) { dialog, index ->
+                sort = NewsSort.entries[index]
+                updateSortLabel()
+                renderNews()
+                binding.rvNews.scrollToPosition(0)
+                dialog.dismiss()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun updateSortLabel() {
+        binding.sortLabel.text = when (sort) {
+            NewsSort.NEWEST -> "Сначала новые"
+            NewsSort.POPULAR -> "Популярные"
+        }
+    }
+
+    private fun renderNews() {
+        val sorted = when (sort) {
+            NewsSort.NEWEST -> currentNews.sortedWith(
+                compareByDescending<News> { it.createdAtMillis }.thenByDescending { it.id }
+            )
+            NewsSort.POPULAR -> currentNews.sortedWith(
+                compareByDescending<News> { it.likes }.thenByDescending { it.createdAtMillis }.thenByDescending { it.id }
+            )
+        }
+        binding.rvNews.adapter = NewsAdapter(
+            newsList = sorted,
+            onLike = { viewModel.toggleLike(it.id) },
+            onComments = ::showComments
+        )
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("newsSort", sort.name)
     }
 
     override fun onResume() {

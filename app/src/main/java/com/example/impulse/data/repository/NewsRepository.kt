@@ -41,8 +41,17 @@ class NewsRepository(
     }
 
     suspend fun refreshNews() {
-        val response = apiRequest(gson) { remote.news.list() }
-        val entities = response.content.orEmpty().map { it.toEntity() }
+        val entities = mutableListOf<com.example.impulse.data.local.entity.NewsEntity>()
+        var page = 0
+        do {
+            val response = apiRequest(gson) { remote.news.list(page = page) }
+            val items = response.content.orEmpty()
+            entities.addAll(items.map { it.toEntity() })
+            page++
+            val hasMore = !items.isEmpty() && (response.totalPages?.let { page < it }
+                ?: (response.last == false))
+            if (!hasMore) break
+        } while (true)
         local.database.withTransaction {
             local.ensureUsers(entities.mapNotNull { it.authorId })
             local.news.clear()
