@@ -134,7 +134,13 @@ class NewsRepository(
 
     fun observeComments(newsId: Long): Flow<List<Comment>> = combine(local.comments.observe(newsId), local.users.observeAll()) { comments, users ->
         val usersById = users.associateBy { it.id }
-        comments.map { comment -> comment.toDomain(comment.authorId?.let { usersById[it]?.let { user -> "${user.firstName} ${user.lastName}".trim() } }) }
+        comments.map { comment ->
+            val author = comment.authorId?.let(usersById::get)
+            comment.toDomain(
+                authorName = author?.let { "${it.firstName} ${it.lastName}".trim() },
+                authorAvatarUrl = author?.avatarUrl
+            )
+        }
     }
 
     suspend fun refreshComments(newsId: Long) {
@@ -163,7 +169,7 @@ class NewsRepository(
             local.comments.upsert(entity)
             local.news.get(newsId)?.let { local.news.upsert(it.copy(commentsCount = it.commentsCount + 1)) }
         }
-        return entity.toDomain(local.userName(entity.authorId))
+        return entity.toDomain(local.userName(entity.authorId), local.users.get(entity.authorId ?: 0L)?.avatarUrl)
     }
 
     suspend fun deleteComment(id: Long, newsId: Long) {

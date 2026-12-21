@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -141,9 +142,30 @@ class MainActivity : AppCompatActivity() {
                 R.id.registerFragment,
                 R.id.profileSetupFragment
             )
+            val isNewsDetail = destination.id == R.id.newsDetailFragment
 
             binding.toolbar.visibility =
-                if (isAuthScreen) View.GONE else View.VISIBLE
+                if (isAuthScreen || isNewsDetail) View.GONE else View.VISIBLE
+            ConstraintSet().apply {
+                clone(binding.root)
+                clear(R.id.nav_host_fragment, ConstraintSet.TOP)
+                if (isNewsDetail) {
+                    connect(
+                        R.id.nav_host_fragment,
+                        ConstraintSet.TOP,
+                        ConstraintSet.PARENT_ID,
+                        ConstraintSet.TOP
+                    )
+                } else {
+                    connect(
+                        R.id.nav_host_fragment,
+                        ConstraintSet.TOP,
+                        R.id.toolbar,
+                        ConstraintSet.BOTTOM
+                    )
+                }
+                applyTo(binding.root)
+            }
             val showNewsSearch = destination.id == R.id.newsFragment
             binding.newsSearchInput.visibility = if (showNewsSearch) View.VISIBLE else View.GONE
             binding.toolbarSpacer.visibility = if (showNewsSearch) View.GONE else View.VISIBLE

@@ -6,5 +6,6 @@ data class Comment(
     val createdAtMillis: Long,
     val authorId: Long,
     val newsId: Long,
-    val authorName: String
+    val authorName: String,
+    val authorAvatarUrl: String? = null
 )

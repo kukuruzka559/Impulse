@@ -120,13 +120,14 @@ fun CommentDto.toEntity(defaultNewsId: Long) = CommentEntity(
     newsId = newsId ?: defaultNewsId
 )
 
-fun CommentEntity.toDomain(authorName: String? = null) = Comment(
+fun CommentEntity.toDomain(authorName: String? = null, authorAvatarUrl: String? = null) = Comment(
     id = id,
     content = content,
     createdAtMillis = createdAtMillis,
     authorId = authorId ?: 0L,
     newsId = newsId,
-    authorName = authorName.orEmpty().ifBlank { authorId?.let { "Пользователь $it" } ?: "" }
+    authorName = authorName.orEmpty().ifBlank { authorId?.let { "Пользователь $it" } ?: "" },
+    authorAvatarUrl = authorAvatarUrl
 )
 
 fun ChatDto.toEntity() = ChatEntity(
