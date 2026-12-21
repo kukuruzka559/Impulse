@@ -2,7 +2,6 @@
 package com.example.impulse
 
 import android.os.Bundle
-import android.content.Context.INPUT_METHOD_SERVICE
 import android.util.Log
 import android.view.View
 import android.view.inputmethod.InputMethodManager
