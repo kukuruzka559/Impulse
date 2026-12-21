@@ -71,7 +71,7 @@
 
     </LinearLayout>
 
-    <!-- Заголовок мероприятий и поиск -->
+    <!-- Заголовок мероприятий -->
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -88,6 +88,7 @@
             style="@style/Heading1"
             android:textColor="@color/color_charcoal"/>
 
+        <!-- Поиск перенесён в верхнюю шапку приложения.
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilSearch"
             style="@style/Widget.Events.Search"
@@ -115,7 +116,7 @@
                 android:textColorHint="@color/color_placeholder_gray"
                 android:background="@android:color/transparent"/>
 
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.google.android.material.textfield.TextInputLayout> -->
 
     </LinearLayout>
 
@@ -142,17 +143,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
-            android:text="Популярные в"
+            android:text="Сортировка и фильтры"
             style="@style/Body16Light"
             android:textColor="@color/color_dark_gray"/>
-
-        <TextView
-            android:id="@+id/tvCity"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Минск"
-            style="@style/Body16Medium"
-            android:textColor="@color/color_accent_blue"/>
 
         <ImageButton
             android:id="@+id/btnFilter"

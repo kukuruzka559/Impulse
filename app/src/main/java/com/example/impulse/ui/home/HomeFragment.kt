@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentHomeBinding
 import com.example.impulse.ui.ScreenState
@@ -19,12 +20,21 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private val viewModel: HomeViewModel by viewModels()
+    private var searchQuery = ""
+    private var sort = EventSort.DATE
+    private var currentEvents = emptyList<com.example.impulse.domain.model.Event>()
+
+    private enum class EventSort { DATE, POPULARITY }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentHomeBinding.bind(view)
         binding.rvUpcomingEvents.layoutManager = LinearLayoutManager(requireContext())
         binding.eventsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        searchQuery = savedInstanceState?.getString("eventSearchQuery").orEmpty()
+        sort = savedInstanceState?.getString("eventSort")?.let { EventSort.valueOf(it) } ?: EventSort.DATE
+        binding.btnSort.setOnClickListener { showSortOptions() }
+        binding.btnFilter.setOnClickListener { showFilters() }
         binding.rvUpcomingEvents.isNestedScrollingEnabled = true
         binding.eventsRecyclerView.isNestedScrollingEnabled = true
 
@@ -36,16 +46,69 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         is ScreenState.Error -> state.cachedData.orEmpty()
                         else -> emptyList()
                     }
-                    binding.eventsRecyclerView.adapter = EventAdapter(events, onAuthorClick = { userId ->
-                        findNavController().navigate(R.id.profileFragment, Bundle().apply {
-                            putLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, userId)
-                        })
-                    })
+                    currentEvents = events
+                    renderEvents()
                     binding.rvUpcomingEvents.adapter = UpcomingEventAdapter(viewModel.upcoming(events))
                     if (state is ScreenState.Error) Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                 }
             }
         }
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        if (searchQuery == query) return
+        searchQuery = query
+        if (_binding != null) renderEvents()
+    }
+
+    val currentSearchQuery: String get() = searchQuery
+
+    private fun showSortOptions() {
+        val options = arrayOf("По дате: ближайшие", "По популярности")
+        MaterialAlertDialogBuilder(requireContext()).setTitle("Сортировка")
+            .setSingleChoiceItems(options, sort.ordinal) { dialog, index ->
+                sort = EventSort.entries[index]
+                renderEvents()
+                dialog.dismiss()
+            }.setNegativeButton("Отмена", null).show()
+    }
+
+    private fun showFilters() {
+        val check = android.widget.CheckBox(requireContext()).apply {
+            text = "Показывать прошедшие мероприятия"
+            isChecked = viewModel.showPastEvents.value
+            setPadding((24 * resources.displayMetrics.density).toInt(), (12 * resources.displayMetrics.density).toInt(), 0, (12 * resources.displayMetrics.density).toInt())
+        }
+        MaterialAlertDialogBuilder(requireContext()).setTitle("Фильтры").setView(check)
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Применить") { _, _ ->
+                viewModel.setShowPastEvents(check.isChecked)
+                renderEvents()
+            }.show()
+    }
+
+    private fun renderEvents() {
+        val now = System.currentTimeMillis()
+        val query = searchQuery.trim()
+        val filtered = currentEvents.filter { event ->
+            (viewModel.showPastEvents.value || event.startAtMillis >= now) &&
+                (query.isBlank() || event.title.contains(query, true) || event.description.contains(query, true))
+        }
+        val sorted = when (sort) {
+            EventSort.DATE -> filtered.sortedBy { it.startAtMillis }
+            EventSort.POPULARITY -> filtered.sortedWith(compareByDescending<com.example.impulse.domain.model.Event> { it.participantsCount }.thenBy { it.startAtMillis })
+        }
+        binding.eventsRecyclerView.adapter = EventAdapter(sorted, onAuthorClick = { userId ->
+            findNavController().navigate(R.id.profileFragment, Bundle().apply {
+                putLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, userId)
+            })
+        })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("eventSearchQuery", searchQuery)
+        outState.putString("eventSort", sort.name)
     }
 
     override fun onResume() {
