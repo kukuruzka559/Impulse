@@ -25,6 +25,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private val binding get() = _binding!!
     private val viewModel: ProfileViewModel by viewModels()
     private var renderedFollowing: Boolean? = null
+    private var displayedUserId: Long? = null
+    private var ownProfile = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -41,6 +43,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         })
         binding.btnSendMessage.visibility = View.GONE
         binding.btnFollow.setOnClickListener { viewModel.toggleFollow() }
+        binding.btnFollowing.setOnClickListener { openUserList(following = true) }
+        binding.btnFollowers.setOnClickListener { openUserList(following = false) }
         showTab(binding.profileTabs.selectedTabPosition.coerceAtLeast(0))
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -49,6 +53,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                     viewModel.user.collect { state ->
                         when (state) {
                             is ScreenState.Success -> binding.apply {
+                                displayedUserId = state.data.id
                                 tvProfileName.text = state.data.fullName
                                 tvProfileDescription.text = state.data.description.orEmpty()
                                 tvFollowingCount.text = state.data.followingCount.toString()
@@ -82,6 +87,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                 }
                 launch {
                     viewModel.isOwnProfile.collect { isOwn ->
+                        ownProfile = isOwn
                         binding.btnFollow.visibility = if (isOwn) View.GONE else View.VISIBLE
                     }
                 }
@@ -108,6 +114,15 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private fun openProfile(userId: Long) {
         findNavController().navigate(R.id.profileFragment, Bundle().apply { putLong(ARG_PROFILE_USER_ID, userId) })
+    }
+
+    private fun openUserList(following: Boolean) {
+        val id = displayedUserId ?: return
+        findNavController().navigate(R.id.profileUserListFragment, Bundle().apply {
+            putLong(ProfileUserListFragment.ARG_OWNER_ID, id)
+            putBoolean(ProfileUserListFragment.ARG_FOLLOWING, following)
+            putBoolean(ProfileUserListFragment.ARG_SHOW_UNFOLLOW, following && ownProfile)
+        })
     }
 
     private fun renderFollowButton(following: Boolean) {
@@ -145,6 +160,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     override fun onDestroyView() {
         renderedFollowing = null
+        displayedUserId = null
         _binding = null
         super.onDestroyView()
     }
