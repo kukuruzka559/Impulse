@@ -147,9 +147,9 @@
                 android:layout_height="44dp"
                 android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
-                android:drawableEnd="@drawable/ic_arrow_right"
+                app:drawableEndCompat="@drawable/ic_arrow_right"
                 android:drawablePadding="8dp"
-                android:drawableTint="@color/color_accent_blue"
+                app:drawableTint="@color/color_accent_blue"
                 tools:text="@string/news_comments_placeholder"
                 style="@style/Body16Light"
                 android:textColor="@color/color_accent_blue" />
