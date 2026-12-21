@@ -85,7 +85,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        binding.newsSearchInput.doAfterTextChanged { text ->`r`n            val query = text?.toString().orEmpty()`r`n            when (navController.currentDestination?.id) {`r`n                R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)`r`n                R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)`r`n            }`r`n        }
+        binding.newsSearchInput.doAfterTextChanged { text ->
+            val query = text?.toString().orEmpty()
+            when (navController.currentDestination?.id) {
+                R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)
+                R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)
+            }
+        }
 
         binding.searchButton.setOnClickListener {
             if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment)) {
@@ -181,5 +187,6 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
     }
 }
+
 
 
