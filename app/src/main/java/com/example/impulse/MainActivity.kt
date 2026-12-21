@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.core.widget.doAfterTextChanged
 import com.example.impulse.ui.news.NewsFragment
+import com.example.impulse.ui.home.HomeFragment
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -83,14 +84,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.newsSearchInput.doAfterTextChanged { text ->
-            if (navController.currentDestination?.id == R.id.newsFragment) {
-                (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)
-                    ?.onSearchQueryChanged(text?.toString().orEmpty())
+            val query = text?.toString().orEmpty()
+            when (navController.currentDestination?.id) {
+                R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)
+                R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)
             }
         }
 
         binding.searchButton.setOnClickListener {
-            if (navController.currentDestination?.id == R.id.newsFragment) {
+            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment)) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
                 val inputMethod = getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
@@ -144,12 +146,15 @@ class MainActivity : AppCompatActivity() {
 
             binding.toolbar.visibility =
                 if (isAuthScreen) View.GONE else View.VISIBLE
-            val showNewsSearch = destination.id == R.id.newsFragment
-            binding.newsSearchInput.visibility = if (showNewsSearch) View.VISIBLE else View.GONE
-            binding.toolbarSpacer.visibility = if (showNewsSearch) View.GONE else View.VISIBLE
-            if (showNewsSearch) {
-                val query = (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)
-                    ?.currentSearchQuery.orEmpty()
+            val showSearch = destination.id == R.id.newsFragment || destination.id == R.id.homeFragment
+            binding.newsSearchInput.visibility = if (showSearch) View.VISIBLE else View.GONE
+            binding.toolbarSpacer.visibility = if (showSearch) View.GONE else View.VISIBLE
+            if (showSearch) {
+                val query = when (destination.id) {
+                    R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.currentSearchQuery.orEmpty()
+                    else -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.currentSearchQuery.orEmpty()
+                }
+                binding.newsSearchInput.hint = if (destination.id == R.id.homeFragment) "Поиск по мероприятиям" else "Поиск по новостям"
                 if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
             }
 
