@@ -15,6 +15,8 @@ import okhttp3.MultipartBody
 class CreateEventViewModel(application: Application) : AppViewModel(application) {
     private val _createdEvent = MutableStateFlow<ScreenState<EventCreationResult>>(ScreenState.Empty)
     val createdEvent: StateFlow<ScreenState<EventCreationResult>> = _createdEvent
+    private val _updatedEvent = MutableStateFlow<ScreenState<Event>>(ScreenState.Empty)
+    val updatedEvent: StateFlow<ScreenState<Event>> = _updatedEvent
 
     fun create(request: EventRequestDto, coverFile: MultipartBody.Part?) {
         _createdEvent.value = ScreenState.Loading
@@ -22,6 +24,15 @@ class CreateEventViewModel(application: Application) : AppViewModel(application)
             runCatching { container.eventRepository.create(request, coverFile) }
                 .onSuccess { _createdEvent.value = ScreenState.Success(it) }
                 .onFailure { _createdEvent.value = ScreenState.Error(it.userMessage()) }
+        }
+    }
+
+    fun update(id: Long, request: EventRequestDto, coverFile: MultipartBody.Part?) {
+        _updatedEvent.value = ScreenState.Loading
+        viewModelScope.launch {
+            runCatching { container.eventRepository.update(id, request, coverFile) }
+                .onSuccess { _updatedEvent.value = ScreenState.Success(it) }
+                .onFailure { _updatedEvent.value = ScreenState.Error(it.userMessage()) }
         }
     }
 }

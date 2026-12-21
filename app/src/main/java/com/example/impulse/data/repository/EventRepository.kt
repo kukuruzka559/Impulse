@@ -85,8 +85,9 @@ class EventRepository(
         return EventCreationResult(entity.toDomain(local.userName(entity.authorId)), coverUploadError)
     }
 
-    suspend fun update(id: Long, request: EventRequestDto): Event {
-        val entity = apiRequest(gson) { remote.events.update(id, request) }.toEntity()
+    suspend fun update(id: Long, request: EventRequestDto, coverFile: MultipartBody.Part? = null): Event {
+        var entity = apiRequest(gson) { remote.events.update(id, request) }.toEntity()
+        if (coverFile != null) entity = apiRequest(gson) { remote.events.uploadCover(id, coverFile) }.toEntity()
         refreshAuthorProfiles(listOfNotNull(entity.authorId))
         local.database.withTransaction {
             local.ensureUsers(listOfNotNull(entity.authorId))
