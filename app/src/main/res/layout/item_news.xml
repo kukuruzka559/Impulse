@@ -2,6 +2,7 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="16dp"
@@ -26,7 +27,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:src="@drawable/news_placeholder"/>
+                android:src="@drawable/news_placeholder"
+                android:contentDescription="@string/news_image_description" />
 
             <ImageButton
                 android:id="@+id/btnEditNews"
@@ -36,7 +38,7 @@
                 android:layout_margin="12dp"
                 android:background="@color/color_white"
                 android:src="@drawable/ic_edit"
-                android:contentDescription="Редактировать новость"
+                android:contentDescription="@string/news_edit"
                 app:tint="@color/color_gray"/>
 
         </FrameLayout>
@@ -55,7 +57,7 @@
                 android:id="@+id/tvNewsTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Название новости"
+                tools:text="@string/news_title_placeholder"
                 style="@style/Body16Medium"
                 android:textColor="@color/color_dark_gray"/>
 
@@ -64,7 +66,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Описание новости..."
+                tools:text="@string/news_description_placeholder"
                 style="@style/Body16Light"
                 android:textColor="@color/color_dark_gray"/>
 
@@ -84,7 +86,7 @@
                     android:scaleType="centerCrop"
                     android:src="@drawable/avatar_anton"
                     android:background="@drawable/ic_avatar_placeholder"
-                    android:clipToOutline="true"/>
+                    android:contentDescription="@string/news_author_avatar_description" />
 
                 <TextView
                     android:id="@+id/tvNewsAuthor"
@@ -92,7 +94,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
-                    android:text="Антон Горкин"
+                    tools:text="@string/news_author_placeholder"
                     style="@style/Body16Light"
                     android:textColor="@color/color_accent_blue"/>
 
@@ -104,13 +106,14 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:orientation="horizontal"
-                    android:paddingStart="8dp">
+                    android:paddingHorizontal="8dp">
 
                     <ImageView
                         android:id="@+id/ivNewsLike"
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:src="@drawable/ic_heart"
+                        android:contentDescription="@string/like"
                         app:tint="@color/color_gray"/>
 
                     <TextView
@@ -118,10 +121,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="3dp"
-                        android:text="432"
+                        tools:text="432"
                         style="@style/Body12Light"
-                        android:textColor="@color/color_dark_gray"
-                        android:paddingEnd="8dp" />
+                        android:textColor="@color/color_dark_gray" />
 
                 </LinearLayout>
 
@@ -132,36 +134,25 @@
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_news_action"
                     android:src="@drawable/ic_share"
-                    android:contentDescription="Поделиться"
+                    android:contentDescription="@string/share_news"
                     app:tint="@color/color_gray"/>
 
             </LinearLayout>
 
             <!-- Комментарии -->
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvNewsComments"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tvNewsComments"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="12 комментариев"
-                    style="@style/Body16Light"
-                    android:textColor="@color/color_accent_blue"/>
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_arrow_right"
-                    app:tint="@color/color_accent_blue"/>
-
-            </LinearLayout>
+                android:drawableEnd="@drawable/ic_arrow_right"
+                android:drawablePadding="8dp"
+                android:drawableTint="@color/color_accent_blue"
+                tools:text="@string/news_comments_placeholder"
+                style="@style/Body16Light"
+                android:textColor="@color/color_accent_blue" />
 
         </LinearLayout>
 
