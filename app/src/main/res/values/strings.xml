@@ -12,4 +12,23 @@
     <string name="comment_hint">Комментарий</string>
     <string name="send_comment">Отправить комментарий</string>
     <string name="news_comments_count">%1$d комментариев</string>
+    <string name="news_feed_all">Все новости</string>
+    <string name="news_feed_following">Подписки</string>
+    <string name="news_sort_newest">Сначала новые</string>
+    <string name="news_sort_popular">Популярные</string>
+    <string name="news_sort_oldest">Сначала старые</string>
+    <string name="news_sort_dialog_title">Сортировка новостей</string>
+    <string name="news_sort_dialog_hint">Выбери порядок публикаций</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="news_edit">Редактировать новость</string>
+    <string name="news_title_placeholder">Название новости</string>
+    <string name="news_description_placeholder">Описание новости</string>
+    <string name="news_author_placeholder">Автор новости</string>
+    <string name="news_comments_placeholder">12 комментариев</string>
+    <string name="profile">Профиль пользователя</string>
+    <string name="account_settings">Настройки аккаунта</string>
+    <string name="search_news">Поиск по новостям</string>
+    <string name="edit_profile">Редактировать профиль</string>
+    <string name="search">Поиск</string>
+    <string name="news_create">Создать новость</string>
 </resources>

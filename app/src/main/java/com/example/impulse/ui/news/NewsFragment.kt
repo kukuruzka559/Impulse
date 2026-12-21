@@ -107,26 +107,42 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         get() = searchQuery
 
     private fun showSortOptions() {
-        val options = arrayOf("Сначала новые", "Популярные", "Сначала старые")
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Сортировка")
-            .setSingleChoiceItems(options, sort.ordinal) { dialog, index ->
-                sort = NewsSort.entries[index]
-                updateSortLabel()
-                renderNews()
-                binding.rvNews.scrollToPosition(0)
-                dialog.dismiss()
+        val content = layoutInflater.inflate(R.layout.dialog_news_sort, null)
+        val options = content.findViewById<android.widget.RadioGroup>(R.id.newsSortOptions)
+        val selectedOption = when (sort) {
+            NewsSort.NEWEST -> R.id.sortNewest
+            NewsSort.POPULAR -> R.id.sortPopular
+            NewsSort.OLDEST -> R.id.sortOldest
+        }
+        options.check(selectedOption)
+
+        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+            .setView(content)
+            .setBackground(androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
+            .setNegativeButton(R.string.action_cancel, null)
+            .create()
+
+        options.setOnCheckedChangeListener { _, checkedId ->
+            sort = when (checkedId) {
+                R.id.sortNewest -> NewsSort.NEWEST
+                R.id.sortPopular -> NewsSort.POPULAR
+                R.id.sortOldest -> NewsSort.OLDEST
+                else -> return@setOnCheckedChangeListener
             }
-            .setNegativeButton("Отмена", null)
-            .show()
+            updateSortLabel()
+            renderNews()
+            binding.rvNews.scrollToPosition(0)
+            dialog.dismiss()
+        }
+        dialog.show()
     }
 
     private fun updateSortLabel() {
-        binding.sortLabel.text = when (sort) {
-            NewsSort.NEWEST -> "Сначала новые"
-            NewsSort.POPULAR -> "Популярные"
-            NewsSort.OLDEST -> "Сначала старые"
-        }
+        binding.filterNews.setText(when (sort) {
+            NewsSort.NEWEST -> R.string.news_sort_newest
+            NewsSort.POPULAR -> R.string.news_sort_popular
+            NewsSort.OLDEST -> R.string.news_sort_oldest
+        })
     }
 
     private fun renderNews() {

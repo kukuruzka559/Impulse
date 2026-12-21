@@ -109,5 +109,16 @@
         <item name="android:elevation">0dp</item>
     </style>
 
+    <style name="ThemeOverlay.Impulse.NewsDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/color_accent_blue</item>
+        <item name="colorOnPrimary">@color/color_white</item>
+        <item name="colorSecondary">@color/color_accent_blue</item>
+        <item name="colorOnSecondary">@color/color_white</item>
+        <item name="colorSurface">@color/color_white</item>
+        <item name="colorOnSurface">@color/color_charcoal</item>
+        <item name="colorControlActivated">@color/color_accent_blue</item>
+        <item name="android:colorAccent">@color/color_accent_blue</item>
+    </style>
+
 
 </resources>
