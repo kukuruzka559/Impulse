@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.content.Context
 import android.util.Log
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintSet
@@ -96,7 +97,7 @@ class MainActivity : AppCompatActivity() {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
                 val inputMethod = getSystemService(Context.INPUT_METHOD_SERVICE)
-                    as android.view.inputmethod.InputMethodManager
+                    as InputMethodManager
                 inputMethod.showSoftInput(binding.newsSearchInput, 0)
             }
         }
