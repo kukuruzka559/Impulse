@@ -88,8 +88,7 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
                 }
             }
         }
-        viewModel.refreshComments(newsId)
-        viewModel.refresh()
+        viewModel.refreshDetail(newsId)
     }
 
     private fun bindNews(news: News) {

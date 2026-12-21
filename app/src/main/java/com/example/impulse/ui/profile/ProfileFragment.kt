@@ -78,6 +78,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                         binding.rvProfileNews.adapter = NewsAdapter(
                             items,
                             showEditButton = ownProfile,
+                            onComments = ::openNewsDetail,
                             onAuthorClick = ::openProfile,
                             onEdit = ::editNews,
                             onNewsClick = ::openNewsDetail

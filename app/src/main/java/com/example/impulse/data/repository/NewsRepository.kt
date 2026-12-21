@@ -54,7 +54,8 @@ class NewsRepository(
         } while (true)
         local.database.withTransaction {
             local.ensureUsers(entities.mapNotNull { it.authorId })
-            local.news.clear()
+            if (entities.isEmpty()) local.news.clear()
+            else local.news.deleteExcept(entities.map { it.id })
             local.news.upsert(entities)
         }
     }
