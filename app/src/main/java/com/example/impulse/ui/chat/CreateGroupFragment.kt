@@ -26,7 +26,10 @@ class CreateGroupFragment : Fragment(R.layout.fragment_create_group) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentCreateGroupBinding.bind(view)
         adapter = ContactAdapter(emptyList(), selectionMode = true) { _, _ ->
-            binding.selectedCount.text = "Выбрано: ${adapter.getSelectedContacts().size}"
+            binding.selectedCount.text = getString(
+                R.string.create_group_selected_count,
+                adapter.getSelectedContacts().size
+            )
         }
         binding.contactsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.contactsRecyclerView.adapter = adapter
