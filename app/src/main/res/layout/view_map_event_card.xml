@@ -3,11 +3,9 @@
     android:id="@+id/mapEventCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_gravity="bottom"
-    android:layout_margin="10dp"
-    android:visibility="gone"
+    android:background="@drawable/bg_news_share_sheet"
     android:clickable="true"
-    android:elevation="12dp">
+    android:focusable="true">
 
     <LinearLayout
         android:id="@+id/eventCardContainer"

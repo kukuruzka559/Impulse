@@ -17,11 +17,13 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationListenerCompat
@@ -44,6 +46,8 @@ import com.example.impulse.databinding.FragmentMapBinding
 import com.example.impulse.domain.model.Event
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.yandex.mapkit.Animation
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
@@ -65,6 +69,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private val tapListeners = mutableListOf<MapObjectTapListener>()
     private var currentEvents: List<Event> = emptyList()
     private var selectedEventCard: View? = null
+    private var eventCardDialog: BottomSheetDialog? = null
     private var focusedEventId: Long? = null
 
     private var eventObjects: MapObjectCollection? = null
@@ -372,7 +377,6 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                 setIcon(markerImage)
             }
             val listener = MapObjectTapListener { _, _ ->
-                Toast.makeText(context, event.title, Toast.LENGTH_SHORT).show()
                 showEventCard(event)
                 true
             }
@@ -382,12 +386,13 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     }
 
     private fun showEventCard(event: Event) {
-        val card = requireView().findViewById<FrameLayout>(R.id.mapEventCard)
+        eventCardDialog?.dismiss()
+        val context = requireContext()
+        val card = LayoutInflater.from(context).inflate(R.layout.view_map_event_card, FrameLayout(context), false) as FrameLayout
         val container = card.findViewById<LinearLayout>(R.id.eventCardContainer)
-        val eventView = selectedEventCard ?: layoutInflater.inflate(R.layout.item_event, container, false).also {
-            container.addView(it)
-            selectedEventCard = it
-        }
+        val eventView = LayoutInflater.from(context).inflate(R.layout.item_event, container, false)
+        container.addView(eventView)
+        selectedEventCard = eventView
 
         eventView.findViewById<TextView>(R.id.tvEventTitle).text = event.title
         eventView.findViewById<TextView>(R.id.tvEventDescription).text = event.description
@@ -408,9 +413,20 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventView.findViewById<android.widget.ImageView>(R.id.ivEventImage)
             .loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
 
-        card.visibility = View.VISIBLE
-        card.translationY = card.height.toFloat().coerceAtLeast(1f)
-        card.animate().translationY(0f).setDuration(250).start()
+        val dialog = BottomSheetDialog(context)
+        eventCardDialog = dialog
+        dialog.setContentView(card)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
+        dialog.window?.setGravity(Gravity.BOTTOM)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
+        dialog.behavior.isDraggable = true
+        dialog.setOnDismissListener {
+            selectedEventCard = null
+            if (eventCardDialog === dialog) eventCardDialog = null
+        }
+        dialog.show()
     }
 
     override fun onResume() {
@@ -431,6 +447,9 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     }
 
     override fun onDestroyView() {
+        eventCardDialog?.dismiss()
+        eventCardDialog = null
+        selectedEventCard = null
         stopUserLocation()
         avatarLoadTarget?.let { target -> runCatching { Glide.with(this).clear(target) } }
         avatarLoadTarget = null
