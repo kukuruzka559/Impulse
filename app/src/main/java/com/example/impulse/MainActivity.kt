@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.core.widget.doAfterTextChanged
 import com.example.impulse.ui.news.NewsFragment
 import com.example.impulse.ui.home.HomeFragment
+import androidx.navigation.NavController
 import com.example.impulse.ui.chat.ChatFragment
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
@@ -91,7 +92,6 @@ class MainActivity : AppCompatActivity() {
             when (navController.currentDestination?.id) {
                 R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)
                 R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)
-                R.id.chatFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? ChatFragment)?.onSearchQueryChanged(query)
             }
         }
 
@@ -147,7 +147,7 @@ class MainActivity : AppCompatActivity() {
         val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.chatFragment
 
         binding.profileBackButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
-        binding.profileEditButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
+        binding.profileEditButton.visibility = if (isProfileScreen && destinationId != R.id.profileFragment) View.VISIBLE else View.GONE
         binding.avatar.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
         binding.settingsButton.visibility = View.GONE
         binding.searchButton.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
@@ -180,6 +180,12 @@ class MainActivity : AppCompatActivity() {
                 else -> "Поиск по новостям"
             }
             if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
+        }
+    }
+
+    fun setProfileEditButtonVisible(visible: Boolean) {
+        if (navController.currentDestination?.id == R.id.profileFragment) {
+            binding.profileEditButton.visibility = if (visible) View.VISIBLE else View.GONE
         }
     }
     override fun onStart() {

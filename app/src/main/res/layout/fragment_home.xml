@@ -151,6 +151,19 @@
             style="@style/Body16Light"
             android:textColor="@color/color_dark_gray"/>
 
+        <TextView
+            android:id="@+id/tvCityFilter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:maxWidth="120dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/color_accent_blue"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/btnFilter"
             android:layout_width="40dp"

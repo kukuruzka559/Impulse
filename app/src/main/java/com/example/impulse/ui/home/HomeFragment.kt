@@ -3,6 +3,12 @@ package com.example.impulse.ui.home
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.RadioGroup
+import com.google.android.material.radiobutton.MaterialRadioButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -17,7 +23,6 @@ import com.example.impulse.ui.ScreenState
 import kotlinx.coroutines.launch
 
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import androidx.appcompat.app.AlertDialog
 
 
@@ -27,6 +32,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val viewModel: HomeViewModel by viewModels()
     private var searchQuery = ""
     private var sort = EventSort.DATE
+    private var cityQuery = ""
     private var currentEvents = emptyList<com.example.impulse.domain.model.Event>()
 
     private enum class EventSort { DATE, POPULARITY }
@@ -38,7 +44,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.eventsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         searchQuery = savedInstanceState?.getString("eventSearchQuery").orEmpty()
         sort = savedInstanceState?.getString("eventSort")?.let { EventSort.valueOf(it) } ?: EventSort.DATE
+        cityQuery = savedInstanceState?.getString("eventCityQuery").orEmpty()
         updateSortTitle()
+        updateCityLabel()
         binding.btnSort.setOnClickListener { showSortOptions() }
         binding.btnFilter.setOnClickListener { showFilters() }
         binding.rvUpcomingEvents.isNestedScrollingEnabled = true
@@ -72,28 +80,40 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     val currentSearchQuery: String get() = searchQuery
 
     private fun showSortOptions() {
-
-//        val context = ContextThemeWrapper(requireContext(), R.style.CustomAlertDialog)
-
-        val options = arrayOf("По дате: ближайшие", "По популярности")
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Сортировка")
-            .setSingleChoiceItems(options, sort.ordinal) { dialog, index ->
-                sort = EventSort.entries[index]
-                renderEvents()
-                updateSortTitle()
-                dialog.dismiss()
-            }.setNegativeButton("Отмена", null).show()
-
-//        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-//            .setTextColor(Color.parseColor("#FF5252"))
-        val background = GradientDrawable().apply{ setColor(Color.WHITE)
-            cornerRadius = 40f }
-        dialog.window?.setBackgroundDrawable(background)
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-            .setTextColor(Color.parseColor("#707A85"))
-
+        val content = dialogContent("Сортировка мероприятий", "Выбери порядок мероприятий")
+        val options = RadioGroup(requireContext()).apply {
+            orientation = RadioGroup.VERTICAL
+            setPadding(0, dp(14), 0, dp(8))
+        }
+        val ids = listOf(View.generateViewId(), View.generateViewId())
+        listOf("По дате: ближайшие", "По популярности").forEachIndexed { index, label ->
+            options.addView(MaterialRadioButton(requireContext()).apply {
+                id = ids[index]
+                text = label
+                textSize = 15f
+                setTextColor(Color.parseColor("#464B52"))
+                buttonTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#4792FF"))
+                setPadding(dp(12), 0, dp(12), 0)
+                layoutParams = RadioGroup.LayoutParams(-1, dp(52)).apply {
+                    if (index > 0) topMargin = dp(4)
+                }
+                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_option)
+            })
+        }
+        options.check(ids[sort.ordinal])
+        content.addView(options)
+        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+            .setView(content)
+            .setBackground(androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
+            .setNegativeButton("Отмена", null)
+            .create()
+        options.setOnCheckedChangeListener { _, checkedId ->
+            sort = EventSort.entries[ids.indexOf(checkedId)]
+            renderEvents()
+            updateSortTitle()
+            dialog.dismiss()
+        }
+        dialog.show()
 
     }
 
@@ -104,22 +124,56 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
+    private fun updateCityLabel() {
+        binding.tvCityFilter.text = cityQuery
+        binding.tvCityFilter.visibility = if (cityQuery.isBlank()) View.GONE else View.VISIBLE
+        binding.btnFilter.imageTintList = android.content.res.ColorStateList.valueOf(
+            Color.parseColor(if (cityQuery.isBlank()) "#C0C5CC" else "#4792FF")
+        )
+    }
+
     private fun showFilters() {
+        val content = dialogContent("Фильтры", "Укажи город и выбери дополнительные параметры")
+        val cityLabel = TextView(requireContext()).apply {
+            text = "Искать в городе"
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 14f
+        }
+        val cityInput = TextInputEditText(requireContext()).apply {
+            setSingleLine(true)
+            setText(cityQuery)
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 16f
+            setPadding(dp(16), 0, dp(16), 0)
+            background = null
+        }
+        content.addView(cityLabel)
+        content.addView(TextInputLayout(requireContext()).apply {
+            hint = null
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
+            setBoxBackgroundColor(Color.parseColor("#F3F8FF"))
+            setBoxCornerRadii(dp(12).toFloat(), dp(12).toFloat(), dp(12).toFloat(), dp(12).toFloat())
+            boxStrokeWidth = 0
+            boxStrokeWidthFocused = 0
+            addView(cityInput, LinearLayout.LayoutParams(-1, dp(56)))
+        }, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(6) })
         val check = android.widget.CheckBox(requireContext()).apply {
             text = "Показывать прошедшие мероприятия"
             isChecked = viewModel.showPastEvents.value
-            setPadding((24 * resources.displayMetrics.density).toInt(), (12 * resources.displayMetrics.density).toInt(), 0, (12 * resources.displayMetrics.density).toInt())
+            setPadding(0, dp(12), 0, dp(12))
         }
-        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("Фильтры").setView(check)
+        content.addView(check)
+        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+            .setView(content)
+            .setBackground(androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
             .setNegativeButton("Отмена", null)
             .setPositiveButton("Применить") { _, _ ->
                 viewModel.setShowPastEvents(check.isChecked)
+                cityQuery = cityInput.text.toString().trim()
+                updateCityLabel()
                 renderEvents()
             }.show()
 
-        val background = GradientDrawable().apply{ setColor(Color.WHITE)
-            cornerRadius = 40f }
-        dialog.window?.setBackgroundDrawable(background)
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
             .setTextColor(Color.parseColor("#707A85"))
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)
@@ -132,11 +186,32 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     }
 
+    private fun dialogContent(title: String, subtitle: String): LinearLayout = LinearLayout(requireContext()).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(22), dp(22), dp(22), dp(8))
+        addView(TextView(requireContext()).apply {
+            text = title
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        addView(TextView(requireContext()).apply {
+            text = subtitle
+            setTextColor(Color.parseColor("#707A85"))
+            textSize = 14f
+            setPadding(0, dp(5), 0, 0)
+        })
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun renderEvents() {
         val now = System.currentTimeMillis()
         val query = searchQuery.trim()
+        val city = cityQuery.trim()
         val filtered = currentEvents.filter { event ->
             (viewModel.showPastEvents.value || event.startAtMillis >= now) &&
+                (city.isBlank() || event.location.contains(city, ignoreCase = true)) &&
                 (query.isBlank() || event.title.contains(query, true) || event.description.contains(query, true))
         }
         val sorted = when (sort) {
@@ -154,6 +229,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         super.onSaveInstanceState(outState)
         outState.putString("eventSearchQuery", searchQuery)
         outState.putString("eventSort", sort.name)
+        outState.putString("eventCityQuery", cityQuery)
     }
 
     override fun onResume() {
