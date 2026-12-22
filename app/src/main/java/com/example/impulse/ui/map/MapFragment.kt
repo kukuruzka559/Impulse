@@ -413,7 +413,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         authorAvatar.setOnClickListener(openAuthor)
         eventView.findViewById<TextView>(R.id.tvAuthorName).setOnClickListener(openAuthor)
         eventView.findViewById<TextView>(R.id.tvEventAddress).text = event.location
-        eventView.findViewById<TextView>(R.id.tvParticipants).text = event.participantsCount.toString()
+
+        eventView.findViewById<TextView>(R.id.tvParticipants).text = event.participantsCount.toString() + " участников"
         eventView.findViewById<android.widget.ImageView>(R.id.ivEventImage)
             .loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
         eventView.findViewById<View>(R.id.btnAddToCalendar).setOnClickListener { addEventToCalendar(event) }
