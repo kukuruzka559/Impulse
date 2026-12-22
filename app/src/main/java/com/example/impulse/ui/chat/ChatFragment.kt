@@ -17,6 +17,7 @@ import com.example.impulse.databinding.FragmentChatBinding
 import com.example.impulse.ui.chat.adapter.ContactAdapter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.launch
 
 class ChatFragment : Fragment(R.layout.fragment_chat) {
@@ -150,7 +151,7 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
             contactsAdapter.submitContacts(emptyList())
         } else {
             contactSearchJob = viewLifecycleOwner.lifecycleScope.launch {
-                delay(250)
+                delay(250.milliseconds)
                 viewModel.searchContacts(query.trim())
             }
         }

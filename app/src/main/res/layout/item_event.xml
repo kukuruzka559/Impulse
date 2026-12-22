@@ -39,7 +39,7 @@
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
                     android:src="@drawable/event_placeholder"
-                    android:contentDescription="Фотография мероприятия"/>
+                    android:contentDescription="@string/event_photo_description"/>
 
                 <ImageButton
                     android:id="@+id/btnEditEvent"
@@ -49,7 +49,7 @@
                     android:layout_margin="12dp"
                     android:background="@drawable/bg_edit_button"
                     android:src="@drawable/ic_edit"
-                    android:contentDescription="Редактировать мероприятие"
+                    android:contentDescription="@string/event_edit_description"
                     app:tint="@color/color_gray"/>
 
             </FrameLayout>
@@ -64,48 +64,26 @@
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="8dp">
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tvEventTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical">
+                    app:drawableStartCompat="@drawable/ic_clock"
+                    android:drawablePadding="6dp"
+                    style="@style/Body14Light"
+                    android:textColor="@color/color_accent_blue"
+                    app:drawableTint="@color/color_accent_blue" />
 
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_clock"
-                        app:tint="@color/color_accent_blue"/>
-
-                    <TextView
-                        android:id="@+id/tvEventTime"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        style="@style/Body14Light"
-                        android:textColor="@color/color_accent_blue"/>
-
-                </LinearLayout>
-
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tvEventDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
-                    android:gravity="center_vertical">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_calendar"
-                        app:tint="@color/color_accent_blue"/>
-
-                    <TextView
-                        android:id="@+id/tvEventDate"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        style="@style/Body14Light"
-                        android:textColor="@color/color_accent_blue"/>
-
-                </LinearLayout>
+                    app:drawableStartCompat="@drawable/ic_calendar"
+                    android:drawablePadding="6dp"
+                    style="@style/Body14Light"
+                    android:textColor="@color/color_accent_blue"
+                    app:drawableTint="@color/color_accent_blue" />
 
             </LinearLayout>
 
@@ -126,7 +104,7 @@
                 android:id="@+id/tvEventTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Рождественский благотворительный концерт"
+                android:text="@string/event_title_placeholder"
                 style="@style/Heading2"
                 android:textColor="@color/color_accent_blue"
                 android:maxLines="2"
@@ -139,7 +117,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Встреча, где через живопись, письмо или музыку мы прославляем Творца и открываем свои таланты."
+                android:text="@string/event_description_placeholder_long"
                 style="@style/Body16Light"
                 android:textColor="@color/color_gray"
                 android:maxLines="3"
@@ -161,8 +139,7 @@
                     android:scaleType="centerCrop"
                     android:src="@drawable/ic_avatar_placeholder"
                     android:background="@drawable/bg_event_author_avatar"
-                    android:clipToOutline="true"
-                    android:contentDescription="Аватар автора"
+                    android:contentDescription="@string/event_author_avatar_description"
                     />
 
                 <TextView
@@ -170,7 +147,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="Антон Горкин"
+                    android:text="@string/event_author_placeholder"
                     style="@style/Body16Medium"
                     android:textColor="@color/color_accent_blue"/>
 
@@ -188,6 +165,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_map_marker"
+                    android:contentDescription="@null"
                     app:tint="@color/color_accent_blue"/>
 
                 <TextView
@@ -196,7 +174,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:text="ул. Кого-нибудь 45"
+                    android:text="@string/event_address_placeholder"
                     style="@style/Body14Light"
                     android:textColor="@color/color_accent_blue"
                     android:maxLines="1"
@@ -206,7 +184,7 @@
                     android:id="@+id/tvParticipants"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="256 участников"
+                    android:text="@string/event_participants_count_placeholder"
                     style="@style/Body14Light"
                     android:textColor="@color/color_gray"/>
 
@@ -225,7 +203,7 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
-                    android:text="Добавить в календарь"
+                    android:text="@string/event_add_to_calendar"
                     android:textSize="14sp"
                     android:textColor="@color/color_white"
                     app:icon="@drawable/ic_calendar"
@@ -247,6 +225,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:text=""
+                    android:contentDescription="@string/event_open_location"
                     app:icon="@drawable/ic_map_marker"
                     app:iconTint="@color/color_gray"
                     app:iconSize="22dp"
@@ -265,6 +244,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:text=""
+                    android:contentDescription="@string/event_share"
                     app:icon="@drawable/ic_share"
                     app:iconTint="@color/color_gray"
                     app:iconSize="22dp"
