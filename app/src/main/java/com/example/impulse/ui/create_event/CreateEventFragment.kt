@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -87,6 +88,12 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentCreateEventBinding.bind(view)
+        binding.createEventHeading.text = if (editId != null) "Редактирование мероприятия" else "Создание мероприятия"
+
+        listOf(binding.etEventDescription, binding.etEventLocation).forEach { input ->
+            val hint = input.hint
+            input.doAfterTextChanged { input.hint = if (input.text.isNullOrEmpty()) hint else "" }
+        }
 
         setupVisibilityDropdown()
         setupDatePicker()

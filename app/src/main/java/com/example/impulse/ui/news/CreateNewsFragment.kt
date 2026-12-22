@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -49,6 +50,11 @@ class CreateNewsFragment : Fragment(R.layout.fragment_create_news) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentCreateNewsBinding.bind(view)
+        binding.createNewsHeading.text = if (editId != null) "Редактирование новости" else "Создание новости"
+        listOf(binding.etNewsTitle, binding.etNewsContent).forEach { input ->
+            val hint = input.hint
+            input.doAfterTextChanged { input.hint = if (input.text.isNullOrEmpty()) hint else "" }
+        }
         if (editId != null) {
             originalTitle = arguments?.getString("newsTitle").orEmpty()
             originalContent = arguments?.getString("newsContent").orEmpty()

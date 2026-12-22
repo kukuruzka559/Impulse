@@ -51,6 +51,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentSettingsBinding.bind(view)
+        listOf(binding.firstNameInput, binding.lastNameInput, binding.profileDescription).forEach { input ->
+            val hint = input.hint
+            input.doAfterTextChanged { input.hint = if (input.text.isNullOrEmpty()) hint else "" }
+        }
         setEditing(true)
         binding.btnLogout.setOnClickListener { authViewModel.logout() }
         binding.editSaveButton.setOnClickListener {

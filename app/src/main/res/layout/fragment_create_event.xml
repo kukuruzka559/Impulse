@@ -23,6 +23,7 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/createEventHeading"
                 style="@style/Heading1"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -51,6 +52,7 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
+            app:hintEnabled="false"
             android:layout_height="60dp"
             app:boxBackgroundMode="filled"
             app:boxBackgroundColor="@color/color_background_light_gray"
@@ -86,6 +88,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="100dp"
+            app:hintEnabled="false"
             app:boxBackgroundMode="filled"
             app:boxBackgroundColor="@color/color_background_light_gray"
             app:boxCornerRadiusTopStart="12dp"
@@ -121,6 +124,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            app:hintEnabled="false"
             app:boxBackgroundMode="filled"
             app:boxBackgroundColor="@color/color_background_light_gray"
             app:boxCornerRadiusTopStart="12dp"
@@ -139,7 +143,6 @@
                 android:focusable="false"
                 android:clickable="true"
                 android:background="@null"
-                android:hint="Выберите дату"
                 android:paddingHorizontal="16dp"
                 android:textColor="@color/color_charcoal"
                 android:textColorHint="@color/color_placeholder_gray"/>
@@ -158,6 +161,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            app:hintEnabled="false"
             app:boxBackgroundMode="filled"
             app:boxBackgroundColor="@color/color_background_light_gray"
             app:boxCornerRadiusTopStart="12dp"
@@ -176,7 +180,6 @@
                 android:focusable="false"
                 android:clickable="true"
                 android:background="@null"
-                android:hint="11:00"
                 android:paddingHorizontal="16dp"/>
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -193,6 +196,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            app:hintEnabled="false"
             app:boxBackgroundMode="filled"
             app:boxBackgroundColor="@color/color_background_light_gray"
             app:boxCornerRadiusTopStart="12dp"
@@ -211,7 +215,6 @@
                 android:focusable="false"
                 android:clickable="true"
                 android:background="@null"
-                android:hint="12:00"
                 android:paddingHorizontal="16dp"/>
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -299,6 +302,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
+                android:clipToOutline="true"
                 android:visibility="gone"/>
 
             <LinearLayout
