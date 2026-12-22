@@ -127,6 +127,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun updateCityLabel() {
         binding.tvCityFilter.text = cityQuery
         binding.tvCityFilter.visibility = if (cityQuery.isBlank()) View.GONE else View.VISIBLE
+        binding.btnFilter.imageTintList = android.content.res.ColorStateList.valueOf(
+            Color.parseColor(if (cityQuery.isBlank()) "#C0C5CC" else "#4792FF")
+        )
     }
 
     private fun showFilters() {
