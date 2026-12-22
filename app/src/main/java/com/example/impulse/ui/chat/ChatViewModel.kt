@@ -29,6 +29,7 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
     private val _createdChat = MutableStateFlow<ScreenState<Chat>>(ScreenState.Empty)
     val createdChat: StateFlow<ScreenState<Chat>> = _createdChat
     private var contactsJob: Job? = null
+    private var newMessageContactsJob: Job? = null
     private var messageSearchJob: Job? = null
     private val _matchingMessages = MutableStateFlow<List<Message>>(emptyList())
     val matchingMessages: StateFlow<List<Message>> = _matchingMessages
@@ -85,6 +86,48 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
             runCatching { container.userRepository.refreshSearch(query) }
                 .onSuccess { _contacts.value = if (it.isEmpty()) ScreenState.Empty else ScreenState.Success(it) }
                 .onFailure { _contacts.value = ScreenState.Error(it.userMessage(), _contacts.value.dataOrNull()) }
+        }
+    }
+
+    fun loadNewMessageContacts(query: String = "") {
+        newMessageContactsJob?.cancel()
+        _contacts.value = ScreenState.Loading
+        newMessageContactsJob = viewModelScope.launch {
+            val normalizedQuery = query.trim()
+            runCatching {
+                if (normalizedQuery.isNotEmpty()) {
+                    container.userRepository.refreshSearch(normalizedQuery)
+                        .filter { it.id != currentUserId }
+                        .distinctBy(Contact::id)
+                        .sortedBy { it.name.lowercase(java.util.Locale.ROOT) }
+                } else {
+                    coroutineScope {
+                        val following = async { container.userRepository.getFollowing(currentUserId) }
+                        val followers = async { container.userRepository.getFollowers(currentUserId).map { it.id }.toSet() }
+                        val followingUsers = following.await()
+                        val mutualIds = followingUsers.map { it.id }.toSet().intersect(followers.await()) - currentUserId
+                        followingUsers
+                            .asSequence()
+                            .filter { it.id in mutualIds }
+                            .map { user ->
+                                Contact(
+                                    id = user.id,
+                                    name = user.fullName.ifBlank { "Пользователь ${user.id}" },
+                                    status = "",
+                                    initials = (user.firstName.firstOrNull()?.toString().orEmpty() + user.lastName.firstOrNull()?.toString().orEmpty()).ifBlank { "?" },
+                                    avatarUrl = user.avatarUrl
+                                )
+                            }
+                            .distinctBy(Contact::id)
+                            .sortedBy { it.name.lowercase(java.util.Locale.ROOT) }
+                            .toList()
+                    }
+                }
+            }.onSuccess { items ->
+                _contacts.value = if (items.isEmpty()) ScreenState.Empty else ScreenState.Success(items)
+            }.onFailure { error ->
+                _contacts.value = ScreenState.Error(error.userMessage(), _contacts.value.dataOrNull())
+            }
         }
     }
 

@@ -67,6 +67,21 @@
 
     </LinearLayout>
 
+    <EditText
+        android:id="@+id/userSearchInput"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/bg_search"
+        android:hint="@string/new_message_search_hint"
+        android:imeOptions="actionSearch"
+        android:inputType="textPersonName"
+        android:paddingHorizontal="14dp"
+        android:singleLine="true"
+        android:textColor="@color/text_secondary"
+        android:textColorHint="@color/text_secondary" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/contactsRecyclerView"
         android:layout_width="match_parent"
