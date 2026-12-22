@@ -32,12 +32,14 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 class MapFragment : Fragment(R.layout.fragment_map) {
+    companion object { const val ARG_EVENT_ID = "eventId" }
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
     private val viewModel: MapViewModel by viewModels()
     private val tapListeners = mutableListOf<MapObjectTapListener>()
     private var currentEvents: List<Event> = emptyList()
     private var selectedEventCard: View? = null
+    private var focusedEventId: Long? = null
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -62,9 +64,26 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                         ScreenState.Loading -> Unit
                     }
                     showEventMarkers()
+                    focusRequestedEvent()
                 }
             }
         }
+    }
+
+    private fun focusRequestedEvent() {
+        val eventId = arguments?.getLong(ARG_EVENT_ID, -1L)?.takeIf { it > 0L } ?: return
+        if (focusedEventId == eventId) return
+        val event = currentEvents.firstOrNull { it.id == eventId } ?: return
+        val latitude = event.latitude
+        val longitude = event.longitude
+        if (latitude == null || longitude == null) {
+            Toast.makeText(requireContext(), R.string.event_no_coordinates, Toast.LENGTH_SHORT).show()
+            focusedEventId = eventId
+            return
+        }
+        focusedEventId = eventId
+        binding.mapView.map.move(CameraPosition(Point(latitude, longitude), 16.0f, 0.0f, 0.0f))
+        showEventCard(event)
     }
 
     private fun setupMap() {
@@ -155,6 +174,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     override fun onDestroyView() {
         tapListeners.clear()
         selectedEventCard = null
+        focusedEventId = null
         _binding = null
         super.onDestroyView()
     }

@@ -16,7 +16,10 @@ class EventAdapter(
     private val events: List<Event>,
     private val showEditButton: Boolean = false,
     private val onAuthorClick: (Long) -> Unit = {},
-    private val onEdit: (Event) -> Unit = {}
+    private val onEdit: (Event) -> Unit = {},
+    private val onAddToCalendar: (Event) -> Unit = {},
+    private val onShowOnMap: (Event) -> Unit = {},
+    private val onShare: (Event) -> Unit = {}
 ) : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
     inner class EventViewHolder(
@@ -65,6 +68,9 @@ class EventAdapter(
         binding.btnEditEvent.visibility =
             if (showEditButton) View.VISIBLE else View.GONE
         binding.btnEditEvent.setOnClickListener { onEdit(event) }
+        binding.btnAddToCalendar.setOnClickListener { onAddToCalendar(event) }
+        binding.btnEventLocation.setOnClickListener { onShowOnMap(event) }
+        binding.btnShareEvent.setOnClickListener { onShare(event) }
 
     }
 

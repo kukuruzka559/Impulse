@@ -2,6 +2,7 @@ package com.example.impulse.ui.chat
 
 import android.util.Base64
 import com.example.impulse.domain.model.News
+import com.example.impulse.domain.model.Event
 
 data class SharedNewsPreview(
     val newsId: Long,
@@ -18,6 +19,15 @@ object SharedNewsMessage {
         news.title,
         news.description.take(4000),
         news.imageUrl.orEmpty()
+    ).joinToString("|") { value ->
+        Base64.encodeToString(value.toByteArray(Charsets.UTF_8), Base64.URL_SAFE or Base64.NO_WRAP)
+    }.let { PREFIX + it }
+
+    fun encode(event: Event): String = listOf(
+        event.id.toString(),
+        event.title,
+        event.description.take(4000),
+        event.imageUrl.orEmpty()
     ).joinToString("|") { value ->
         Base64.encodeToString(value.toByteArray(Charsets.UTF_8), Base64.URL_SAFE or Base64.NO_WRAP)
     }.let { PREFIX + it }
