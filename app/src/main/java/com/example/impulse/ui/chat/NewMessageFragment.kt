@@ -17,6 +17,7 @@ import com.example.impulse.ui.chat.adapter.ContactAdapter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 class NewMessageFragment : Fragment(R.layout.fragment_new_message) {
     private var _binding: FragmentNewMessageBinding? = null
@@ -39,7 +40,7 @@ class NewMessageFragment : Fragment(R.layout.fragment_new_message) {
                 viewModel.loadNewMessageContacts()
             } else {
                 searchJob = viewLifecycleOwner.lifecycleScope.launch {
-                    delay(250)
+                    delay(250.milliseconds)
                     viewModel.loadNewMessageContacts(query)
                 }
             }
