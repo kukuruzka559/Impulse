@@ -46,6 +46,9 @@ class ProfileSetupFragment : Fragment(R.layout.fragment_profile_setup) {
 
         _binding = FragmentProfileSetupBinding.bind(view)
 
+        val firstName = viewModel.currentUser()?.firstName?.trim().orEmpty()
+        binding.greeting.text = if (firstName.isNotEmpty()) "Здравствуй, $firstName" else "Здравствуй!"
+
         val openAvatarPicker = View.OnClickListener { avatarPicker.launch(arrayOf("image/*")) }
         binding.avatarContainer.setOnClickListener(openAvatarPicker)
         binding.editAvatarButton.setOnClickListener(openAvatarPicker)
