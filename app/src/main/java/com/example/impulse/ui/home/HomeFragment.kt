@@ -44,7 +44,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.eventsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         searchQuery = savedInstanceState?.getString("eventSearchQuery").orEmpty()
         sort = savedInstanceState?.getString("eventSort")?.let { EventSort.valueOf(it) } ?: EventSort.DATE
+        cityQuery = savedInstanceState?.getString("eventCityQuery").orEmpty()
         updateSortTitle()
+        updateCityLabel()
         binding.btnSort.setOnClickListener { showSortOptions() }
         binding.btnFilter.setOnClickListener { showFilters() }
         binding.rvUpcomingEvents.isNestedScrollingEnabled = true
@@ -122,6 +124,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
+    private fun updateCityLabel() {
+        binding.tvCityFilter.text = cityQuery
+        binding.tvCityFilter.visibility = if (cityQuery.isBlank()) View.GONE else View.VISIBLE
+    }
+
     private fun showFilters() {
         val content = dialogContent("Фильтры", "Укажи город и выбери дополнительные параметры")
         val cityLabel = TextView(requireContext()).apply {
@@ -160,6 +167,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .setPositiveButton("Применить") { _, _ ->
                 viewModel.setShowPastEvents(check.isChecked)
                 cityQuery = cityInput.text.toString().trim()
+                updateCityLabel()
                 renderEvents()
             }.show()
 
@@ -218,6 +226,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         super.onSaveInstanceState(outState)
         outState.putString("eventSearchQuery", searchQuery)
         outState.putString("eventSort", sort.name)
+        outState.putString("eventCityQuery", cityQuery)
     }
 
     override fun onResume() {
