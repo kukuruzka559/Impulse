@@ -22,6 +22,10 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
     val chats: StateFlow<ScreenState<List<Chat>>> = _chats
     private val _contacts = MutableStateFlow<ScreenState<List<Contact>>>(ScreenState.Loading)
     val contacts: StateFlow<ScreenState<List<Contact>>> = _contacts
+    private val _followedContacts = MutableStateFlow<ScreenState<List<Contact>>>(ScreenState.Loading)
+    val followedContacts: StateFlow<ScreenState<List<Contact>>> = _followedContacts
+    private var allFollowedContacts: List<Contact> = emptyList()
+    private var followedContactsQuery = ""
     private val _createdChat = MutableStateFlow<ScreenState<Chat>>(ScreenState.Empty)
     val createdChat: StateFlow<ScreenState<Chat>> = _createdChat
     private var contactsJob: Job? = null
@@ -81,6 +85,52 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
             runCatching { container.userRepository.refreshSearch(query) }
                 .onSuccess { _contacts.value = if (it.isEmpty()) ScreenState.Empty else ScreenState.Success(it) }
                 .onFailure { _contacts.value = ScreenState.Error(it.userMessage(), _contacts.value.dataOrNull()) }
+        }
+    }
+
+    fun loadFollowedContacts() {
+        _followedContacts.value = ScreenState.Loading
+        viewModelScope.launch {
+            runCatching {
+                container.userRepository.getFollowing(currentUserId)
+                    .map { user ->
+                        Contact(
+                            id = user.id,
+                            name = user.fullName.ifBlank { "Пользователь ${user.id}" },
+                            status = "",
+                            initials = (user.firstName.firstOrNull()?.toString().orEmpty() + user.lastName.firstOrNull()?.toString().orEmpty()).ifBlank { "?" },
+                            avatarUrl = user.avatarUrl
+                        )
+                    }
+                    .distinctBy(Contact::id)
+                    .sortedWith(compareBy<Contact>({ nameAlphabetGroup(it.name) }, { it.name.lowercase(java.util.Locale.ROOT) }))
+            }.onSuccess { contacts ->
+                allFollowedContacts = contacts
+                publishFollowedContacts()
+            }.onFailure { error ->
+                _followedContacts.value = ScreenState.Error(error.userMessage())
+            }
+        }
+    }
+
+    fun filterFollowedContacts(query: String) {
+        followedContactsQuery = query.trim()
+        publishFollowedContacts()
+    }
+
+    private fun publishFollowedContacts() {
+        val filtered = if (followedContactsQuery.isBlank()) allFollowedContacts else allFollowedContacts.filter {
+            it.name.contains(followedContactsQuery, ignoreCase = true)
+        }
+        _followedContacts.value = if (filtered.isEmpty()) ScreenState.Empty else ScreenState.Success(filtered)
+    }
+
+    private fun nameAlphabetGroup(name: String): Int {
+        val first = name.firstOrNull()?.uppercaseChar() ?: return 2
+        return when {
+            first in 'A'..'Z' -> 0
+            first in 'А'..'Я' || first == 'Ё' -> 1
+            else -> 2
         }
     }
 

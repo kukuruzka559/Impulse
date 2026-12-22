@@ -52,7 +52,8 @@ fun UserEntity.toContact() = Contact(
     id = id,
     name = listOf(firstName, lastName).filter(String::isNotBlank).joinToString(" ").ifBlank { "Пользователь $id" },
     status = phone.orEmpty(),
-    initials = (firstName.firstOrNull()?.toString().orEmpty() + lastName.firstOrNull()?.toString().orEmpty()).ifBlank { "?" }
+    initials = (firstName.firstOrNull()?.toString().orEmpty() + lastName.firstOrNull()?.toString().orEmpty()).ifBlank { "?" },
+    avatarUrl = avatarUrl
 )
 
 fun EventDto.toEntity() = EventEntity(

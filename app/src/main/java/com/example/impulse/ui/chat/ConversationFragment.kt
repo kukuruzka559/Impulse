@@ -205,7 +205,11 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                         openProfile(user.id)
                     },
                     onRemove = { user ->
-                        MaterialAlertDialogBuilder(requireContext())
+                        val removeDialog = MaterialAlertDialogBuilder(
+                            requireContext(),
+                            R.style.ThemeOverlay_Impulse_NewsDialog
+                        )
+                            .setTitle(R.string.chat_group_remove_title)
                             .setMessage(getString(R.string.chat_group_remove_confirm, user.fullName.trim()))
                             .setNegativeButton(R.string.action_cancel, null)
                             .setPositiveButton(R.string.chat_group_remove_member) { _, _ ->
@@ -216,7 +220,16 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                                         .onFailure { error -> Toast.makeText(requireContext(), error.message, Toast.LENGTH_LONG).show() }
                                 }
                             }
-                            .show()
+                            .create()
+                        removeDialog.setOnShowListener {
+                            removeDialog.findViewById<TextView>(android.R.id.message)?.apply {
+                                gravity = Gravity.CENTER_VERTICAL
+                                minHeight = (56 * resources.displayMetrics.density).toInt()
+                            }
+                            removeDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                                ?.setTextColor(requireContext().getColor(R.color.color_danger))
+                        }
+                        removeDialog.show()
                     }
                 )
             }
@@ -273,12 +286,29 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
         val existingIds = chat.memberIds.toSet()
         val dialog = BottomSheetDialog(requireContext())
         list.layoutManager = LinearLayoutManager(requireContext())
-        val adapter = ContactAdapter(emptyList()) { contact, _ ->
-            dialog.dismiss()
+        val status = content.findViewById<TextView>(R.id.groupMemberSearchStatus)
+        val progress = content.findViewById<android.widget.ProgressBar>(R.id.groupMemberSearchProgress)
+        var addingContact = false
+        val adapter = ContactAdapter(emptyList(), showAddAction = true) click@{ contact, _ ->
+            if (addingContact) return@click
+            addingContact = true
+            list.isEnabled = false
+            status.visibility = View.VISIBLE
+            status.setText(R.string.chat_group_add_loading)
+            progress.visibility = View.VISIBLE
             viewLifecycleOwner.lifecycleScope.launch {
                 runCatching { viewModel.addGroupMember(chat.id, contact.id) }
-                    .onSuccess { showGroupMembers(viewModel.chat.value ?: chat, startInManagementMode = true) }
-                    .onFailure { error -> Toast.makeText(requireContext(), error.message, Toast.LENGTH_LONG).show() }
+                    .onSuccess {
+                        dialog.dismiss()
+                        showGroupMembers(viewModel.chat.value ?: chat, startInManagementMode = true)
+                    }
+                    .onFailure { error ->
+                        addingContact = false
+                        list.isEnabled = true
+                        progress.visibility = View.GONE
+                        status.setText(R.string.chat_group_add_failed)
+                        Toast.makeText(requireContext(), error.message, Toast.LENGTH_LONG).show()
+                    }
             }
         }
         list.adapter = adapter
@@ -286,16 +316,27 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
         val contactsJob = viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 chatViewModel.contacts.collect { state ->
+                    val query = search.text?.toString().orEmpty().trim()
+                    val loading = state is ScreenState.Loading
+                    progress.visibility = if (loading) View.VISIBLE else View.GONE
                     val contacts = when (state) {
                         is ScreenState.Success -> state.data
                         is ScreenState.Error -> state.cachedData.orEmpty()
                         else -> emptyList()
                     }
-                    val query = search.text?.toString().orEmpty().trim()
-                    adapter.submitContacts(
-                        if (query.isBlank()) emptyList()
-                        else contacts.filter { it.id !in existingIds && it.name.contains(query, ignoreCase = true) }
-                    )
+                    val available = contacts.filter { contact ->
+                        contact.id != viewModel.currentUserId && contact.id !in existingIds &&
+                            (query.isBlank() || contact.name.contains(query, ignoreCase = true))
+                    }
+                    if (!loading) adapter.submitContacts(available)
+                    val emptyMessage = when {
+                        loading -> getString(R.string.chat_group_search_loading)
+                        state is ScreenState.Error && available.isEmpty() -> state.message
+                        available.isEmpty() -> getString(R.string.chat_group_search_empty)
+                        else -> null
+                    }
+                    status.text = emptyMessage
+                    status.visibility = if (emptyMessage == null) View.GONE else View.VISIBLE
                 }
             }
         }
@@ -303,7 +344,7 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
             val query = text?.toString().orEmpty().trim()
             searchJob?.cancel()
             if (query.isBlank()) {
-                adapter.submitContacts(emptyList())
+                chatViewModel.searchContacts()
             } else {
                 searchJob = viewLifecycleOwner.lifecycleScope.launch {
                     delay(250.milliseconds)
@@ -317,6 +358,7 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
             contactsJob.cancel()
         }
         dialog.show()
+        chatViewModel.searchContacts()
     }
 
     private fun renderSearchResults() {
