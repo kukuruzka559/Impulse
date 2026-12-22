@@ -72,6 +72,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private val chatViewModel: ChatViewModel by viewModels()
     private val tapListeners = mutableListOf<MapObjectTapListener>()
     private var currentEvents: List<Event> = emptyList()
+    private var searchQuery = ""
     private var selectedEventCard: View? = null
     private var eventCardDialog: BottomSheetDialog? = null
     private var focusedEventId: Long? = null
@@ -109,6 +110,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMapBinding.bind(view)
+        searchQuery = savedInstanceState?.getString(STATE_SEARCH_QUERY).orEmpty()
         setupMap()
         checkLocationPermission()
         lastUserPoint?.let(::updateUserMarker)
@@ -136,6 +138,14 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             }
         }
     }
+
+    fun onSearchQueryChanged(query: String) {
+        if (searchQuery == query) return
+        searchQuery = query
+        showEventMarkers()
+    }
+
+    val currentSearchQuery: String get() = searchQuery
 
     private fun focusRequestedEvent() {
         val eventId = arguments?.getLong(ARG_EVENT_ID, -1L)?.takeIf { it > 0L } ?: return
@@ -375,7 +385,11 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         objects.clear()
         tapListeners.clear()
         val markerImage = ImageProvider.fromResource(context, R.drawable.ic_map_marker_png)
-        currentEvents.filter { it.latitude != null && it.longitude != null }.forEach { event ->
+        val query = searchQuery.trim()
+        currentEvents.filter {
+            it.latitude != null && it.longitude != null &&
+                (query.isBlank() || it.title.contains(query, ignoreCase = true))
+        }.forEach { event ->
             val placemark = objects.addPlacemark().apply {
                 geometry = Point(event.latitude!!, event.longitude!!)
                 setIcon(markerImage)
@@ -470,6 +484,11 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         viewModel.refresh()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_SEARCH_QUERY, searchQuery)
+    }
+
     override fun onStart() {
         super.onStart()
         _binding?.mapView?.onStart()
@@ -501,6 +520,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     companion object {
         const val ARG_EVENT_ID = "eventId"
+        private const val STATE_SEARCH_QUERY = "mapSearchQuery"
         private const val DEFAULT_LATITUDE = 53.9006
         private const val DEFAULT_LONGITUDE = 27.5590
         private const val DEFAULT_ZOOM = 12.0f

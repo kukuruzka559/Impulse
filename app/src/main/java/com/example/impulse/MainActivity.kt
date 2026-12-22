@@ -17,6 +17,7 @@ import com.example.impulse.ui.home.HomeFragment
 import androidx.navigation.NavController
 import com.example.impulse.ui.chat.ChatFragment
 import com.example.impulse.ui.chat.ConversationFragment
+import com.example.impulse.ui.map.MapFragment
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -50,7 +51,7 @@ class MainActivity : AppCompatActivity() {
         val navHost = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
 
-        val navController = navHost.navController
+        navController = navHost.navController
 
         binding.bottomNavigation.setupWithNavController(navController)
 
@@ -95,6 +96,7 @@ class MainActivity : AppCompatActivity() {
             when (navController.currentDestination?.id) {
                 R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)
                 R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)
+                R.id.mapFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? MapFragment)?.onSearchQueryChanged(query)
                 R.id.chatFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? ChatFragment)?.onSearchQueryChanged(query)
                 R.id.conversationFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? ConversationFragment)?.onSearchQueryChanged(query)
             }
@@ -114,7 +116,7 @@ class MainActivity : AppCompatActivity() {
                 updateToolbar(R.id.conversationFragment, navHost)
                 if (!conversationSearchActive) return@setOnClickListener
             }
-            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.chatFragment, R.id.conversationFragment)) {
+            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.mapFragment, R.id.chatFragment, R.id.conversationFragment)) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
                 val inputMethod = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
@@ -168,7 +170,7 @@ class MainActivity : AppCompatActivity() {
         val isNewsDetail = destinationId == R.id.newsDetailFragment
         val isConversation = destinationId == R.id.conversationFragment
         val isCreateGroupSelection = destinationId == R.id.createGroupFragment
-        val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.chatFragment
+        val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.mapFragment || destinationId == R.id.chatFragment
 
         binding.profileBackButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
         binding.profileEditButton.visibility = if (isProfileScreen && destinationId != R.id.profileFragment) View.VISIBLE else View.GONE
@@ -225,10 +227,12 @@ class MainActivity : AppCompatActivity() {
             val query = when (destinationId) {
                 R.id.newsFragment -> (fragment as? NewsFragment)?.currentSearchQuery.orEmpty()
                 R.id.homeFragment -> (fragment as? HomeFragment)?.currentSearchQuery.orEmpty()
+                R.id.mapFragment -> (fragment as? MapFragment)?.currentSearchQuery.orEmpty()
                 else -> (fragment as? ChatFragment)?.currentSearchQuery.orEmpty()
             }
             binding.newsSearchInput.hint = when (destinationId) {
                 R.id.homeFragment -> "Поиск по мероприятиям"
+                R.id.mapFragment -> "Поиск по мероприятиям"
                 R.id.chatFragment -> getString(R.string.chat_search_hint)
                 else -> "Поиск по новостям"
             }
