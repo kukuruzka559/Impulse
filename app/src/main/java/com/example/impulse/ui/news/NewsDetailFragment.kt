@@ -6,6 +6,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import android.content.res.ColorStateList
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -28,6 +29,7 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
     private val binding get() = _binding!!
     private val viewModel: NewsViewModel by viewModels()
     private val chatViewModel: ChatViewModel by viewModels()
+    private var displayedNews: News? = null
 
     private val newsId: Long
         get() = arguments?.getLong(ARG_NEWS_ID, -1L) ?: -1L
@@ -70,22 +72,23 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
     }
 
     private fun bindNews(news: News) {
+        val previous = displayedNews
+        if (previous != null && previous.copy(likes = news.likes, isLiked = news.isLiked) == news) {
+            bindLikeAction(news)
+            displayedNews = news
+            return
+        }
+
         binding.ivDetailNewsImage.loadImpulseImage(news.imageUrl, R.drawable.news_placeholder)
         binding.tvDetailNewsTitle.text = news.title
         binding.tvDetailNewsDescription.text = news.description
         binding.tvDetailAuthor.text = news.author
-        binding.tvDetailLikes.text = news.likes.toString()
         binding.ivDetailAuthorAvatar.loadImpulseImage(
             news.authorAvatarUrl,
             R.drawable.ic_avatar_placeholder,
             circleCrop = true
         )
-        binding.ivDetailLike.imageTintList = android.content.res.ColorStateList.valueOf(
-            ContextCompat.getColor(
-                requireContext(),
-                if (news.isLiked) R.color.color_accent_blue else R.color.color_gray
-            )
-        )
+        bindLikeAction(news)
 
         val openAuthor = View.OnClickListener {
             if (news.authorId > 0L) {
@@ -106,6 +109,33 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
         binding.commentsHeader.visibility = View.VISIBLE
         binding.commentsContainer.visibility = View.VISIBLE
         binding.commentComposer.visibility = View.VISIBLE
+        displayedNews = news
+    }
+
+    private fun bindLikeAction(news: News) {
+        val context = requireContext()
+        binding.tvDetailLikes.text = news.likes.toString()
+        binding.likeAction.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(
+                context,
+                if (news.isLiked) R.color.color_accent_blue else R.color.color_white
+            )
+        )
+        binding.ivDetailLike.setImageResource(
+            if (news.isLiked) R.drawable.ic_heart_filled else R.drawable.ic_heart
+        )
+        binding.ivDetailLike.imageTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(
+                context,
+                if (news.isLiked) R.color.color_white else R.color.color_dark_gray
+            )
+        )
+        binding.tvDetailLikes.setTextColor(
+            ContextCompat.getColor(
+                context,
+                if (news.isLiked) R.color.color_white else R.color.color_dark_gray
+            )
+        )
     }
 
     private fun renderComments(comments: List<Comment>) {
@@ -121,15 +151,15 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
             return
         }
 
-        comments.forEachIndexed { index, comment ->
+        comments.forEach { comment ->
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.TOP
-                setPadding(0, dp(8), 0, dp(8))
+                setPadding(0, dp(5), 0, dp(5))
             }
             val avatar = ImageView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply {
-                    marginEnd = dp(10)
+                layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply {
+                    marginEnd = dp(8)
                 }
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 loadImpulseImage(comment.authorAvatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
@@ -137,6 +167,8 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
             val textColumn = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_comment)
+                setPadding(dp(10), dp(8), dp(10), dp(8))
             }
             textColumn.addView(TextView(requireContext()).apply {
                 text = comment.authorName.ifBlank { "Пользователь" }
@@ -165,13 +197,6 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
             row.addView(avatar)
             row.addView(textColumn)
             binding.commentsContainer.addView(row)
-
-            if (index < comments.lastIndex) {
-                binding.commentsContainer.addView(View(requireContext()).apply {
-                    setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.color_background_light_gray))
-                    layoutParams = LinearLayout.LayoutParams(-1, dp(1))
-                })
-            }
         }
     }
 
@@ -199,6 +224,7 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroyView() {
+        displayedNews = null
         _binding = null
         super.onDestroyView()
     }
