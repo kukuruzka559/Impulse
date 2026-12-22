@@ -39,6 +39,16 @@ class NewsAdapter(
 
             override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
                 previousItems[oldItemPosition] == updatedItems[newItemPosition]
+
+            override fun getChangePayload(oldItemPosition: Int, newItemPosition: Int): Any? {
+                val oldNews = previousItems[oldItemPosition]
+                val newNews = updatedItems[newItemPosition]
+                return if (oldNews.copy(likes = newNews.likes, isLiked = newNews.isLiked) == newNews) {
+                    PAYLOAD_LIKE
+                } else {
+                    null
+                }
+            }
         })
         newsList = updatedItems
         diff.dispatchUpdatesTo(this)
@@ -72,27 +82,10 @@ class NewsAdapter(
             tvNewsTitle.text = news.title
             tvNewsDescription.text = news.description
             tvNewsAuthor.text = news.author
-            tvNewsLikes.text = news.likes.toString()
             tvNewsComments.text = root.context.getString(R.string.news_comments_count, news.commentsCount)
             ivNewsImage.loadImpulseImage(news.imageUrl, R.drawable.news_placeholder)
             ivNewsAuthorAvatar.loadImpulseImage(news.authorAvatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
-            newsLikeAction.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(
-                    root.context,
-                    if (news.isLiked) R.color.color_accent_blue else R.color.color_white
-                )
-            )
-            ivNewsLike.setImageResource(if (news.isLiked) R.drawable.ic_heart_filled else R.drawable.ic_heart)
-            ivNewsLike.imageTintList = ColorStateList.valueOf(
-                if (news.isLiked) ContextCompat.getColor(root.context, R.color.color_white)
-                else ContextCompat.getColor(root.context, R.color.color_dark_gray)
-            )
-            tvNewsLikes.setTextColor(
-                if (news.isLiked) ContextCompat.getColor(root.context, R.color.color_white)
-                else ContextCompat.getColor(root.context, R.color.color_dark_gray)
-            )
-            tvNewsLikes.setOnClickListener { onLike(news) }
-            ivNewsLike.setOnClickListener { onLike(news) }
+            bindLikeAction(this, news)
             tvNewsComments.setOnClickListener { onComments(news) }
             val openAuthor = View.OnClickListener {
                 if (news.authorId > 0L) onAuthorClick(news.authorId)
@@ -124,6 +117,44 @@ class NewsAdapter(
             }
             btnEditNews.setOnClickListener { onEdit(news) }
         }
+    }
+
+    override fun onBindViewHolder(holder: NewsViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it == PAYLOAD_LIKE }) {
+            bindLikeAction(holder.binding, newsList[position])
+        } else {
+            onBindViewHolder(holder, position)
+        }
+    }
+
+    private fun bindLikeAction(binding: ItemNewsBinding, news: News) {
+        val context = binding.root.context
+        binding.tvNewsLikes.text = news.likes.toString()
+        binding.newsLikeAction.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(
+                context,
+                if (news.isLiked) R.color.color_accent_blue else R.color.color_white
+            )
+        )
+        binding.ivNewsLike.setImageResource(if (news.isLiked) R.drawable.ic_heart_filled else R.drawable.ic_heart)
+        binding.ivNewsLike.imageTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(
+                context,
+                if (news.isLiked) R.color.color_white else R.color.color_dark_gray
+            )
+        )
+        binding.tvNewsLikes.setTextColor(
+            ContextCompat.getColor(
+                context,
+                if (news.isLiked) R.color.color_white else R.color.color_dark_gray
+            )
+        )
+        binding.tvNewsLikes.setOnClickListener { onLike(news) }
+        binding.ivNewsLike.setOnClickListener { onLike(news) }
+    }
+
+    private companion object {
+        const val PAYLOAD_LIKE = "like"
     }
 
     override fun getItemCount(): Int = newsList.size
