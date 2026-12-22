@@ -66,6 +66,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:maxLines="5"
+                android:ellipsize="end"
                 tools:text="@string/news_description_placeholder"
                 style="@style/Body16Light"
                 android:textColor="@color/color_dark_gray"/>
