@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/color_white"
     android:fillViewport="true">
 
     <LinearLayout
@@ -23,7 +22,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Создание новости"
+                android:text="@string/news_creation_title"
                 style="@style/Heading1"
                 android:textColor="@color/color_charcoal" />
 
@@ -33,7 +32,7 @@
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_close"
-                android:contentDescription="Закрыть" />
+                android:contentDescription="@string/news_close" />
         </LinearLayout>
 
         <TextView
@@ -41,7 +40,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Заголовок"
+            android:text="@string/news_field_title"
             android:textColor="@color/color_dark_gray" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -61,7 +60,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@null"
-                android:hint="Заголовок новости"
+                android:hint="@string/news_title_hint"
                 android:paddingHorizontal="16dp"
                 android:singleLine="true"
                 android:textColor="@color/color_charcoal"
@@ -73,7 +72,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="Текст новости"
+            android:text="@string/news_field_content"
             android:textColor="@color/color_dark_gray" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -94,7 +93,7 @@
                 android:layout_height="match_parent"
                 android:background="@null"
                 android:gravity="top"
-                android:hint="Расскажите, что нового"
+                android:hint="@string/news_content_hint"
                 android:padding="16dp"
                 android:textColor="@color/color_charcoal"
                 android:textColorHint="@color/color_placeholder_gray" />
@@ -105,7 +104,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="Фотография новости"
+            android:text="@string/news_photo_label"
             android:textColor="@color/color_dark_gray" />
 
         <FrameLayout
@@ -120,7 +119,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:clipToOutline="true"
+                android:contentDescription="@string/news_photo_description"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -130,19 +129,15 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_users"
-                    app:tint="@color/color_accent_blue" />
-
                 <TextView
+                    app:drawableTopCompat="@drawable/ic_users"
+                    android:drawablePadding="8dp"
                     style="@style/Body14Light"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Добавить фотографию"
-                    android:textColor="@color/color_accent_blue" />
+                    android:text="@string/news_add_photo"
+                    android:textColor="@color/color_accent_blue"
+                    app:drawableTint="@color/color_accent_blue" />
             </LinearLayout>
         </FrameLayout>
 
@@ -151,7 +146,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="28dp"
-            android:text="Опубликовать"
+            android:text="@string/news_publish"
             android:textAllCaps="false"
             android:textSize="16sp"
             android:textColor="@color/color_white"
@@ -164,7 +159,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
-            android:text="Отмена"
+            android:text="@string/action_cancel"
             android:textAllCaps="false"
             android:textSize="16sp"
             android:textColor="@color/color_accent_blue"
@@ -177,7 +172,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
-            android:text="Удалить"
+            android:text="@string/action_delete"
             android:textAllCaps="false"
             android:textSize="16sp"
             android:textColor="@color/color_danger"
