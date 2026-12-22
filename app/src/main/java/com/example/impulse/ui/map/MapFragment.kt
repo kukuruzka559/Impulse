@@ -17,6 +17,9 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.text.TextUtils
+import android.text.TextPaint
+import android.graphics.Typeface
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -463,10 +466,9 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     private fun showEventMarkers() {
         val objects = eventObjects ?: return
-        val context = context ?: return
+        if (context == null) return
         objects.clear()
         tapListeners.clear()
-        val markerImage = ImageProvider.fromResource(context, R.drawable.ic_map_marker_png)
         val query = searchQuery.trim()
         val city = cityQuery.trim()
         val now = System.currentTimeMillis()
@@ -478,7 +480,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         }.forEach { event ->
             val placemark = objects.addPlacemark().apply {
                 geometry = Point(event.latitude!!, event.longitude!!)
-                setIcon(markerImage)
+                setIcon(ImageProvider.fromBitmap(buildEventMarkerBitmap(event.title)), eventIconStyle())
             }
             val listener = MapObjectTapListener { _, _ ->
                 showEventCard(event)
@@ -487,6 +489,53 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             tapListeners.add(listener)
             placemark.addTapListener(WeakReference(listener))
         }
+    }
+
+    private fun eventIconStyle() = IconStyle()
+        .setAnchor(PointF(0.5f, 0.5f))
+
+    private fun buildEventMarkerBitmap(title: String): Bitmap {
+        val density = resources.displayMetrics.density
+        val maxTextWidth = 168f * density
+        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#30343B")
+            textSize = 13f * density
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        val visibleTitle = TextUtils.ellipsize(title, textPaint, maxTextWidth, TextUtils.TruncateAt.END).toString()
+        val textWidth = textPaint.measureText(visibleTitle)
+        val horizontalPadding = 12f * density
+        val dotRadius = 4f * density
+        val dotGap = 8f * density
+        val width = (horizontalPadding * 2 + dotRadius * 2 + dotGap + textWidth)
+            .toInt().coerceAtLeast((48f * density).toInt())
+        val height = (38f * density).toInt()
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val top = 2f * density
+        val bottom = height - 3f * density
+        val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            setShadowLayer(3f * density, 0f, 1.5f * density, 0x33000000)
+        }
+        canvas.drawRoundRect(
+            RectF(2f * density, top, width - 2f * density, bottom),
+            12f * density,
+            12f * density,
+            backgroundPaint
+        )
+        canvas.drawCircle(
+            horizontalPadding + 2f * density,
+            (top + bottom) / 2f,
+            dotRadius,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = ContextCompat.getColor(requireContext(), R.color.color_accent_blue)
+            }
+        )
+        val fontMetrics = textPaint.fontMetrics
+        val textY = (top + bottom - fontMetrics.ascent - fontMetrics.descent) / 2f
+        canvas.drawText(visibleTitle, horizontalPadding + dotRadius * 2 + dotGap, textY, textPaint)
+        return bitmap
     }
 
     private fun showEventCard(event: Event) {
