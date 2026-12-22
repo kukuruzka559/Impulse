@@ -3,11 +3,12 @@ package com.example.impulse.ui.home
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.RadioGroup
 import com.google.android.material.radiobutton.MaterialRadioButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -128,17 +129,24 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             setTextColor(Color.parseColor("#464B52"))
             textSize = 14f
         }
-        val cityInput = EditText(requireContext()).apply {
+        val cityInput = TextInputEditText(requireContext()).apply {
             setSingleLine(true)
             setText(cityQuery)
-            // No hint: the label above names this field.
-            setPadding(0, dp(8), 0, dp(8))
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 16f
+            setPadding(dp(16), 0, dp(16), 0)
+            background = null
         }
         content.addView(cityLabel)
-        content.addView(cityInput, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ))
+        content.addView(TextInputLayout(requireContext()).apply {
+            hint = null
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
+            setBoxBackgroundColor(Color.parseColor("#F3F8FF"))
+            setBoxCornerRadii(dp(12).toFloat(), dp(12).toFloat(), dp(12).toFloat(), dp(12).toFloat())
+            boxStrokeWidth = 0
+            boxStrokeWidthFocused = 0
+            addView(cityInput, LinearLayout.LayoutParams(-1, dp(56)))
+        }, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(6) })
         val check = android.widget.CheckBox(requireContext()).apply {
             text = "Показывать прошедшие мероприятия"
             isChecked = viewModel.showPastEvents.value
