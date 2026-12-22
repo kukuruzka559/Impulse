@@ -71,6 +71,8 @@ fun EventDto.toEntity() = EventEntity(
     participantCount = participantCount ?: 0
 )
 
+fun EventDto.toDomain() = toEntity().toDomain()
+
 fun EventEntity.toDomain(authorName: String? = null, authorAvatarUrl: String? = null) = Event(
     id = id,
     title = title,

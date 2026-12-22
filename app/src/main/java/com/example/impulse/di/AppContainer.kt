@@ -53,5 +53,8 @@ class AppContainer(context: Context) {
         appScope.launch {
             cookieJar.sessionExpired.collect { authRepository.onSessionExpired() }
         }
+        appScope.launch {
+            authRepository.currentUser.collect { user -> if (user == null) calendarRepository.clear() }
+        }
     }
 }
