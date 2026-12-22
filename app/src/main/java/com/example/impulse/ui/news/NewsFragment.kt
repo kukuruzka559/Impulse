@@ -14,6 +14,7 @@ import com.example.impulse.R
 import com.example.impulse.databinding.FragmentNewsBinding
 import com.example.impulse.domain.model.News
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.chat.ChatViewModel
 import com.example.impulse.ui.profile.ProfileFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -22,6 +23,7 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
     private var _binding: FragmentNewsBinding? = null
     private val binding get() = _binding!!
     private val viewModel: NewsViewModel by viewModels()
+    private val chatViewModel: ChatViewModel by viewModels()
     private var newsAdapter: NewsAdapter? = null
     private var sort = NewsSort.NEWEST
     private var currentNews: List<News> = emptyList()
@@ -40,7 +42,8 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
             onLike = { viewModel.toggleLike(it.id) },
             onComments = ::openNewsDetail,
             onNewsClick = ::openNewsDetail,
-            onAuthorClick = ::openAuthorProfile
+            onAuthorClick = ::openAuthorProfile,
+            onShare = ::chooseChatForNews
         )
         binding.rvNews.adapter = newsAdapter
         sort = savedInstanceState?.getString("newsSort")?.let { name ->
@@ -205,6 +208,10 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         )
     }
 
+    private fun chooseChatForNews(news: News) {
+        NewsShareSheet(this, chatViewModel, binding.root).show(news)
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("newsSort", sort.name)
@@ -224,3 +231,4 @@ class NewsFragment : Fragment(R.layout.fragment_news) {
         super.onDestroyView()
     }
 }
+

@@ -9,9 +9,11 @@ import com.example.impulse.ui.ScreenState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class ChatViewModel(application: Application) : AppViewModel(application) {
+    val currentUserId: Long get() = container.authRepository.currentUser.value?.id ?: -1L
     private val _chats = MutableStateFlow<ScreenState<List<Chat>>>(ScreenState.Loading)
     val chats: StateFlow<ScreenState<List<Chat>>> = _chats
     private val _contacts = MutableStateFlow<ScreenState<List<Contact>>>(ScreenState.Loading)
@@ -35,8 +37,23 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
         }
     }
 
+    suspend fun chatsForSharing(): List<Chat> {
+        runCatching { container.chatRepository.refreshChats() }
+        return container.chatRepository.observeChats().first()
+    }
+
+    suspend fun sendNewsToChat(chatId: Long, content: String) {
+        container.messageRepository.send(chatId, content)
+    }
+
+    suspend fun sendNewsToUser(userId: Long, content: String) {
+        val chat = container.chatRepository.createPrivateChat(userId)
+        container.messageRepository.send(chat.id, content)
+    }
+
     fun searchContacts(query: String = "") {
         contactsJob?.cancel()
+        _contacts.value = ScreenState.Loading
         contactsJob = viewModelScope.launch {
             launch {
                 container.userRepository.observeSearch(query).collect { items ->

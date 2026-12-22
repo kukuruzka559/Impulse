@@ -1,6 +1,5 @@
 package com.example.impulse.ui.news
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -19,6 +18,7 @@ import com.example.impulse.databinding.FragmentNewsDetailBinding
 import com.example.impulse.domain.model.Comment
 import com.example.impulse.domain.model.News
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.chat.ChatViewModel
 import com.example.impulse.ui.images.loadImpulseImage
 import com.example.impulse.ui.profile.ProfileFragment
 import kotlinx.coroutines.launch
@@ -27,6 +27,7 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
     private var _binding: FragmentNewsDetailBinding? = null
     private val binding get() = _binding!!
     private val viewModel: NewsViewModel by viewModels()
+    private val chatViewModel: ChatViewModel by viewModels()
 
     private val newsId: Long
         get() = arguments?.getLong(ARG_NEWS_ID, -1L) ?: -1L
@@ -96,7 +97,9 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
         }
         binding.tvDetailAuthor.setOnClickListener(openAuthor)
         binding.ivDetailAuthorAvatar.setOnClickListener(openAuthor)
-        binding.btnShareNews.setOnClickListener { shareNews(news) }
+        binding.btnShareNews.setOnClickListener {
+            NewsShareSheet(this, chatViewModel, binding.root).show(news)
+        }
 
         binding.articleContainer.visibility = View.VISIBLE
         binding.detailStatus.visibility = View.GONE
@@ -173,17 +176,6 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
                 if (success) binding.etNewComment.setText("")
             }
         }
-    }
-
-    private fun shareNews(news: News) {
-        val shareText = listOf(news.title, news.description)
-            .filter(String::isNotBlank)
-            .joinToString("\n\n")
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, shareText)
-        }
-        startActivity(Intent.createChooser(intent, "Поделиться новостью"))
     }
 
     private fun showStatus(message: String) {

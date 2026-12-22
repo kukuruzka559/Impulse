@@ -6,6 +6,8 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.ImageView
+import android.view.LayoutInflater
 import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -16,6 +18,8 @@ import androidx.navigation.fragment.findNavController
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentConversationBinding
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.images.loadImpulseImage
+import com.example.impulse.ui.news.NewsDetailFragment
 import kotlinx.coroutines.launch
 
 class ConversationFragment : Fragment(R.layout.fragment_conversation) {
@@ -67,6 +71,34 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                     topMargin = (8 * resources.displayMetrics.density).toInt()
                 }
                 gravity = if (mine) Gravity.END else Gravity.START
+            }
+            val sharedNews = SharedNewsMessage.decode(message.content)
+            if (sharedNews != null) {
+                val card = LayoutInflater.from(requireContext())
+                    .inflate(R.layout.item_shared_news_message, container, false)
+                card.layoutParams = LinearLayout.LayoutParams(
+                    (resources.displayMetrics.widthPixels * 0.78f).toInt(),
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                card.findViewById<TextView>(R.id.sharedNewsTitle).text = sharedNews.title
+                card.findViewById<TextView>(R.id.sharedNewsDescription).text = sharedNews.description
+                card.findViewById<ImageView>(R.id.sharedNewsImage).apply {
+                    if (sharedNews.imageUrl.isNullOrBlank()) {
+                        visibility = View.GONE
+                    } else {
+                        visibility = View.VISIBLE
+                        loadImpulseImage(sharedNews.imageUrl, R.drawable.news_placeholder)
+                    }
+                }
+                card.setOnClickListener {
+                    findNavController().navigate(
+                        R.id.action_global_newsDetailFragment,
+                        Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, sharedNews.newsId) }
+                    )
+                }
+                row.addView(card)
+                container.addView(row)
+                return@forEach
             }
             val bubble = TextView(requireContext()).apply {
                 text = message.content.ifBlank { message.attachmentUrl.orEmpty() }

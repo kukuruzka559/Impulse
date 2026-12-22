@@ -67,7 +67,7 @@ class ChatRepository(
                 }
             }.awaitAll().filterNotNull()
         }
-        saveChats(response.map { it.toEntity() }, members, profiles)
+        saveChats(response.map { it.toEntity() }, members, profiles, replaceAll = true)
     }
 
     suspend fun createPrivateChat(userId: Long): Chat {
@@ -107,11 +107,16 @@ class ChatRepository(
     private suspend fun saveChats(
         items: List<com.example.impulse.data.local.entity.ChatEntity>,
         members: List<com.example.impulse.data.local.entity.ChatParticipantEntity>,
-        profiles: List<UserEntity> = emptyList()
+        profiles: List<UserEntity> = emptyList(),
+        replaceAll: Boolean = false
     ) {
         local.database.withTransaction {
             local.ensureUsers(items.mapNotNull { it.creatorId } + members.map { it.userId })
             if (profiles.isNotEmpty()) local.users.upsert(profiles)
+            if (replaceAll) {
+                if (items.isEmpty()) local.chats.clear()
+                else local.chats.deleteExcept(items.map { it.id })
+            }
             items.forEach { local.chats.clearParticipants(it.id) }
             local.chats.upsert(items)
             if (members.isNotEmpty()) local.chats.upsertParticipants(members)

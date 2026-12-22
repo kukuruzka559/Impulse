@@ -1,6 +1,7 @@
 
 package com.example.impulse.ui.news
 
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,7 +21,8 @@ class NewsAdapter(
     private val onComments: (News) -> Unit = {},
     private val onAuthorClick: (Long) -> Unit = {},
     private val onEdit: (News) -> Unit = {},
-    private val onNewsClick: (News) -> Unit = {}
+    private val onNewsClick: (News) -> Unit = {},
+    private val onShare: ((News) -> Unit)? = null
 ) : RecyclerView.Adapter<NewsAdapter.NewsViewHolder>() {
 
     private var newsList: List<News> = newsList.toList()
@@ -85,6 +87,23 @@ class NewsAdapter(
             }
             tvNewsAuthor.setOnClickListener(openAuthor)
             ivNewsAuthorAvatar.setOnClickListener(openAuthor)
+            btnShareNews.setOnClickListener {
+                onShare?.let {
+                    it(news)
+                    return@setOnClickListener
+                }
+                val shareText = listOf(news.title, news.description)
+                    .filter(String::isNotBlank)
+                    .joinToString("\n\n")
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TITLE, news.title)
+                    putExtra(Intent.EXTRA_TEXT, shareText)
+                }
+                root.context.startActivity(
+                    Intent.createChooser(shareIntent, root.context.getString(R.string.share_news))
+                )
+            }
 
             btnEditNews.visibility = if (showEditButton) {
                 View.VISIBLE

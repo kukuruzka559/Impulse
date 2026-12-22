@@ -22,6 +22,7 @@ interface ChatDao {
     @Transaction @Query("SELECT * FROM chats ORDER BY createdAtMillis DESC") fun observeAll(): Flow<List<ChatWithParticipants>>
     @Query("SELECT * FROM chats WHERE id = :id") suspend fun get(id: Long): ChatEntity?
     @Query("DELETE FROM chats WHERE id = :id") suspend fun delete(id: Long)
+    @Query("DELETE FROM chats WHERE id NOT IN (:chatIds)") suspend fun deleteExcept(chatIds: List<Long>)
     @Upsert suspend fun upsert(items: List<ChatEntity>)
     @Upsert suspend fun upsert(item: ChatEntity)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertParticipants(items: List<ChatParticipantEntity>)
