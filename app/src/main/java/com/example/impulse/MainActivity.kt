@@ -146,7 +146,7 @@ class MainActivity : AppCompatActivity() {
         val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment
 
         binding.profileBackButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
-        binding.profileEditButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
+        binding.profileEditButton.visibility = if (isProfileScreen && destinationId != R.id.profileFragment) View.VISIBLE else View.GONE
         binding.avatar.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
         binding.settingsButton.visibility = View.GONE
         binding.searchButton.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
@@ -175,6 +175,12 @@ class MainActivity : AppCompatActivity() {
             }
             binding.newsSearchInput.hint = if (destinationId == R.id.homeFragment) "Поиск по мероприятиям" else "Поиск по новостям"
             if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
+        }
+    }
+
+    fun setProfileEditButtonVisible(visible: Boolean) {
+        if (navController.currentDestination?.id == R.id.profileFragment) {
+            binding.profileEditButton.visibility = if (visible) View.VISIBLE else View.GONE
         }
     }
     override fun onStart() {

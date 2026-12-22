@@ -106,6 +106,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                 launch {
                     viewModel.isOwnProfile.collect { isOwn ->
                         ownProfile = isOwn
+                        (activity as? com.example.impulse.MainActivity)?.setProfileEditButtonVisible(isOwn)
                         binding.btnSendMessage.visibility = if (isOwn) View.GONE else View.VISIBLE
                         binding.btnFollow.visibility = if (isOwn) View.GONE else View.VISIBLE
                     }
