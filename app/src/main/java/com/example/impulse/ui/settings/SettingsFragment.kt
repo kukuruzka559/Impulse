@@ -1,11 +1,14 @@
 package com.example.impulse.ui.settings
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -24,6 +27,8 @@ import com.example.impulse.ui.images.loadImpulseImage
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
+
+
 
 class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private var _binding: FragmentSettingsBinding? = null
@@ -116,13 +121,19 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     }
 
     private fun confirmProfileDelete() {
-        MaterialAlertDialogBuilder(requireContext(), R.style.CustomAlertDialog)
-            .setTitle("Уверены что хотите удалить профиль")
+        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+            .setBackground(ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
+            .setTitle("Вы уверены, что хотите удалить свой профиль?")
             .setNegativeButton("Отмена", null)
             .setPositiveButton("Удалить") { _, _ ->
-                Toast.makeText(requireContext(), "Удаление профиля не поддерживается серверным API", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(),
+                    "Удаление профиля пока не поддерживается серверным API",
+                    Toast.LENGTH_LONG).show()
             }
-            .show()
+            .create()
+
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(Color.parseColor("#707A85"))
     }
 
     private fun showUser(user: User) {
