@@ -46,7 +46,7 @@ class ChatAdapter(
             chatAvatar.loadImpulseImage(
                 chat.avatarUrl,
                 if (chat.type == "GROUP") R.drawable.ic_users else R.drawable.ic_avatar_placeholder,
-                circleCrop = chat.type != "GROUP"
+                circleCrop = true
             )
 
             root.setOnClickListener {

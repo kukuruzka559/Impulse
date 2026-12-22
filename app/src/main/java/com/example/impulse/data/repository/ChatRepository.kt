@@ -12,6 +12,7 @@ import com.example.impulse.data.remote.dto.ChatUpdateRequestDto
 import com.example.impulse.data.remote.network.apiRequest
 import com.example.impulse.data.remote.source.ImpulseRemoteDataSource
 import com.example.impulse.domain.model.Chat
+import com.example.impulse.domain.model.GroupCreationResult
 import com.google.gson.Gson
 import okhttp3.MultipartBody
 import kotlinx.coroutines.async
@@ -86,12 +87,36 @@ class ChatRepository(
         return response.toDomain(titleOverride = local.userName(userId))
     }
 
-    suspend fun createGroup(title: String, description: String, memberIds: List<Long>): Chat {
-        val response = apiRequest(gson) {
+    suspend fun createGroup(
+        title: String,
+        description: String,
+        memberIds: List<Long>,
+        groupImage: MultipartBody.Part? = null
+    ): GroupCreationResult {
+        var response = apiRequest(gson) {
             remote.chats.createGroup(ChatRequestDto(title = title, description = description, memberIds = memberIds.distinct()))
         }
         saveChats(listOf(response.toEntity()), response.toParticipants())
-        return response.toDomain(titleOverride = response.title ?: title)
+
+        var imageUploadError: String? = null
+        if (groupImage != null) {
+            val chatId = response.id
+            if (chatId == null) {
+                imageUploadError = "Не удалось определить созданную группу"
+            } else {
+                try {
+                    response = apiRequest(gson) { remote.chats.uploadImage(chatId, groupImage) }
+                    saveChats(listOf(response.toEntity()), response.toParticipants())
+                } catch (error: com.example.impulse.data.remote.network.ApiError) {
+                    imageUploadError = error.message
+                }
+            }
+        }
+
+        return GroupCreationResult(
+            chat = response.toDomain(titleOverride = response.title ?: title),
+            imageUploadError = imageUploadError
+        )
     }
 
     suspend fun updateGroupTitle(chatId: Long, title: String) {

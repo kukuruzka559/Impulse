@@ -26,6 +26,7 @@
     <color name="color_border_gray">#E3E3E3</color>
     <color name="color_light_blue">#F3F8FF</color>
     <color name="color_charcoal">#464B52</color>
+    <color name="status_bar_background">#464B52</color>
     <color name="color_placeholder_gray">#CDCDCD</color>
     <color name="color_danger">#D94A4A</color>
     <color name="color_danger_light">#FFF0F0</color>

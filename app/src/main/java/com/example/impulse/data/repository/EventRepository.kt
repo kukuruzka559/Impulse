@@ -63,6 +63,34 @@ class EventRepository(
         }
     }
 
+    suspend fun refreshCalendarEvents(userId: Long): List<Event> {
+        val joined = apiRequest(gson) { remote.events.joined(userId) }.content.orEmpty()
+        val authored = apiRequest(gson) { remote.events.authored(userId) }.content.orEmpty()
+        val entities = (joined + authored)
+            .distinctBy { it.id }
+            .map { it.toEntity() }
+        val authorIds = entities.mapNotNull { it.authorId }
+
+        refreshAuthorProfiles(authorIds)
+        local.database.withTransaction {
+            local.ensureUsers(authorIds)
+            local.events.upsert(entities)
+        }
+
+        val authorsById = authorIds.distinct()
+            .takeIf { it.isNotEmpty() }
+            ?.let { local.users.get(it) }
+            .orEmpty()
+            .associateBy { it.id }
+        return entities.map { event ->
+            val author = event.authorId?.let(authorsById::get)
+            event.toDomain(
+                author?.let { "${it.firstName} ${it.lastName}".trim() },
+                author?.avatarUrl
+            )
+        }
+    }
+
     suspend fun create(request: EventRequestDto, coverFile: MultipartBody.Part? = null): EventCreationResult {
         var entity = apiRequest(gson) { remote.events.create(request) }.toEntity()
         refreshAuthorProfiles(listOfNotNull(entity.authorId))

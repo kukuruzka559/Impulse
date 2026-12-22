@@ -6,7 +6,10 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/color_white"
-    android:padding="16dp">
+    android:paddingStart="16dp"
+    android:paddingTop="40dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -58,17 +61,41 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingTop="28dp"
-        android:paddingBottom="28dp">
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp">
 
-        <TextView
-            android:layout_width="108dp"
-            android:layout_height="108dp"
-            android:background="@drawable/bg_upload_circle"
-            android:gravity="center"
-            android:text="↑"
-            android:textColor="@color/text_secondary"
-            android:textSize="36sp" />
+        <FrameLayout
+            android:id="@+id/groupImageContainer"
+            android:layout_width="164dp"
+            android:layout_height="164dp"
+            android:background="@drawable/bg_profile_avatar"
+            android:clickable="true"
+            android:contentDescription="@string/create_group_image_description"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/groupImage"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/create_group_image_description"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_users"
+                app:tint="@color/text_secondary" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/editGroupImageButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom|end"
+                android:contentDescription="@string/create_group_add_image"
+                android:src="@drawable/ic_edit"
+                app:backgroundTint="@color/primary_light"
+                app:elevation="0dp"
+                app:fabSize="mini"
+                app:tint="@color/text_secondary" />
+
+        </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -81,46 +108,76 @@
     </LinearLayout>
 
     <TextView
+        style="@style/Body14Light"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
         android:text="Название"
-        android:textColor="@color/text_secondary"
-        android:textSize="14sp" />
+        android:textColor="@color/color_dark_gray" />
 
-    <EditText
-        android:id="@+id/groupNameInput"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="4dp"
-        android:background="@drawable/bg_chat_input"
-        android:hint="Название группы"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:textColor="@color/text_secondary"
-        android:textColorHint="@color/text_secondary"
-        android:textSize="16sp"
-        android:singleLine="true" />
+        android:layout_height="60dp"
+        app:hintEnabled="false"
+        app:boxBackgroundMode="filled"
+        app:boxBackgroundColor="@color/color_background_light_gray"
+        app:boxCornerRadiusTopStart="12dp"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusBottomStart="12dp"
+        app:boxCornerRadiusBottomEnd="12dp"
+        app:boxStrokeWidth="0dp"
+        app:boxStrokeWidthFocused="0dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/groupNameInput"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:hint="Название группы"
+            android:inputType="textCapSentences"
+            android:paddingHorizontal="16dp"
+            android:singleLine="true"
+            android:textColor="@color/color_charcoal"
+            android:textColorHint="@color/color_placeholder_gray"
+            android:textSize="16sp" />
+
+    </com.google.android.material.textfield.TextInputLayout>
 
     <TextView
+        style="@style/Body14Light"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="14dp"
         android:text="Описание"
-        android:textColor="@color/text_secondary"
-        android:textSize="14sp" />
+        android:textColor="@color/color_dark_gray" />
 
-    <EditText
-        android:id="@+id/groupDescriptionInput"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:layout_marginTop="4dp"
-        android:background="@drawable/bg_chat_input"
-        android:gravity="top"
-        android:hint="Описание группы"
-        android:padding="16dp"
-        android:textColor="@color/text_secondary"
-        android:textColorHint="@color/text_secondary"
-        android:textSize="16sp" />
+        android:layout_height="100dp"
+        app:hintEnabled="false"
+        app:boxBackgroundMode="filled"
+        app:boxBackgroundColor="@color/color_background_light_gray"
+        app:boxCornerRadiusTopStart="12dp"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusBottomStart="12dp"
+        app:boxCornerRadiusBottomEnd="12dp"
+        app:boxStrokeWidth="0dp"
+        app:boxStrokeWidthFocused="0dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/groupDescriptionInput"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:gravity="top"
+            android:hint="Описание группы"
+            android:inputType="textCapSentences|textMultiLine"
+            android:padding="16dp"
+            android:textColor="@color/color_charcoal"
+            android:textColorHint="@color/color_placeholder_gray"
+            android:textSize="14sp" />
+
+    </com.google.android.material.textfield.TextInputLayout>
 
     <View
         android:layout_width="match_parent"

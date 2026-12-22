@@ -131,6 +131,10 @@
     <string name="event_title_placeholder">Рождественский благотворительный концерт</string>
     <string name="event_description_placeholder_long">Встреча, где через живопись, письмо или музыку мы прославляем Творца и открываем свои таланты.</string>
     <string name="event_author_avatar_description">Аватар автора</string>
+    <string name="event_remove_from_calendar">Удалить мероприятие из календаря</string>
+    <string name="event_removed_from_calendar">Мероприятие удалено из календаря</string>
+    <string name="event_deleted">Мероприятие удалено</string>
+    <string name="event_remove_failed">Не удалось удалить мероприятие из календаря</string>
     <string name="event_author_placeholder">Антон Горкин</string>
     <string name="event_address_placeholder">ул. Кого-нибудь 45</string>
     <string name="event_participants_count_placeholder">256 участников</string>
@@ -138,6 +142,14 @@
     <string name="event_open_location">Открыть место проведения</string>
     <string name="event_share">Поделиться мероприятием</string>
     <string name="news_shared_preview">Новость</string>
+    <string name="share_event">Поделиться мероприятием</string>
+    <string name="event_share_choose_chat">Отправить мероприятие</string>
+    <string name="event_share_sent">Мероприятие отправлено в чат</string>
+    <string name="event_show_on_map">Показать мероприятие на карте</string>
+    <string name="event_no_coordinates">У мероприятия нет адреса на карте</string>
+    <string name="event_joined">Мероприятие добавлено в календарь</string>
+    <string name="event_join_failed">Не удалось присоединиться к мероприятию</string>
+    <string name="event_own_join_unavailable">Нельзя присоединиться к своему мероприятию</string>
     <string name="news_edit">Редактировать новость</string>
     <string name="news_title_placeholder">Название новости</string>
     <string name="news_description_placeholder">Описание новости</string>
@@ -155,6 +167,8 @@
     <string name="create_group_selected_count_zero">Выбрано: 0</string>
     <string name="create_group_selected_count">Выбрано: %1$d</string>
     <string name="create_group_next">Далее</string>
+    <string name="create_group_image_description">Иконка группы</string>
+    <string name="create_group_add_image">Добавить изображение группы</string>
     <string name="contact_name_placeholder">Имя пользователя</string>
     <string name="contact_status_placeholder">В сети</string>
 </resources>

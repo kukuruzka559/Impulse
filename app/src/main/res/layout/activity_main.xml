@@ -143,6 +143,16 @@
             app:tint="@color/text_secondary" />
 
         <ImageButton
+            android:id="@+id/mapFilterButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:visibility="gone"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_filter"
+            android:contentDescription="@string/events_filter_description"
+            app:tint="@color/text_secondary" />
+
+        <ImageButton
             android:id="@+id/searchButton"
             android:layout_width="40dp"
             android:layout_height="40dp"
@@ -175,6 +185,17 @@
         app:itemIconTint="@color/nav_item_color"
         app:itemTextColor="@color/nav_item_color"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- На Android 15+ системный статус-бар прозрачен, поэтому рисуем его фон сами. -->
+    <View
+        android:id="@+id/statusBarScrim"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clickable="false"
+        android:focusable="false"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

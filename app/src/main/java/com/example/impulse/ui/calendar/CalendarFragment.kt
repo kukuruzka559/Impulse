@@ -72,12 +72,31 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
 
     private fun setupRecyclerView() {
 
-        calendarAdapter = CalendarAdapter()
+        calendarAdapter = CalendarAdapter(::removeEventFromCalendar)
 
         rvCalendar.layoutManager =
             LinearLayoutManager(requireContext())
 
         rvCalendar.adapter = calendarAdapter
+    }
+
+    private fun removeEventFromCalendar(event: Event) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = runCatching { viewModel.removeFromCalendar(event) }
+            if (!isAdded) return@launch
+
+            val message = result.fold(
+                onSuccess = { isAuthor ->
+                    if (isAuthor) R.string.event_deleted else R.string.event_removed_from_calendar
+                },
+                onFailure = { R.string.event_remove_failed }
+            )
+            Toast.makeText(
+                requireContext(),
+                result.exceptionOrNull()?.message ?: getString(message),
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun setupDatePicker() {

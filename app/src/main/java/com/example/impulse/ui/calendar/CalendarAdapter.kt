@@ -7,18 +7,20 @@ import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
 import com.example.impulse.domain.model.Event
+import com.example.impulse.ui.images.loadImpulseImage
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
 class CalendarAdapter(
-//    private val onMonthVisible: (Int, Int) -> Unit
+    private val onRemoveEvent: (Event) -> Unit = {}
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     companion object {
@@ -219,6 +221,13 @@ class CalendarAdapter(
             event: Event
         ) {
 
+            view.findViewById<ImageView>(
+                R.id.ivEventImage
+            ).loadImpulseImage(
+                event.imageUrl,
+                R.drawable.event_placeholder
+            )
+
             view.findViewById<TextView>(
                 R.id.tvEventTitle
             ).text = event.title
@@ -228,6 +237,22 @@ class CalendarAdapter(
             ).text = event.description.ifBlank {
                 "Описание отсутствует"
             }
+
+            view.findViewById<ImageView>(
+                R.id.ivAuthorAvatar
+            ).loadImpulseImage(
+                event.authorAvatarUrl,
+                R.drawable.ic_avatar_placeholder,
+                circleCrop = true
+            )
+
+            view.findViewById<TextView>(
+                R.id.tvAuthorName
+            ).text = event.authorName
+
+            view.findViewById<View>(
+                R.id.btnRemoveEvent
+            ).setOnClickListener { onRemoveEvent(event) }
 
             view.findViewById<TextView>(
                 R.id.tvEventTime

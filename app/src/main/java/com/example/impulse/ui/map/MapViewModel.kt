@@ -12,6 +12,9 @@ import kotlinx.coroutines.launch
 class MapViewModel(application: Application) : AppViewModel(application) {
     private val _events = MutableStateFlow<ScreenState<List<Event>>>(ScreenState.Loading)
     val events: StateFlow<ScreenState<List<Event>>> = _events
+    val currentUser = container.authRepository.currentUser
+
+    suspend fun joinEvent(id: Long) = container.eventRepository.join(id)
 
     init {
         viewModelScope.launch {
