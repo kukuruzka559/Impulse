@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/color_white"
     android:padding="12dp">
 
     <!-- Верхняя панель -->
@@ -21,7 +20,7 @@
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_arrow_left"
-            android:contentDescription="Назад"
+            android:contentDescription="@string/back"
             app:tint="@color/text_secondary" />
 
         <TextView
@@ -30,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
-            android:text="Название чата"
+            android:text="@string/conversation_title_placeholder"
             android:textColor="@color/text_secondary"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -76,7 +75,9 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@android:color/transparent"
-            android:hint="Сообщение..."
+            android:hint="@string/conversation_message_hint"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
             android:padding="8dp"
             android:textColor="@color/text_secondary"
             android:textColorHint="@color/text_secondary"
@@ -90,6 +91,7 @@
             android:gravity="center"
             android:textSize="22sp"
             android:src="@drawable/ic_send"
+            android:contentDescription="@string/chat_send_message"
             android:background="@color/color_light_blue"
             app:tint="@color/color_accent_blue"
             android:radius="20dp"/>
