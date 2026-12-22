@@ -77,6 +77,17 @@
             android:visibility="gone" />
 
         <ImageButton
+            android:id="@+id/mapFilterButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:visibility="gone"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_filter"
+            android:contentDescription="@string/events_filter_description"
+            app:tint="@color/color_gray" />
+
+        <ImageButton
             android:id="@+id/profileEditButton"
             android:layout_width="40dp"
             android:layout_height="40dp"

@@ -1,6 +1,8 @@
 
 package com.example.impulse
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -107,6 +109,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.mapFilterButton.setOnClickListener {
+            if (navController.currentDestination?.id == R.id.mapFragment) {
+                (navHost.childFragmentManager.primaryNavigationFragment as? MapFragment)?.showFilters()
+            }
+        }
+
         // Логи для avatar
         binding.avatar.setOnClickListener { Log.d("NAV_DEBUG", "Клик по avatar (ImageButton) сработал!")
             val viewingOtherProfile = navController.currentDestination?.id == R.id.profileFragment &&
@@ -147,6 +155,7 @@ class MainActivity : AppCompatActivity() {
             R.id.profileSetupFragment
         )
         val isNewsDetail = destinationId == R.id.newsDetailFragment
+        val isMapScreen = destinationId == R.id.mapFragment
         val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment ||
             destinationId == R.id.mapFragment || destinationId == R.id.chatFragment
 
@@ -155,6 +164,7 @@ class MainActivity : AppCompatActivity() {
         binding.avatar.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
         binding.settingsButton.visibility = View.GONE
         binding.searchButton.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
+        binding.mapFilterButton.visibility = if (isMapScreen) View.VISIBLE else View.GONE
         binding.toolbar.visibility = if (isAuthScreen || isNewsDetail) View.GONE else View.VISIBLE
         binding.newsSearchInput.visibility = if (showSearch) View.VISIBLE else View.GONE
         binding.toolbarSpacer.visibility = if (showSearch) View.GONE else View.VISIBLE
@@ -186,7 +196,14 @@ class MainActivity : AppCompatActivity() {
                 else -> "Поиск по новостям"
             }
             if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
+            if (isMapScreen) setMapFilterActive((fragment as? MapFragment)?.hasActiveFilter == true)
         }
+    }
+
+    fun setMapFilterActive(active: Boolean) {
+        binding.mapFilterButton.imageTintList = ColorStateList.valueOf(
+            Color.parseColor(if (active) "#4792FF" else "#C0C5CC")
+        )
     }
 
     fun setProfileEditButtonVisible(visible: Boolean) {

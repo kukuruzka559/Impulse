@@ -23,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
@@ -39,11 +40,15 @@ import com.bumptech.glide.load.model.LazyHeaders
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.example.impulse.EventsApplication
+import com.example.impulse.MainActivity
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentMapBinding
 import com.example.impulse.domain.model.Event
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import com.yandex.mapkit.Animation
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
@@ -69,6 +74,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private var selectedEventId: Long? = null
     private var focusedEventId: Long? = null
     private var searchQuery = ""
+    private var cityQuery = ""
 
     private var eventObjects: MapObjectCollection? = null
     private var userObjects: MapObjectCollection? = null
@@ -104,6 +110,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMapBinding.bind(view)
         searchQuery = savedInstanceState?.getString(KEY_SEARCH_QUERY).orEmpty()
+        cityQuery = savedInstanceState?.getString(KEY_CITY_QUERY).orEmpty()
+        (activity as? MainActivity)?.setMapFilterActive(hasActiveFilter)
         setupMap()
         checkLocationPermission()
         lastUserPoint?.let(::updateUserMarker)
@@ -139,12 +147,77 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     val currentSearchQuery: String get() = searchQuery
 
+    val hasActiveFilter: Boolean get() = cityQuery.isNotBlank()
+
+    fun showFilters() {
+        if (_binding == null) return
+        val content = dialogContent("Фильтры", "Укажи город, чтобы показать мероприятия из него")
+        val cityLabel = TextView(requireContext()).apply {
+            text = "Искать в городе"
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 14f
+        }
+        val cityInput = TextInputEditText(requireContext()).apply {
+            setSingleLine(true)
+            setText(cityQuery)
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 16f
+            setPadding(dp(16), 0, dp(16), 0)
+            background = null
+        }
+        content.addView(cityLabel)
+        content.addView(TextInputLayout(requireContext()).apply {
+            hint = null
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
+            setBoxBackgroundColor(Color.parseColor("#F3F8FF"))
+            setBoxCornerRadii(dp(12).toFloat(), dp(12).toFloat(), dp(12).toFloat(), dp(12).toFloat())
+            boxStrokeWidth = 0
+            boxStrokeWidthFocused = 0
+            addView(cityInput, LinearLayout.LayoutParams(-1, dp(56)))
+        }, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(6) })
+        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+            .setView(content)
+            .setBackground(ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Применить") { _, _ ->
+                cityQuery = cityInput.text.toString().trim()
+                (activity as? MainActivity)?.setMapFilterActive(hasActiveFilter)
+                renderEvents()
+            }.show()
+
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+            .setTextColor(Color.parseColor("#707A85"))
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setTextColor(Color.parseColor("#4792FF"))
+    }
+
+    private fun dialogContent(title: String, subtitle: String): LinearLayout = LinearLayout(requireContext()).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(22), dp(22), dp(22), dp(8))
+        addView(TextView(requireContext()).apply {
+            text = title
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        addView(TextView(requireContext()).apply {
+            text = subtitle
+            setTextColor(Color.parseColor("#707A85"))
+            textSize = 14f
+            setPadding(0, dp(5), 0, 0)
+        })
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun renderEvents() {
         val query = searchQuery.trim()
+        val city = cityQuery.trim()
         currentEvents = allEvents.filter { event ->
-            query.isBlank() ||
-                event.title.contains(query, true) ||
-                event.description.contains(query, true)
+            (city.isBlank() || event.location.contains(city, ignoreCase = true)) &&
+                (query.isBlank() ||
+                    event.title.contains(query, true) ||
+                    event.description.contains(query, true))
         }
         val selectedId = selectedEventId
         if (selectedId != null && currentEvents.none { it.id == selectedId }) {
@@ -158,6 +231,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_SEARCH_QUERY, searchQuery)
+        outState.putString(KEY_CITY_QUERY, cityQuery)
     }
 
     private fun focusRequestedEvent() {
@@ -481,6 +555,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     companion object {
         const val ARG_EVENT_ID = "eventId"
         private const val KEY_SEARCH_QUERY = "map_search_query"
+        private const val KEY_CITY_QUERY = "map_city_query"
         private const val DEFAULT_LATITUDE = 53.9006
         private const val DEFAULT_LONGITUDE = 27.5590
         private const val DEFAULT_ZOOM = 12.0f
