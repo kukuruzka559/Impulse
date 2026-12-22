@@ -3,6 +3,9 @@ package com.example.impulse.ui.home
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -27,6 +30,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val viewModel: HomeViewModel by viewModels()
     private var searchQuery = ""
     private var sort = EventSort.DATE
+    private var cityQuery = ""
     private var currentEvents = emptyList<com.example.impulse.domain.model.Event>()
 
     private enum class EventSort { DATE, POPULARITY }
@@ -105,15 +109,38 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun showFilters() {
+        val density = resources.displayMetrics.density
+        val content = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((24 * density).toInt(), (8 * density).toInt(), (24 * density).toInt(), 0)
+        }
+        val cityLabel = TextView(requireContext()).apply {
+            text = "Искать в городе"
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 14f
+        }
+        val cityInput = EditText(requireContext()).apply {
+            setSingleLine(true)
+            setText(cityQuery)
+            // No hint: the label above names this field.
+            setPadding(0, (8 * density).toInt(), 0, (8 * density).toInt())
+        }
+        content.addView(cityLabel)
+        content.addView(cityInput, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
         val check = android.widget.CheckBox(requireContext()).apply {
             text = "Показывать прошедшие мероприятия"
             isChecked = viewModel.showPastEvents.value
-            setPadding((24 * resources.displayMetrics.density).toInt(), (12 * resources.displayMetrics.density).toInt(), 0, (12 * resources.displayMetrics.density).toInt())
+            setPadding(0, (12 * density).toInt(), 0, (12 * density).toInt())
         }
-        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("Фильтры").setView(check)
+        content.addView(check)
+        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("Фильтры").setView(content)
             .setNegativeButton("Отмена", null)
             .setPositiveButton("Применить") { _, _ ->
                 viewModel.setShowPastEvents(check.isChecked)
+                cityQuery = cityInput.text.toString().trim()
                 renderEvents()
             }.show()
 
@@ -135,8 +162,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun renderEvents() {
         val now = System.currentTimeMillis()
         val query = searchQuery.trim()
+        val city = cityQuery.trim()
         val filtered = currentEvents.filter { event ->
             (viewModel.showPastEvents.value || event.startAtMillis >= now) &&
+                (city.isBlank() || event.location.contains(city, ignoreCase = true)) &&
                 (query.isBlank() || event.title.contains(query, true) || event.description.contains(query, true))
         }
         val sorted = when (sort) {
