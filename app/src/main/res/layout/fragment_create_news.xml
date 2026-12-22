@@ -19,6 +19,7 @@
             android:gravity="center_vertical">
 
             <TextView
+                android:id="@+id/createNewsHeading"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -46,6 +47,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            app:hintEnabled="false"
             app:boxBackgroundMode="filled"
             app:boxBackgroundColor="@color/color_background_light_gray"
             app:boxCornerRadiusTopStart="12dp"
@@ -77,6 +79,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="180dp"
+            app:hintEnabled="false"
             app:boxBackgroundMode="filled"
             app:boxBackgroundColor="@color/color_background_light_gray"
             app:boxCornerRadiusTopStart="12dp"
@@ -117,6 +120,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
+                android:clipToOutline="true"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -165,6 +169,20 @@
             android:textSize="16sp"
             android:textColor="@color/color_accent_blue"
             app:backgroundTint="@color/color_background_light_gray"
+            app:cornerRadius="10dp"
+            app:elevation="0dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDeleteNews"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:text="Удалить"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textColor="@color/color_danger"
+            android:visibility="gone"
+            app:backgroundTint="@color/color_danger_light"
             app:cornerRadius="10dp"
             app:elevation="0dp" />
     </LinearLayout>

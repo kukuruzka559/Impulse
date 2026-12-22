@@ -82,13 +82,18 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="16dp">
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/editSaveButton" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
-                android:text="Изменить" android:textSize="14sp" android:textColor="@color/background"
+                android:text="Сохранить" android:textSize="14sp" android:textColor="@color/background"
                 app:backgroundTint="@color/primary" app:cornerRadius="9dp" app:elevation="0dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/cancelButton" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:layout_marginStart="12dp"
-                android:text="Отмена" android:textSize="14sp" android:textColor="@color/primary" android:visibility="gone"
+                android:text="Отмена" android:textSize="14sp" android:textColor="@color/primary"
                 app:backgroundTint="@color/primary_light" app:cornerRadius="9dp" app:elevation="0dp" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+                android:id="@+id/deleteProfileButton" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="12dp"
+                android:text="Удалить" android:textSize="14sp" android:textColor="@color/color_danger"
+                app:backgroundTint="@color/color_danger_light" app:cornerRadius="9dp" app:elevation="0dp" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Выйти из аккаунта" android:textColor="@color/text_primary" android:textSize="18sp" android:layout_marginTop="28dp" android:layout_marginBottom="12dp" />
         <com.google.android.material.button.MaterialButton

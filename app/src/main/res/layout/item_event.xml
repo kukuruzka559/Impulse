@@ -47,7 +47,7 @@
                     android:layout_height="48dp"
                     android:layout_gravity="top|end"
                     android:layout_margin="12dp"
-                    android:background="@color/color_white"
+                    android:background="@drawable/bg_edit_button"
                     android:src="@drawable/ic_edit"
                     android:contentDescription="Редактировать мероприятие"
                     app:tint="@color/color_gray"/>
@@ -160,9 +160,10 @@
                     android:layout_height="32dp"
                     android:scaleType="centerCrop"
                     android:src="@drawable/ic_avatar_placeholder"
-                    android:background="@color/color_gray"
+                    android:background="@drawable/bg_event_author_avatar"
                     android:clipToOutline="true"
-                    android:contentDescription="Аватар автора"/>
+                    android:contentDescription="Аватар автора"
+                    />
 
                 <TextView
                     android:id="@+id/tvAuthorName"

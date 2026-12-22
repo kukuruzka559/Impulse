@@ -4,4 +4,20 @@
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
     </style>
+
+    <style name="CustomAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#464B52</item>
+        <item name="colorPrimary">#4792FF</item>
+        <item name="android:textColorPrimary">#464B52</item>
+        <item name="android:textColorSecondary">#707A85</item>
+    </style>
+
+
+
+
+
+
+
+
 </resources>

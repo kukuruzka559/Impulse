@@ -16,6 +16,11 @@ import com.example.impulse.databinding.FragmentHomeBinding
 import com.example.impulse.ui.ScreenState
 import kotlinx.coroutines.launch
 
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import androidx.appcompat.app.AlertDialog
+
+
 class HomeFragment : Fragment(R.layout.fragment_home) {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
@@ -33,6 +38,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.eventsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         searchQuery = savedInstanceState?.getString("eventSearchQuery").orEmpty()
         sort = savedInstanceState?.getString("eventSort")?.let { EventSort.valueOf(it) } ?: EventSort.DATE
+        updateSortTitle()
         binding.btnSort.setOnClickListener { showSortOptions() }
         binding.btnFilter.setOnClickListener { showFilters() }
         binding.rvUpcomingEvents.isNestedScrollingEnabled = true
@@ -48,8 +54,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     }
                     currentEvents = events
                     renderEvents()
+
                     binding.rvUpcomingEvents.adapter = UpcomingEventAdapter(viewModel.upcoming(events))
                     if (state is ScreenState.Error) Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+
                 }
             }
         }
@@ -64,13 +72,36 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     val currentSearchQuery: String get() = searchQuery
 
     private fun showSortOptions() {
+
+//        val context = ContextThemeWrapper(requireContext(), R.style.CustomAlertDialog)
+
         val options = arrayOf("По дате: ближайшие", "По популярности")
-        MaterialAlertDialogBuilder(requireContext()).setTitle("Сортировка")
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Сортировка")
             .setSingleChoiceItems(options, sort.ordinal) { dialog, index ->
                 sort = EventSort.entries[index]
                 renderEvents()
+                updateSortTitle()
                 dialog.dismiss()
             }.setNegativeButton("Отмена", null).show()
+
+//        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+//            .setTextColor(Color.parseColor("#FF5252"))
+        val background = GradientDrawable().apply{ setColor(Color.WHITE)
+            cornerRadius = 40f }
+        dialog.window?.setBackgroundDrawable(background)
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+            .setTextColor(Color.parseColor("#707A85"))
+
+
+    }
+
+    private fun updateSortTitle() {
+        binding.tvSortTitle.text = when (sort) {
+            EventSort.DATE -> "По дате: ближайшие"
+            EventSort.POPULARITY -> "По популярности"
+        }
     }
 
     private fun showFilters() {
@@ -79,12 +110,26 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             isChecked = viewModel.showPastEvents.value
             setPadding((24 * resources.displayMetrics.density).toInt(), (12 * resources.displayMetrics.density).toInt(), 0, (12 * resources.displayMetrics.density).toInt())
         }
-        MaterialAlertDialogBuilder(requireContext()).setTitle("Фильтры").setView(check)
+        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("Фильтры").setView(check)
             .setNegativeButton("Отмена", null)
             .setPositiveButton("Применить") { _, _ ->
                 viewModel.setShowPastEvents(check.isChecked)
                 renderEvents()
             }.show()
+
+        val background = GradientDrawable().apply{ setColor(Color.WHITE)
+            cornerRadius = 40f }
+        dialog.window?.setBackgroundDrawable(background)
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+            .setTextColor(Color.parseColor("#707A85"))
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setTextColor(Color.parseColor("#4792FF"))
+
+
+
+
+
+
     }
 
     private fun renderEvents() {

@@ -21,6 +21,7 @@ import com.example.impulse.domain.model.User
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.auth.AuthViewModel
 import com.example.impulse.ui.images.loadImpulseImage
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
 
@@ -50,21 +51,22 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentSettingsBinding.bind(view)
-        setEditing(false)
+        listOf(binding.firstNameInput, binding.lastNameInput, binding.profileDescription).forEach { input ->
+            val hint = input.hint
+            input.doAfterTextChanged { input.hint = if (input.text.isNullOrEmpty()) hint else "" }
+        }
+        setEditing(true)
         binding.btnLogout.setOnClickListener { authViewModel.logout() }
         binding.editSaveButton.setOnClickListener {
-            if (!editing) {
-                setEditing(true)
-            } else if (dirty) {
-                saveChanges()
-            }
+            if (dirty) saveChanges()
         }
         binding.cancelButton.setOnClickListener {
             originalUser?.let(::showUser)
             pendingAvatarUri = null
-            setEditing(false)
+            setEditing(true)
         }
-        val openPicker = View.OnClickListener { if (editing) avatarPicker.launch(arrayOf("image/*")) }
+        binding.deleteProfileButton.setOnClickListener { confirmProfileDelete() }
+        val openPicker = View.OnClickListener { avatarPicker.launch(arrayOf("image/*")) }
         binding.avatarContainer.setOnClickListener(openPicker)
         binding.editAvatarButton.setOnClickListener(openPicker)
 //        listOf(binding.firstNameInput, binding.lastNameInput, binding.phoneInput, binding.profileDescription).forEach {
@@ -86,7 +88,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                                 setEditing(false)
                                 showUser(state.data)
                                 Toast.makeText(requireContext(), "Изменения сохранены", Toast.LENGTH_SHORT).show()
-                            } else if (!editing) {
+                            } else if (originalUser == null) {
                                 originalUser = state.data
                                 showUser(state.data)
                             }
@@ -113,6 +115,16 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         }
     }
 
+    private fun confirmProfileDelete() {
+        MaterialAlertDialogBuilder(requireContext(), R.style.CustomAlertDialog)
+            .setTitle("Уверены что хотите удалить профиль")
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Удалить") { _, _ ->
+                Toast.makeText(requireContext(), "Удаление профиля не поддерживается серверным API", Toast.LENGTH_LONG).show()
+            }
+            .show()
+    }
+
     private fun showUser(user: User) {
         rendering = true
         binding.firstNameInput.setText(user.firstName)
@@ -129,18 +141,15 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private fun setEditing(value: Boolean) {
         editing = value
         listOf(binding.firstNameInput, binding.lastNameInput, binding.profileDescription).forEach {
-            it.isEnabled = value
-            it.setTextColor(requireContext().getColor(if (value) R.color.text_primary else R.color.color_gray))
+            it.isEnabled = true
+            it.setTextColor(requireContext().getColor(R.color.text_primary))
         }
 //        binding.phoneInput.isEnabled = false
 //        binding.passwordInput.isEnabled = false
-        binding.avatarContainer.isClickable = value
-        binding.editAvatarButton.isClickable = value
-        binding.cancelButton.visibility = if (value) View.VISIBLE else View.GONE
-        val buttonParams = binding.editSaveButton.layoutParams as android.widget.LinearLayout.LayoutParams
-        buttonParams.width = if (value) 0 else android.view.ViewGroup.LayoutParams.MATCH_PARENT
-        buttonParams.weight = if (value) 1f else 0f
-        binding.editSaveButton.layoutParams = buttonParams
+        binding.avatarContainer.isClickable = true
+        binding.editAvatarButton.isClickable = true
+        binding.cancelButton.visibility = View.VISIBLE
+        binding.editSaveButton.text = "Сохранить"
         updateDirtyState()
     }
 
@@ -149,9 +158,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         dirty = binding.firstNameInput.text?.toString()?.trim() != user.firstName ||
             binding.lastNameInput.text?.toString()?.trim() != user.lastName ||
             binding.profileDescription.text?.toString()?.trim().orEmpty() != user.description.orEmpty() || pendingAvatarUri != null
-        binding.editSaveButton.text = if (dirty) "Сохранить" else "Изменить"
-        binding.editSaveButton.isEnabled = !dirty || viewModel.user.value !is ScreenState.Loading
-        binding.cancelButton.isEnabled = dirty
+        binding.editSaveButton.text = "Сохранить"
+        binding.editSaveButton.isEnabled = originalUser != null && viewModel.user.value !is ScreenState.Loading
+        binding.cancelButton.isEnabled = viewModel.user.value !is ScreenState.Loading
     }
 
     private fun saveChanges() {

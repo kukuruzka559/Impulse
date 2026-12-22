@@ -19,6 +19,8 @@ class CreateEventViewModel(application: Application) : AppViewModel(application)
     val createdEvent: StateFlow<ScreenState<EventCreationResult>> = _createdEvent
     private val _updatedEvent = MutableStateFlow<ScreenState<Event>>(ScreenState.Empty)
     val updatedEvent: StateFlow<ScreenState<Event>> = _updatedEvent
+    private val _deletedEvent = MutableStateFlow<ScreenState<Unit>>(ScreenState.Empty)
+    val deletedEvent: StateFlow<ScreenState<Unit>> = _deletedEvent
 
     suspend fun coordinatesFor(address: String): Pair<Double, Double>? {
         if (address.isBlank()) return null
@@ -51,6 +53,15 @@ class CreateEventViewModel(application: Application) : AppViewModel(application)
             runCatching { container.eventRepository.update(id, request, coverFile) }
                 .onSuccess { _updatedEvent.value = ScreenState.Success(it) }
                 .onFailure { _updatedEvent.value = ScreenState.Error(it.userMessage()) }
+        }
+    }
+
+    fun delete(id: Long) {
+        _deletedEvent.value = ScreenState.Loading
+        viewModelScope.launch {
+            runCatching { container.eventRepository.delete(id) }
+                .onSuccess { _deletedEvent.value = ScreenState.Success(Unit) }
+                .onFailure { _deletedEvent.value = ScreenState.Error(it.userMessage()) }
         }
     }
 }

@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -21,6 +22,7 @@ import com.example.impulse.databinding.FragmentCreateEventBinding
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
 import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import java.text.SimpleDateFormat
@@ -86,6 +88,12 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentCreateEventBinding.bind(view)
+        binding.createEventHeading.text = if (editId != null) "Редактирование мероприятия" else "Создание мероприятия"
+
+        listOf(binding.etEventDescription, binding.etEventLocation).forEach { input ->
+            val hint = input.hint
+            input.doAfterTextChanged { input.hint = if (input.text.isNullOrEmpty()) hint else "" }
+        }
 
         setupVisibilityDropdown()
         setupDatePicker()
@@ -108,9 +116,8 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
             val visibility = arguments?.getString("eventVisibility").orEmpty()
         binding.actvVisibility.setText(when (visibility) { "PRIVATE" -> visibilityOptions[0]; "PUBLIC" -> visibilityOptions[1]; "FOLLOWERS_AND_FRIENDS" -> visibilityOptions[2]; "FRIENDS_ONLY" -> visibilityOptions[3]; else -> visibilityOptions[0] }, false)
             originalImage?.let { binding.ivEventPhoto.loadImpulseImage(it, R.drawable.event_placeholder); binding.ivEventPhoto.visibility = View.VISIBLE; binding.layoutPhotoPlaceholder.visibility = View.GONE }
-            binding.btnCreateEvent.text = "Изменить"
-            binding.btnCancel.visibility = View.GONE
-            setEditing(false)
+            setEditing(true)
+            binding.btnDeleteEvent.visibility = View.VISIBLE
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -134,6 +141,16 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
                         binding.btnCreateEvent.isEnabled = state !is ScreenState.Loading
                         when (state) {
                             is ScreenState.Success -> { Toast.makeText(requireContext(), "Мероприятие изменено", Toast.LENGTH_LONG).show(); findNavController().popBackStack() }
+                            is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                            else -> Unit
+                        }
+                    }
+                }
+                launch {
+                    viewModel.deletedEvent.collect { state ->
+                        binding.btnDeleteEvent.isEnabled = state !is ScreenState.Loading
+                        when (state) {
+                            is ScreenState.Success -> findNavController().popBackStack()
                             is ScreenState.Error -> Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                             else -> Unit
                         }
@@ -163,7 +180,7 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
 
     private fun setupDatePicker() {
         binding.etEventDate.setOnClickListener {
-            if (editId == null || editing) showDatePicker()
+            showDatePicker()
         }
     }
 
@@ -275,7 +292,7 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
 
     private fun setupImagePicker() {
         binding.btnAddPhoto.setOnClickListener {
-            if (editId == null || editing) imagePicker.launch(arrayOf("image/*"))
+            imagePicker.launch(arrayOf("image/*"))
         }
     }
 
@@ -286,12 +303,22 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
         }
 
         binding.btnCancel.setOnClickListener {
-            if (editId == null) findNavController().popBackStack() else { restoreEvent(); setEditing(false) }
+            findNavController().popBackStack()
         }
 
         binding.btnCreateEvent.setOnClickListener {
-            if (editId != null && !editing) setEditing(true) else createEvent()
+            createEvent()
         }
+        binding.btnDeleteEvent.setOnClickListener { confirmDelete() }
+    }
+
+    private fun confirmDelete() {
+        val id = editId ?: return
+        MaterialAlertDialogBuilder(requireContext(), R.style.CustomAlertDialog)
+            .setTitle("Уверены что хотите удалить мероприятие")
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Удалить") { _, _ -> viewModel.delete(id) }
+            .show()
     }
 
     private fun updateDateText() {
@@ -424,8 +451,8 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
             (field as? android.widget.TextView)?.setTextColor(requireContext().getColor(if (enabled) R.color.text_primary else R.color.color_gray))
         }
         binding.btnAddPhoto.isClickable = enabled
-        binding.btnCancel.visibility = if (value) View.VISIBLE else View.GONE
-        if (editId != null) binding.btnCreateEvent.text = if (value) "Сохранить" else "Изменить"
+        binding.btnCancel.visibility = View.VISIBLE
+        if (editId != null) binding.btnCreateEvent.text = "Сохранить"
     }
 
     override fun onDestroyView() {

@@ -36,7 +36,7 @@
                 android:layout_height="48dp"
                 android:layout_gravity="top|end"
                 android:layout_margin="12dp"
-                android:background="@color/color_white"
+                android:background="@drawable/bg_edit_button"
                 android:src="@drawable/ic_edit"
                 android:contentDescription="@string/news_edit"
                 app:tint="@color/color_gray"/>
