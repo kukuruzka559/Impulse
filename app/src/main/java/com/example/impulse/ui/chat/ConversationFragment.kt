@@ -21,6 +21,8 @@ import com.example.impulse.databinding.FragmentConversationBinding
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
 import com.example.impulse.ui.news.NewsDetailFragment
+import com.example.impulse.ui.profile.ProfileFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class ConversationFragment : Fragment(R.layout.fragment_conversation) {
@@ -28,11 +30,15 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
     private val binding get() = _binding!!
     private val viewModel: ConversationViewModel by viewModels()
     private val chatId get() = arguments?.getLong("chatId", -1L) ?: -1L
+    private var currentMessages: List<com.example.impulse.domain.model.Message> = emptyList()
+    private var searchQuery = ""
+    val currentSearchQuery: String get() = searchQuery
+    val currentConversationTitle: String
+        get() = arguments?.getString("chatTitle")?.takeIf(String::isNotBlank)
+            ?: getString(R.string.chat_default_title)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentConversationBinding.bind(view)
-        binding.conversationTitle.text = arguments?.getString("chatTitle") ?: "Сообщения"
-        binding.backButton.setOnClickListener { findNavController().popBackStack() }
         binding.sendButton.setOnClickListener {
             val text = binding.messageInput.text?.toString().orEmpty().trim()
             if (text.isNotEmpty()) {
@@ -44,12 +50,19 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.messages.collect { state ->
                     when (state) {
-                        is ScreenState.Success -> renderMessages(state.data)
+                        is ScreenState.Success -> {
+                            currentMessages = state.data
+                            renderSearchResults()
+                        }
                         is ScreenState.Error -> {
-                            state.cachedData?.let(::renderMessages)
+                            currentMessages = state.cachedData.orEmpty()
+                            renderSearchResults()
                             Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                         }
-                        ScreenState.Empty -> binding.messageList.removeAllViews()
+                        ScreenState.Empty -> {
+                            currentMessages = emptyList()
+                            renderSearchResults()
+                        }
                         else -> Unit
                     }
                 } }
@@ -59,6 +72,64 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
             }
         }
         if (chatId > 0) viewModel.loadChat(chatId)
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        if (searchQuery == query) return
+        searchQuery = query
+        renderSearchResults()
+    }
+
+    fun onConversationTitleClicked() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val chat = viewModel.chat.value ?: viewModel.resolveChat(chatId)
+            if (chat == null) {
+                Toast.makeText(requireContext(), R.string.chat_details_unavailable, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            if (chat.type == "GROUP") {
+                val participants = runCatching { viewModel.participantNames(chat) }.getOrElse { emptyList() }
+                if (participants.isEmpty()) {
+                    Toast.makeText(requireContext(), R.string.chat_members_unavailable, Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(chat.title)
+                    .setItems(participants.map { it.second }.toTypedArray()) { _, index ->
+                        openProfile(participants[index].first)
+                    }
+                    .setNegativeButton(R.string.action_cancel, null)
+                    .show()
+            } else {
+                val otherUserId = chat.memberIds.firstOrNull { it != viewModel.currentUserId }
+                if (otherUserId == null) {
+                    Toast.makeText(requireContext(), R.string.chat_details_unavailable, Toast.LENGTH_SHORT).show()
+                } else {
+                    openProfile(otherUserId)
+                }
+            }
+        }
+    }
+
+    private fun openProfile(userId: Long) {
+        findNavController().navigate(R.id.profileFragment, Bundle().apply {
+            putLong(ProfileFragment.ARG_PROFILE_USER_ID, userId)
+        })
+    }
+
+    private fun renderSearchResults() {
+        if (_binding == null) return
+        val query = searchQuery.trim()
+        val filtered = if (query.isBlank()) currentMessages else currentMessages.filter { message ->
+            val sharedNews = SharedNewsMessage.decode(message.content)
+            message.content.contains(query, ignoreCase = true) ||
+                message.attachmentUrl.orEmpty().contains(query, ignoreCase = true) ||
+                sharedNews?.title.orEmpty().contains(query, ignoreCase = true) ||
+                sharedNews?.description.orEmpty().contains(query, ignoreCase = true)
+        }
+        binding.searchStatus.visibility = if (query.isNotBlank() && filtered.isEmpty()) View.VISIBLE else View.GONE
+        binding.messageScroll.visibility = if (filtered.isEmpty() && query.isNotBlank()) View.GONE else View.VISIBLE
+        renderMessages(filtered)
     }
 
     private fun renderMessages(messages: List<com.example.impulse.domain.model.Message>) {

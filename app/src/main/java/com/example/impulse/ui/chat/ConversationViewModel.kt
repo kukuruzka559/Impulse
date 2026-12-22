@@ -3,12 +3,18 @@ package com.example.impulse.ui.chat
 import android.app.Application
 import androidx.lifecycle.viewModelScope
 import com.example.impulse.domain.model.Message
+import com.example.impulse.domain.model.Chat
 import com.example.impulse.ui.AppViewModel
 import com.example.impulse.ui.ScreenState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CancellationException
 
 class ConversationViewModel(application: Application) : AppViewModel(application) {
     val currentUserId: Long get() = container.authRepository.currentUser.value?.id ?: -1L
@@ -16,6 +22,8 @@ class ConversationViewModel(application: Application) : AppViewModel(application
     val messages: StateFlow<ScreenState<List<Message>>> = _messages
     private val _sendState = MutableStateFlow<ScreenState<Message>>(ScreenState.Empty)
     val sendState: StateFlow<ScreenState<Message>> = _sendState
+    private val _chat = MutableStateFlow<Chat?>(null)
+    val chat: StateFlow<Chat?> = _chat
     private var observation: Job? = null
     private var chatId: Long? = null
 
@@ -31,7 +39,14 @@ class ConversationViewModel(application: Application) : AppViewModel(application
                 _messages.value = if (items.isEmpty()) ScreenState.Empty else ScreenState.Success(items)
             }
         }
+        viewModelScope.launch { _chat.value = resolveChat(id) }
         refresh()
+    }
+
+    suspend fun resolveChat(id: Long): Chat? {
+        container.chatRepository.observeChats().first().firstOrNull { it.id == id }?.let { return it }
+        runCatching { container.chatRepository.refreshChats() }
+        return container.chatRepository.observeChats().first().firstOrNull { it.id == id }
     }
 
     fun refresh() {
@@ -50,5 +65,20 @@ class ConversationViewModel(application: Application) : AppViewModel(application
                 .onSuccess { _sendState.value = ScreenState.Success(it) }
                 .onFailure { _sendState.value = ScreenState.Error(it.userMessage()) }
         }
+    }
+
+    suspend fun participantNames(chat: Chat): List<Pair<Long, String>> = coroutineScope {
+        chat.memberIds.distinct().map { userId ->
+            async {
+                val user = try {
+                    container.userRepository.getUser(userId)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    container.userRepository.observeUser(userId).first()
+                }
+                userId to user?.fullName?.trim().orEmpty().ifBlank { "Пользователь $userId" }
+            }
+        }.awaitAll()
     }
 }

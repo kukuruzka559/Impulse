@@ -40,6 +40,21 @@
             android:clickable="true" android:focusable="true"
             />
 
+        <TextView
+            android:id="@+id/conversationToolbarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/color_charcoal"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground" />
+
         <ImageButton
             android:id="@+id/settingsButton"
             android:layout_width="40dp"
