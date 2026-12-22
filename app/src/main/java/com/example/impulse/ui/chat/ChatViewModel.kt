@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import com.example.impulse.domain.model.Chat
 import com.example.impulse.domain.model.Contact
+import com.example.impulse.domain.model.GroupCreationResult
 import com.example.impulse.domain.model.Message
 import com.example.impulse.ui.AppViewModel
 import com.example.impulse.ui.ScreenState
@@ -15,6 +16,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import okhttp3.MultipartBody
 
 class ChatViewModel(application: Application) : AppViewModel(application) {
     val currentUserId: Long get() = container.authRepository.currentUser.value?.id ?: -1L
@@ -28,6 +30,8 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
     private var followedContactsQuery = ""
     private val _createdChat = MutableStateFlow<ScreenState<Chat>>(ScreenState.Empty)
     val createdChat: StateFlow<ScreenState<Chat>> = _createdChat
+    private val _createdGroup = MutableStateFlow<ScreenState<GroupCreationResult>>(ScreenState.Empty)
+    val createdGroup: StateFlow<ScreenState<GroupCreationResult>> = _createdGroup
     private var contactsJob: Job? = null
     private var messageSearchJob: Job? = null
     private val _matchingMessages = MutableStateFlow<List<Message>>(emptyList())
@@ -154,12 +158,12 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
         }
     }
 
-    fun createGroup(title: String, description: String, memberIds: List<Long>) {
-        _createdChat.value = ScreenState.Loading
+    fun createGroup(title: String, description: String, memberIds: List<Long>, groupImage: MultipartBody.Part?) {
+        _createdGroup.value = ScreenState.Loading
         viewModelScope.launch {
-            runCatching { container.chatRepository.createGroup(title, description, memberIds) }
-                .onSuccess { _createdChat.value = ScreenState.Success(it) }
-                .onFailure { _createdChat.value = ScreenState.Error(it.userMessage()) }
+            runCatching { container.chatRepository.createGroup(title, description, memberIds, groupImage) }
+                .onSuccess { _createdGroup.value = ScreenState.Success(it) }
+                .onFailure { _createdGroup.value = ScreenState.Error(it.userMessage()) }
         }
     }
 }

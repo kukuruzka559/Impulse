@@ -174,7 +174,11 @@ class MainActivity : AppCompatActivity() {
         )
         val isNewsDetail = destinationId == R.id.newsDetailFragment
         val isConversation = destinationId == R.id.conversationFragment
-        val isCreateGroupSelection = destinationId == R.id.createGroupFragment
+        val isGroupCreationFlow = destinationId in setOf(
+            R.id.newMessageFragment,
+            R.id.createGroupFragment,
+            R.id.createGroupDetailsFragment
+        )
         val isMap = destinationId == R.id.mapFragment
         val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.mapFragment || destinationId == R.id.chatFragment
 
@@ -201,7 +205,7 @@ class MainActivity : AppCompatActivity() {
             binding.searchButton.setImageResource(R.drawable.ic_search)
             binding.searchButton.contentDescription = getString(R.string.search)
         }
-        binding.toolbar.visibility = if (isAuthScreen || isNewsDetail || isCreateGroupSelection) View.GONE else View.VISIBLE
+        binding.toolbar.visibility = if (isAuthScreen || isNewsDetail || isGroupCreationFlow) View.GONE else View.VISIBLE
         binding.conversationToolbarHeader.visibility = if (isConversation && !conversationSearchActive) View.VISIBLE else View.GONE
         binding.newsSearchInput.visibility = if (showSearch || (isConversation && conversationSearchActive)) View.VISIBLE else View.GONE
         binding.toolbarSpacer.visibility = if (showSearch || isConversation) View.GONE else View.VISIBLE
@@ -228,7 +232,7 @@ class MainActivity : AppCompatActivity() {
         ConstraintSet().apply {
             clone(binding.root)
             clear(R.id.nav_host_fragment, ConstraintSet.TOP)
-            if (isNewsDetail || isCreateGroupSelection) {
+            if (isNewsDetail || isGroupCreationFlow) {
                 connect(R.id.nav_host_fragment, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
             } else {
                 connect(R.id.nav_host_fragment, ConstraintSet.TOP, R.id.toolbar, ConstraintSet.BOTTOM)

@@ -166,6 +166,8 @@
     <string name="create_group_selected_count_zero">Выбрано: 0</string>
     <string name="create_group_selected_count">Выбрано: %1$d</string>
     <string name="create_group_next">Далее</string>
+    <string name="create_group_image_description">Иконка группы</string>
+    <string name="create_group_add_image">Добавить изображение группы</string>
     <string name="contact_name_placeholder">Имя пользователя</string>
     <string name="contact_status_placeholder">В сети</string>
 </resources>
