@@ -149,7 +149,8 @@ fun ChatDto.toDomain(titleOverride: String? = null, lastMessage: String = "") = 
     date = createdAt.toEpochMillis().toDisplayDate(),
     type = type.orEmpty(),
     memberIds = memberIds.orEmpty(),
-    avatarUrl = imageUrl
+    avatarUrl = imageUrl,
+    creatorId = creatorId
 )
 
 fun ChatWithParticipants.toDomain(
@@ -163,7 +164,8 @@ fun ChatWithParticipants.toDomain(
     date = chat.createdAtMillis.toDisplayDate(),
     type = chat.type,
     memberIds = participants.map { it.userId },
-    avatarUrl = avatarUrlOverride ?: chat.imageUrl
+    avatarUrl = avatarUrlOverride ?: chat.imageUrl,
+    creatorId = chat.chat.creatorId
 )
 
 fun MessageDto.toEntity(defaultChatId: Long) = MessageEntity(

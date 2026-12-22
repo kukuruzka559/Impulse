@@ -10,7 +10,10 @@ import com.example.impulse.ui.images.loadImpulseImage
 
 class ChatMemberAdapter(
     private val members: List<User>,
-    private val onClick: (User) -> Unit
+    private val creatorId: Long?,
+    private val managementMode: Boolean,
+    private val onClick: (User) -> Unit,
+    private val onRemove: (User) -> Unit
 ) : RecyclerView.Adapter<ChatMemberAdapter.MemberViewHolder>() {
 
     class MemberViewHolder(val binding: ItemChatMemberBinding) : RecyclerView.ViewHolder(binding.root)
@@ -29,6 +32,11 @@ class ChatMemberAdapter(
             R.drawable.ic_avatar_placeholder,
             circleCrop = true
         )
+        val isCreator = user.id == creatorId
+        holder.binding.memberCreatorBadge.visibility = if (isCreator) android.view.View.VISIBLE else android.view.View.GONE
+        holder.binding.memberRemoveButton.visibility =
+            if (managementMode && !isCreator) android.view.View.VISIBLE else android.view.View.GONE
+        holder.binding.memberRemoveButton.setOnClickListener { onRemove(user) }
         holder.itemView.setOnClickListener { onClick(user) }
     }
 

@@ -1,6 +1,7 @@
 package com.example.impulse.ui.chat
 
 import android.os.Bundle
+import android.net.Uri
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -13,6 +14,7 @@ import android.text.format.DateFormat
 import androidx.core.view.setPadding
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.widget.doAfterTextChanged
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -28,16 +30,39 @@ import com.example.impulse.ui.news.NewsDetailFragment
 import com.example.impulse.ui.profile.ProfileFragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.example.impulse.ui.chat.adapter.ChatMemberAdapter
+import com.example.impulse.ui.chat.adapter.ContactAdapter
+import com.example.impulse.data.remote.upload.toUploadPart
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 class ConversationFragment : Fragment(R.layout.fragment_conversation) {
     private var _binding: FragmentConversationBinding? = null
     private val binding get() = _binding!!
     private val viewModel: ConversationViewModel by viewModels()
+    private val chatViewModel: ChatViewModel by viewModels()
     private val chatId get() = arguments?.getLong("chatId", -1L) ?: -1L
     val currentChat get() = viewModel.chat.value
     private var currentMessages: List<com.example.impulse.domain.model.Message> = emptyList()
     private var searchQuery = ""
+    private var groupEditChatId: Long? = null
+    private var groupSheetAvatar: ImageView? = null
+    private val groupAvatarPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        val id = groupEditChatId ?: return@registerForActivityResult
+        if (uri == null || !isAdded) return@registerForActivityResult
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = runCatching {
+                viewModel.updateGroupImage(id, requireContext().toUploadPart(uri))
+            }
+            result.onSuccess {
+                val updated = viewModel.chat.value
+                groupSheetAvatar?.loadImpulseImage(updated?.avatarUrl, R.drawable.ic_users, circleCrop = true)
+            }.onFailure {
+                Toast.makeText(requireContext(), it.message ?: getString(R.string.chat_group_image_upload_failed), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     val currentSearchQuery: String get() = searchQuery
     val currentConversationTitle: String
         get() = arguments?.getString("chatTitle")?.takeIf(String::isNotBlank)
@@ -108,28 +133,7 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 return@launch
             }
             if (chat.type == "GROUP") {
-                val participants = runCatching { viewModel.participants(chat) }.getOrElse { emptyList() }
-                if (participants.isEmpty()) {
-                    Toast.makeText(requireContext(), R.string.chat_members_unavailable, Toast.LENGTH_SHORT).show()
-                    return@launch
-                }
-                val content = layoutInflater.inflate(R.layout.dialog_chat_members, null)
-                content.findViewById<TextView>(R.id.chatMembersTitle).text = chat.title
-                content.findViewById<TextView>(R.id.chatMembersCount).text =
-                    getString(R.string.chat_group_member_count, participants.size)
-                val membersList = content.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.chatMembersList)
-                membersList.layoutManager = LinearLayoutManager(requireContext())
-                val dialog = BottomSheetDialog(requireContext())
-                membersList.adapter = ChatMemberAdapter(participants) { user ->
-                    dialog.dismiss()
-                    openProfile(user.id)
-                }
-                dialog.setContentView(content)
-                dialog.setOnShowListener {
-                    dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-                        ?.setBackgroundColor(Color.TRANSPARENT)
-                }
-                dialog.show()
+                showGroupMembers(chat)
             } else {
                 val otherUserId = chat.memberIds.firstOrNull { it != viewModel.currentUserId }
                 if (otherUserId == null) {
@@ -145,6 +149,162 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
         findNavController().navigate(R.id.profileFragment, Bundle().apply {
             putLong(ProfileFragment.ARG_PROFILE_USER_ID, userId)
         })
+    }
+
+    private fun showGroupMembers(chat: com.example.impulse.domain.model.Chat, startInManagementMode: Boolean = false) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val currentChat = viewModel.resolveChat(chat.id) ?: chat
+            val participants = runCatching { viewModel.participants(currentChat) }.getOrElse { emptyList() }
+            if (participants.isEmpty()) {
+                Toast.makeText(requireContext(), R.string.chat_members_unavailable, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val content = layoutInflater.inflate(R.layout.dialog_chat_members, null)
+            val title = content.findViewById<TextView>(R.id.chatMembersTitle)
+            val count = content.findViewById<TextView>(R.id.chatMembersCount)
+            val avatar = content.findViewById<ImageView>(R.id.chatMembersAvatar)
+            val membersList = content.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.chatMembersList)
+            val editButton = content.findViewById<com.google.android.material.button.MaterialButton>(R.id.editGroupButton)
+            val addButton = content.findViewById<com.google.android.material.button.MaterialButton>(R.id.addGroupMembersButton)
+            val nameEdit = content.findViewById<android.widget.EditText>(R.id.groupNameEdit)
+            val saveNameButton = content.findViewById<com.google.android.material.button.MaterialButton>(R.id.saveGroupNameButton)
+            title.text = currentChat.title
+            count.text = getString(R.string.chat_group_member_count, participants.size)
+            avatar.loadImpulseImage(currentChat.avatarUrl, R.drawable.ic_users, circleCrop = true)
+            groupSheetAvatar = avatar
+            membersList.layoutManager = LinearLayoutManager(requireContext())
+            val dialog = BottomSheetDialog(requireContext())
+            val isCreator = currentChat.creatorId == viewModel.currentUserId
+            var managementMode = startInManagementMode && isCreator
+
+            fun renderMembers() {
+                editButton.visibility = if (isCreator) View.VISIBLE else View.GONE
+                editButton.text = getString(if (managementMode) R.string.chat_group_done else R.string.chat_group_manage)
+                addButton.visibility = if (managementMode) View.VISIBLE else View.GONE
+                nameEdit.visibility = if (managementMode) View.VISIBLE else View.GONE
+                saveNameButton.visibility = if (managementMode) View.VISIBLE else View.GONE
+                if (managementMode) nameEdit.setText(currentChat.title)
+                membersList.adapter = ChatMemberAdapter(
+                    members = participants,
+                    creatorId = currentChat.creatorId,
+                    managementMode = managementMode,
+                    onClick = { user ->
+                        dialog.dismiss()
+                        openProfile(user.id)
+                    },
+                    onRemove = { user ->
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setMessage(getString(R.string.chat_group_remove_confirm, user.fullName.trim()))
+                            .setNegativeButton(R.string.action_cancel, null)
+                            .setPositiveButton(R.string.chat_group_remove_member) { _, _ ->
+                                dialog.dismiss()
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    runCatching { viewModel.removeGroupMember(currentChat.id, user.id) }
+                                        .onSuccess { showGroupMembers(viewModel.chat.value ?: currentChat, startInManagementMode = true) }
+                                        .onFailure { error -> Toast.makeText(requireContext(), error.message, Toast.LENGTH_LONG).show() }
+                                }
+                            }
+                            .show()
+                    }
+                )
+            }
+
+            editButton.setOnClickListener {
+                managementMode = !managementMode
+                renderMembers()
+            }
+            saveNameButton.setOnClickListener {
+                val newTitle = nameEdit.text?.toString().orEmpty().trim()
+                if (newTitle.isBlank()) {
+                    nameEdit.error = getString(R.string.chat_group_name_required)
+                    return@setOnClickListener
+                }
+                saveNameButton.isEnabled = false
+                viewLifecycleOwner.lifecycleScope.launch {
+                    runCatching { viewModel.updateGroupTitle(currentChat.id, newTitle) }
+                        .onSuccess {
+                            dialog.dismiss()
+                            Toast.makeText(requireContext(), R.string.chat_group_name_updated, Toast.LENGTH_SHORT).show()
+                            showGroupMembers(viewModel.chat.value ?: currentChat, startInManagementMode = true)
+                        }
+                        .onFailure { error ->
+                            saveNameButton.isEnabled = true
+                            Toast.makeText(requireContext(), error.message, Toast.LENGTH_LONG).show()
+                        }
+                }
+            }
+            avatar.setOnClickListener {
+                if (managementMode) {
+                    groupEditChatId = currentChat.id
+                    groupAvatarPicker.launch("image/*")
+                }
+            }
+            addButton.setOnClickListener {
+                dialog.dismiss()
+                openAddGroupMembers(currentChat)
+            }
+            dialog.setContentView(content)
+            dialog.setOnShowListener {
+                dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                    ?.setBackgroundColor(Color.TRANSPARENT)
+            }
+            dialog.setOnDismissListener { groupSheetAvatar = null }
+            renderMembers()
+            dialog.show()
+        }
+    }
+
+    private fun openAddGroupMembers(chat: com.example.impulse.domain.model.Chat) {
+        val content = layoutInflater.inflate(R.layout.dialog_add_chat_members, null)
+        val search = content.findViewById<android.widget.EditText>(R.id.groupMemberSearch)
+        val list = content.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.groupMemberSearchResults)
+        val existingIds = chat.memberIds.toSet()
+        val dialog = BottomSheetDialog(requireContext())
+        list.layoutManager = LinearLayoutManager(requireContext())
+        val adapter = ContactAdapter(emptyList()) { contact, _ ->
+            dialog.dismiss()
+            viewLifecycleOwner.lifecycleScope.launch {
+                runCatching { viewModel.addGroupMember(chat.id, contact.id) }
+                    .onSuccess { showGroupMembers(viewModel.chat.value ?: chat, startInManagementMode = true) }
+                    .onFailure { error -> Toast.makeText(requireContext(), error.message, Toast.LENGTH_LONG).show() }
+            }
+        }
+        list.adapter = adapter
+        var searchJob: kotlinx.coroutines.Job? = null
+        val contactsJob = viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                chatViewModel.contacts.collect { state ->
+                    val contacts = when (state) {
+                        is ScreenState.Success -> state.data
+                        is ScreenState.Error -> state.cachedData.orEmpty()
+                        else -> emptyList()
+                    }
+                    val query = search.text?.toString().orEmpty().trim()
+                    adapter.submitContacts(
+                        if (query.isBlank()) emptyList()
+                        else contacts.filter { it.id !in existingIds && it.name.contains(query, ignoreCase = true) }
+                    )
+                }
+            }
+        }
+        search.doAfterTextChanged { text ->
+            val query = text?.toString().orEmpty().trim()
+            searchJob?.cancel()
+            if (query.isBlank()) {
+                adapter.submitContacts(emptyList())
+            } else {
+                searchJob = viewLifecycleOwner.lifecycleScope.launch {
+                    delay(250.milliseconds)
+                    chatViewModel.searchContacts(query)
+                }
+            }
+        }
+        dialog.setContentView(content)
+        dialog.setOnDismissListener {
+            searchJob?.cancel()
+            contactsJob.cancel()
+        }
+        dialog.show()
     }
 
     private fun renderSearchResults() {

@@ -16,6 +16,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CancellationException
+import okhttp3.MultipartBody
 
 class ConversationViewModel(application: Application) : AppViewModel(application) {
     val currentUserId: Long get() = container.authRepository.currentUser.value?.id ?: -1L
@@ -86,5 +87,25 @@ class ConversationViewModel(application: Application) : AppViewModel(application
                 )
             }
         }.awaitAll()
+    }
+
+    suspend fun addGroupMember(id: Long, userId: Long) {
+        container.chatRepository.addMember(id, userId)
+        _chat.value = resolveChat(id)
+    }
+
+    suspend fun removeGroupMember(id: Long, userId: Long) {
+        container.chatRepository.removeMember(id, userId)
+        _chat.value = resolveChat(id)
+    }
+
+    suspend fun updateGroupImage(id: Long, image: MultipartBody.Part) {
+        container.chatRepository.uploadGroupImage(id, image)
+        _chat.value = resolveChat(id)
+    }
+
+    suspend fun updateGroupTitle(id: Long, title: String) {
+        container.chatRepository.updateGroupTitle(id, title)
+        _chat.value = resolveChat(id)
     }
 }

@@ -107,6 +107,8 @@ data class ChatRequestDto(
     val memberIds: List<Long>
 )
 
+data class ChatUpdateRequestDto(val title: String)
+
 data class ChatDto(
     val id: Long? = null,
     val title: String? = null,

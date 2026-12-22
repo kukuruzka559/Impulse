@@ -7,5 +7,6 @@ data class Chat(
     val date: String,
     val type: String,
     val memberIds: List<Long> = emptyList(),
-    val avatarUrl: String? = null
+    val avatarUrl: String? = null,
+    val creatorId: Long? = null
 )
