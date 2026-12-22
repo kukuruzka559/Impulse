@@ -6,6 +6,8 @@ import android.widget.Toast
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.RadioGroup
+import com.google.android.material.radiobutton.MaterialRadioButton
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -20,7 +22,6 @@ import com.example.impulse.ui.ScreenState
 import kotlinx.coroutines.launch
 
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import androidx.appcompat.app.AlertDialog
 
 
@@ -76,28 +77,40 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     val currentSearchQuery: String get() = searchQuery
 
     private fun showSortOptions() {
-
-//        val context = ContextThemeWrapper(requireContext(), R.style.CustomAlertDialog)
-
-        val options = arrayOf("По дате: ближайшие", "По популярности")
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Сортировка")
-            .setSingleChoiceItems(options, sort.ordinal) { dialog, index ->
-                sort = EventSort.entries[index]
-                renderEvents()
-                updateSortTitle()
-                dialog.dismiss()
-            }.setNegativeButton("Отмена", null).show()
-
-//        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-//            .setTextColor(Color.parseColor("#FF5252"))
-        val background = GradientDrawable().apply{ setColor(Color.WHITE)
-            cornerRadius = 40f }
-        dialog.window?.setBackgroundDrawable(background)
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-            .setTextColor(Color.parseColor("#707A85"))
-
+        val content = dialogContent("Сортировка мероприятий", "Выбери порядок мероприятий")
+        val options = RadioGroup(requireContext()).apply {
+            orientation = RadioGroup.VERTICAL
+            setPadding(0, dp(14), 0, dp(8))
+        }
+        val ids = listOf(View.generateViewId(), View.generateViewId())
+        listOf("По дате: ближайшие", "По популярности").forEachIndexed { index, label ->
+            options.addView(MaterialRadioButton(requireContext()).apply {
+                id = ids[index]
+                text = label
+                textSize = 15f
+                setTextColor(Color.parseColor("#464B52"))
+                buttonTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#4792FF"))
+                setPadding(dp(12), 0, dp(12), 0)
+                layoutParams = RadioGroup.LayoutParams(-1, dp(52)).apply {
+                    if (index > 0) topMargin = dp(4)
+                }
+                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_option)
+            })
+        }
+        options.check(ids[sort.ordinal])
+        content.addView(options)
+        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+            .setView(content)
+            .setBackground(androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
+            .setNegativeButton("Отмена", null)
+            .create()
+        options.setOnCheckedChangeListener { _, checkedId ->
+            sort = EventSort.entries[ids.indexOf(checkedId)]
+            renderEvents()
+            updateSortTitle()
+            dialog.dismiss()
+        }
+        dialog.show()
 
     }
 
@@ -109,11 +122,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun showFilters() {
-        val density = resources.displayMetrics.density
-        val content = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding((24 * density).toInt(), (8 * density).toInt(), (24 * density).toInt(), 0)
-        }
+        val content = dialogContent("Фильтры", "Укажи город и выбери дополнительные параметры")
         val cityLabel = TextView(requireContext()).apply {
             text = "Искать в городе"
             setTextColor(Color.parseColor("#464B52"))
@@ -123,7 +132,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             setSingleLine(true)
             setText(cityQuery)
             // No hint: the label above names this field.
-            setPadding(0, (8 * density).toInt(), 0, (8 * density).toInt())
+            setPadding(0, dp(8), 0, dp(8))
         }
         content.addView(cityLabel)
         content.addView(cityInput, LinearLayout.LayoutParams(
@@ -133,10 +142,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val check = android.widget.CheckBox(requireContext()).apply {
             text = "Показывать прошедшие мероприятия"
             isChecked = viewModel.showPastEvents.value
-            setPadding(0, (12 * density).toInt(), 0, (12 * density).toInt())
+            setPadding(0, dp(12), 0, dp(12))
         }
         content.addView(check)
-        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("Фильтры").setView(content)
+        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+            .setView(content)
+            .setBackground(androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
             .setNegativeButton("Отмена", null)
             .setPositiveButton("Применить") { _, _ ->
                 viewModel.setShowPastEvents(check.isChecked)
@@ -144,9 +155,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 renderEvents()
             }.show()
 
-        val background = GradientDrawable().apply{ setColor(Color.WHITE)
-            cornerRadius = 40f }
-        dialog.window?.setBackgroundDrawable(background)
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
             .setTextColor(Color.parseColor("#707A85"))
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)
@@ -158,6 +166,25 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
 
     }
+
+    private fun dialogContent(title: String, subtitle: String): LinearLayout = LinearLayout(requireContext()).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(22), dp(22), dp(22), dp(8))
+        addView(TextView(requireContext()).apply {
+            text = title
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        addView(TextView(requireContext()).apply {
+            text = subtitle
+            setTextColor(Color.parseColor("#707A85"))
+            textSize = 14f
+            setPadding(0, dp(5), 0, 0)
+        })
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun renderEvents() {
         val now = System.currentTimeMillis()
