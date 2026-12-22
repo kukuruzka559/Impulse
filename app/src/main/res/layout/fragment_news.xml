@@ -32,6 +32,7 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="@string/news_feed_all"
+            android:textSize="16sp"
             android:textColor="@color/news_feed_mode_text"
             app:backgroundTint="@color/news_feed_mode_background"
             app:cornerRadius="14dp"
@@ -47,6 +48,7 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="@string/news_feed_following"
+            android:textSize="16sp"
             android:textColor="@color/news_feed_mode_text"
             app:backgroundTint="@color/news_feed_mode_background"
             app:cornerRadius="14dp"
@@ -67,14 +69,15 @@
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:layout_marginTop="8dp"
-        android:gravity="center_vertical|end"
-        android:paddingHorizontal="4dp">
+        android:gravity="center_vertical|start"
+        android:paddingHorizontal="0dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/filterNews"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:text="@string/news_sort_newest"
+            android:textSize="16sp"
             android:textColor="@color/color_dark_gray"
             android:minHeight="40dp"
             android:insetTop="0dp"
@@ -83,6 +86,7 @@
             app:icon="@drawable/ic_sort"
             app:iconTint="@color/color_accent_blue"
             app:iconPadding="6dp"
+            app:iconSize="26dp"
             app:cornerRadius="16dp"
             app:strokeWidth="0dp"
             app:backgroundTint="@color/color_white" />
