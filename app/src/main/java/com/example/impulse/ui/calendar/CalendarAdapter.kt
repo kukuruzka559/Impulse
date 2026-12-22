@@ -7,11 +7,13 @@ import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
 import com.example.impulse.domain.model.Event
+import com.example.impulse.ui.images.loadImpulseImage
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -218,6 +220,13 @@ class CalendarAdapter(
             view: View,
             event: Event
         ) {
+
+            view.findViewById<ImageView>(
+                R.id.ivEventImage
+            ).loadImpulseImage(
+                event.imageUrl,
+                R.drawable.event_placeholder
+            )
 
             view.findViewById<TextView>(
                 R.id.tvEventTitle
