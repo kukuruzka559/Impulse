@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.core.widget.doAfterTextChanged
 import com.example.impulse.ui.news.NewsFragment
 import com.example.impulse.ui.home.HomeFragment
+import com.example.impulse.ui.map.MapFragment
 import androidx.navigation.NavController
 import com.example.impulse.ui.chat.ChatFragment
 import androidx.navigation.NavOptions
@@ -93,11 +94,12 @@ class MainActivity : AppCompatActivity() {
             when (navController.currentDestination?.id) {
                 R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)
                 R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)
+                R.id.mapFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? MapFragment)?.onSearchQueryChanged(query)
             }
         }
 
         binding.searchButton.setOnClickListener {
-            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.chatFragment)) {
+            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.mapFragment, R.id.chatFragment)) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
                 val inputMethod = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
@@ -145,7 +147,8 @@ class MainActivity : AppCompatActivity() {
             R.id.profileSetupFragment
         )
         val isNewsDetail = destinationId == R.id.newsDetailFragment
-        val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.chatFragment
+        val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment ||
+            destinationId == R.id.mapFragment || destinationId == R.id.chatFragment
 
         binding.profileBackButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
         binding.profileEditButton.visibility = if (isProfileScreen && destinationId != R.id.profileFragment) View.VISIBLE else View.GONE
@@ -173,10 +176,12 @@ class MainActivity : AppCompatActivity() {
             val query = when (destinationId) {
                 R.id.newsFragment -> (fragment as? NewsFragment)?.currentSearchQuery.orEmpty()
                 R.id.homeFragment -> (fragment as? HomeFragment)?.currentSearchQuery.orEmpty()
+                R.id.mapFragment -> (fragment as? MapFragment)?.currentSearchQuery.orEmpty()
                 else -> (fragment as? ChatFragment)?.currentSearchQuery.orEmpty()
             }
             binding.newsSearchInput.hint = when (destinationId) {
                 R.id.homeFragment -> "Поиск по мероприятиям"
+                R.id.mapFragment -> "Поиск мероприятий"
                 R.id.chatFragment -> getString(R.string.chat_search_hint)
                 else -> "Поиск по новостям"
             }

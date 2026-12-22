@@ -63,9 +63,12 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private val binding get() = _binding!!
     private val viewModel: MapViewModel by viewModels()
     private val tapListeners = mutableListOf<MapObjectTapListener>()
+    private var allEvents: List<Event> = emptyList()
     private var currentEvents: List<Event> = emptyList()
     private var selectedEventCard: View? = null
+    private var selectedEventId: Long? = null
     private var focusedEventId: Long? = null
+    private var searchQuery = ""
 
     private var eventObjects: MapObjectCollection? = null
     private var userObjects: MapObjectCollection? = null
@@ -100,6 +103,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMapBinding.bind(view)
+        searchQuery = savedInstanceState?.getString(KEY_SEARCH_QUERY).orEmpty()
         setupMap()
         checkLocationPermission()
         lastUserPoint?.let(::updateUserMarker)
@@ -108,16 +112,15 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.events.collect { state ->
                     when (state) {
-                        is ScreenState.Success -> currentEvents = state.data
+                        is ScreenState.Success -> allEvents = state.data
                         is ScreenState.Error -> {
-                            currentEvents = state.cachedData.orEmpty()
+                            allEvents = state.cachedData.orEmpty()
                             Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                         }
-                        ScreenState.Empty -> currentEvents = emptyList()
+                        ScreenState.Empty -> allEvents = emptyList()
                         ScreenState.Loading -> Unit
                     }
-                    showEventMarkers()
-                    focusRequestedEvent()
+                    renderEvents()
                 }
                 launch {
                     viewModel.currentUser.collect { user ->
@@ -126,6 +129,35 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                 }
             }
         }
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        if (searchQuery == query) return
+        searchQuery = query
+        if (_binding != null) renderEvents()
+    }
+
+    val currentSearchQuery: String get() = searchQuery
+
+    private fun renderEvents() {
+        val query = searchQuery.trim()
+        currentEvents = allEvents.filter { event ->
+            query.isBlank() ||
+                event.title.contains(query, true) ||
+                event.description.contains(query, true)
+        }
+        val selectedId = selectedEventId
+        if (selectedId != null && currentEvents.none { it.id == selectedId }) {
+            _binding?.root?.findViewById<View>(R.id.mapEventCard)?.visibility = View.GONE
+            selectedEventId = null
+        }
+        showEventMarkers()
+        focusRequestedEvent()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_SEARCH_QUERY, searchQuery)
     }
 
     private fun focusRequestedEvent() {
@@ -409,6 +441,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             .loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
 
         card.visibility = View.VISIBLE
+        selectedEventId = event.id
         card.translationY = card.height.toFloat().coerceAtLeast(1f)
         card.animate().translationY(0f).setDuration(250).start()
     }
@@ -436,6 +469,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         avatarLoadTarget = null
         tapListeners.clear()
         selectedEventCard = null
+        selectedEventId = null
         eventObjects = null
         userObjects = null
         userPlacemark = null
@@ -446,6 +480,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     companion object {
         const val ARG_EVENT_ID = "eventId"
+        private const val KEY_SEARCH_QUERY = "map_search_query"
         private const val DEFAULT_LATITUDE = 53.9006
         private const val DEFAULT_LONGITUDE = 27.5590
         private const val DEFAULT_ZOOM = 12.0f
