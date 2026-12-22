@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import com.example.impulse.domain.model.Message
 import com.example.impulse.domain.model.Chat
+import com.example.impulse.domain.model.User
 import com.example.impulse.ui.AppViewModel
 import com.example.impulse.ui.ScreenState
 import kotlinx.coroutines.Job
@@ -67,7 +68,7 @@ class ConversationViewModel(application: Application) : AppViewModel(application
         }
     }
 
-    suspend fun participantNames(chat: Chat): List<Pair<Long, String>> = coroutineScope {
+    suspend fun participants(chat: Chat): List<User> = coroutineScope {
         chat.memberIds.distinct().map { userId ->
             async {
                 val user = try {
@@ -77,7 +78,12 @@ class ConversationViewModel(application: Application) : AppViewModel(application
                 } catch (_: Exception) {
                     container.userRepository.observeUser(userId).first()
                 }
-                userId to user?.fullName?.trim().orEmpty().ifBlank { "Пользователь $userId" }
+                user ?: User(
+                    id = userId,
+                    firstName = "Пользователь",
+                    lastName = userId.toString(),
+                    phoneNumber = null
+                )
             }
         }.awaitAll()
     }

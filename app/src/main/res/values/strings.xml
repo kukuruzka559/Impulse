@@ -73,6 +73,7 @@
     <string name="chat_members_unavailable">Не удалось загрузить список участников</string>
     <string name="chat_search_close">Закрыть поиск</string>
     <string name="chat_group_member_count">Участники: %1$d</string>
+    <string name="chat_member_fallback">Пользователь %1$d</string>
     <string name="news_creation_title">Создание новости</string>
     <string name="news_close">Закрыть</string>
     <string name="news_field_title">Заголовок</string>

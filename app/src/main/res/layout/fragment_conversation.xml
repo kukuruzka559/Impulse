@@ -80,6 +80,7 @@
             android:src="@drawable/ic_send"
             android:contentDescription="@string/chat_send_message"
             android:background="@drawable/bg_chat_send_button"
+            android:enabled="false"
             app:tint="@color/color_white" />
 
     </LinearLayout>

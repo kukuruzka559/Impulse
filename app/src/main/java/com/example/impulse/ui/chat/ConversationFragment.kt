@@ -8,22 +8,26 @@ import android.widget.TextView
 import android.widget.Toast
 import android.widget.ImageView
 import android.view.LayoutInflater
+import android.graphics.Color
 import android.text.format.DateFormat
 import androidx.core.view.setPadding
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentConversationBinding
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
 import com.example.impulse.ui.news.NewsDetailFragment
 import com.example.impulse.ui.profile.ProfileFragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.example.impulse.ui.chat.adapter.ChatMemberAdapter
 import kotlinx.coroutines.launch
 
 class ConversationFragment : Fragment(R.layout.fragment_conversation) {
@@ -41,6 +45,10 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentConversationBinding.bind(view)
+        binding.messageInput.doAfterTextChanged { text ->
+            binding.sendButton.isEnabled = !text.isNullOrBlank()
+        }
+        binding.sendButton.isEnabled = !binding.messageInput.text.isNullOrBlank()
         binding.sendButton.setOnClickListener {
             val text = binding.messageInput.text?.toString().orEmpty().trim()
             if (text.isNotEmpty()) {
@@ -100,18 +108,28 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 return@launch
             }
             if (chat.type == "GROUP") {
-                val participants = runCatching { viewModel.participantNames(chat) }.getOrElse { emptyList() }
+                val participants = runCatching { viewModel.participants(chat) }.getOrElse { emptyList() }
                 if (participants.isEmpty()) {
                     Toast.makeText(requireContext(), R.string.chat_members_unavailable, Toast.LENGTH_SHORT).show()
                     return@launch
                 }
-                MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(chat.title)
-                    .setItems(participants.map { it.second }.toTypedArray()) { _, index ->
-                        openProfile(participants[index].first)
-                    }
-                    .setNegativeButton(R.string.action_cancel, null)
-                    .show()
+                val content = layoutInflater.inflate(R.layout.dialog_chat_members, null)
+                content.findViewById<TextView>(R.id.chatMembersTitle).text = chat.title
+                content.findViewById<TextView>(R.id.chatMembersCount).text =
+                    getString(R.string.chat_group_member_count, participants.size)
+                val membersList = content.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.chatMembersList)
+                membersList.layoutManager = LinearLayoutManager(requireContext())
+                val dialog = BottomSheetDialog(requireContext())
+                membersList.adapter = ChatMemberAdapter(participants) { user ->
+                    dialog.dismiss()
+                    openProfile(user.id)
+                }
+                dialog.setContentView(content)
+                dialog.setOnShowListener {
+                    dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                        ?.setBackgroundColor(Color.TRANSPARENT)
+                }
+                dialog.show()
             } else {
                 val otherUserId = chat.memberIds.firstOrNull { it != viewModel.currentUserId }
                 if (otherUserId == null) {
