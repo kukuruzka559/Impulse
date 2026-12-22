@@ -8,6 +8,7 @@ import com.example.impulse.data.remote.network.NetworkModule
 import com.example.impulse.data.remote.network.PersistentCookieJar
 import com.example.impulse.data.remote.source.ImpulseRemoteDataSource
 import com.example.impulse.data.repository.AuthRepository
+import com.example.impulse.data.repository.CalendarRepository
 import com.example.impulse.data.repository.ChatRepository
 import com.example.impulse.data.repository.EventRepository
 import com.example.impulse.data.repository.MessageRepository
@@ -43,6 +44,7 @@ class AppContainer(context: Context) {
     val authRepository = AuthRepository(remote, local, settings, cookieJar, network.gson)
     val userRepository = UserRepository(remote, local, settings, network.gson)
     val eventRepository = EventRepository(remote, local, network.gson)
+    val calendarRepository = CalendarRepository(remote, network.gson)
     val newsRepository = NewsRepository(remote, local, authRepository, network.gson)
     val chatRepository = ChatRepository(remote, local, authRepository, network.gson)
     val messageRepository = MessageRepository(remote, local, network.gson)
