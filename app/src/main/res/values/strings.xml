@@ -130,6 +130,10 @@
     <string name="event_title_placeholder">Рождественский благотворительный концерт</string>
     <string name="event_description_placeholder_long">Встреча, где через живопись, письмо или музыку мы прославляем Творца и открываем свои таланты.</string>
     <string name="event_author_avatar_description">Аватар автора</string>
+    <string name="event_remove_from_calendar">Удалить мероприятие из календаря</string>
+    <string name="event_removed_from_calendar">Мероприятие удалено из календаря</string>
+    <string name="event_deleted">Мероприятие удалено</string>
+    <string name="event_remove_failed">Не удалось удалить мероприятие из календаря</string>
     <string name="event_author_placeholder">Антон Горкин</string>
     <string name="event_address_placeholder">ул. Кого-нибудь 45</string>
     <string name="event_participants_count_placeholder">256 участников</string>

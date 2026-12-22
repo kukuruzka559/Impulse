@@ -20,7 +20,7 @@ import java.util.Date
 import java.util.Locale
 
 class CalendarAdapter(
-//    private val onMonthVisible: (Int, Int) -> Unit
+    private val onRemoveEvent: (Event) -> Unit = {}
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     companion object {
@@ -237,6 +237,22 @@ class CalendarAdapter(
             ).text = event.description.ifBlank {
                 "Описание отсутствует"
             }
+
+            view.findViewById<ImageView>(
+                R.id.ivAuthorAvatar
+            ).loadImpulseImage(
+                event.authorAvatarUrl,
+                R.drawable.ic_avatar_placeholder,
+                circleCrop = true
+            )
+
+            view.findViewById<TextView>(
+                R.id.tvAuthorName
+            ).text = event.authorName
+
+            view.findViewById<View>(
+                R.id.btnRemoveEvent
+            ).setOnClickListener { onRemoveEvent(event) }
 
             view.findViewById<TextView>(
                 R.id.tvEventTime
