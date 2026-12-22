@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -12,13 +13,20 @@ import android.graphics.Path
 import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.location.Location
 import android.location.LocationManager
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.TextUtils
+import android.util.TypedValue
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -61,6 +69,7 @@ import java.lang.ref.WeakReference
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.ceil
 import kotlinx.coroutines.launch
 
 class MapFragment : Fragment(R.layout.fragment_map) {
@@ -89,6 +98,10 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private var userIconProvider: ImageProvider? = null
     private var defaultIconProvider: ImageProvider? = null
     private var avatarLoadTarget: CustomTarget<Bitmap>? = null
+    private val eventMarkerIcons = mutableMapOf<Pair<Long, Boolean>, EventMarkerIcon>()
+    private val eventPlacemarks = mutableMapOf<Long, PlacemarkMapObject>()
+
+    private data class EventMarkerIcon(val provider: ImageProvider, val anchor: PointF)
 
     private val locationListener = LocationListenerCompat { location ->
         handleLocationUpdate(location)
@@ -473,20 +486,148 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         val context = context ?: return
         objects.clear()
         tapListeners.clear()
-        val markerImage = ImageProvider.fromResource(context, R.drawable.ic_map_marker_png)
+        eventPlacemarks.clear()
+        eventMarkerIcons.clear()
         currentEvents.filter { it.latitude != null && it.longitude != null }.forEach { event ->
+            val selected = event.id == selectedEventId
+            val icon = eventMarkerIcon(event, selected)
             val placemark = objects.addPlacemark().apply {
                 geometry = Point(event.latitude!!, event.longitude!!)
-                setIcon(markerImage)
+                setIcon(icon.provider, eventMarkerStyle(icon, selected))
             }
+            eventPlacemarks[event.id] = placemark
             val listener = MapObjectTapListener { _, _ ->
-                Toast.makeText(context, event.title, Toast.LENGTH_SHORT).show()
                 showEventCard(event)
                 true
             }
             tapListeners.add(listener)
             placemark.addTapListener(WeakReference(listener))
         }
+    }
+
+    private fun eventMarkerIcon(event: Event, selected: Boolean): EventMarkerIcon =
+        eventMarkerIcons.getOrPut(event.id to selected) {
+            buildEventMarkerIcon(event.title.ifBlank { "Мероприятие" }, selected)
+        }
+
+    private fun eventMarkerStyle(icon: EventMarkerIcon, selected: Boolean) = IconStyle()
+        .setAnchor(icon.anchor)
+        .setZIndex(if (selected) EVENT_MARKER_SELECTED_Z_INDEX else EVENT_MARKER_Z_INDEX)
+
+    private fun updateMarkerSelection() {
+        currentEvents.forEach { event ->
+            val placemark = eventPlacemarks[event.id] ?: return@forEach
+            val selected = event.id == selectedEventId
+            val icon = eventMarkerIcon(event, selected)
+            placemark.setIcon(icon.provider, eventMarkerStyle(icon, selected))
+        }
+    }
+
+    private fun buildEventMarkerIcon(title: String, selected: Boolean): EventMarkerIcon {
+        val context = requireContext()
+        val metrics = resources.displayMetrics
+        val density = metrics.density
+        val shadowPad = 8f * density
+        val padH = 9f * density
+        val padV = 8f * density
+        val iconSize = 30f * density
+        val gap = 8f * density
+        val maxTextWidth = (160f * density).toInt().coerceAtLeast(1)
+
+        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, metrics)
+            color = Color.parseColor("#464B52")
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        }
+        val textLayout = StaticLayout.Builder
+            .obtain(title, 0, title.length, textPaint, maxTextWidth)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setIncludePad(false)
+            .setLineSpacing(0f, 1.05f)
+            .setMaxLines(2)
+            .setEllipsize(TextUtils.TruncateAt.END)
+            .setEllipsizedWidth(maxTextWidth)
+            .build()
+
+        var textWidth = 0f
+        for (line in 0 until textLayout.lineCount) {
+            textWidth = maxOf(textWidth, textLayout.getLineWidth(line))
+        }
+        val textBlockWidth = ceil(textWidth).toInt().coerceIn(1, maxTextWidth)
+        val contentWidth = ceil(padH + iconSize + gap + textBlockWidth + padH).toInt()
+        val contentHeight = ceil(maxOf(iconSize, textLayout.height.toFloat()) + padV * 2f).toInt()
+        val shadowPadding = ceil(shadowPad).toInt()
+        val bitmap = Bitmap.createBitmap(
+            contentWidth + shadowPadding * 2,
+            contentHeight + shadowPadding * 2,
+            Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(bitmap)
+
+        val rect = RectF(
+            shadowPad,
+            shadowPad,
+            shadowPad + contentWidth,
+            shadowPad + contentHeight
+        )
+        val radius = contentHeight / 2f
+        canvas.drawRoundRect(
+            RectF(rect.left, rect.top + 2f * density, rect.right, rect.bottom + 2f * density),
+            radius,
+            radius,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0x33000000
+                maskFilter = BlurMaskFilter(4f * density, BlurMaskFilter.Blur.NORMAL)
+            }
+        )
+        canvas.drawRoundRect(
+            rect,
+            radius,
+            radius,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        )
+
+        val circleCx = rect.left + padH + iconSize / 2f
+        val circleCy = rect.top + contentHeight / 2f
+        canvas.drawCircle(
+            circleCx,
+            circleCy,
+            iconSize / 2f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#4792FF") }
+        )
+        ContextCompat.getDrawable(context, R.drawable.ic_map_marker)?.mutate()?.let { pin ->
+            pin.setTint(Color.WHITE)
+            val pinSize = (iconSize * 0.62f).toInt()
+            val pinLeft = (circleCx - pinSize / 2f).toInt()
+            val pinTop = (circleCy - pinSize / 2f).toInt()
+            pin.setBounds(pinLeft, pinTop, pinLeft + pinSize, pinTop + pinSize)
+            pin.draw(canvas)
+        }
+
+        val textLeft = rect.left + padH + iconSize + gap
+        val textTop = rect.top + (contentHeight - textLayout.height) / 2f
+        canvas.save()
+        canvas.translate(textLeft, textTop)
+        textLayout.draw(canvas)
+        canvas.restore()
+
+        if (selected) {
+            val stroke = 2f * density
+            val inset = stroke / 2f
+            canvas.drawRoundRect(
+                RectF(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset),
+                radius - inset,
+                radius - inset,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = stroke
+                    color = Color.parseColor("#4792FF")
+                }
+            )
+        }
+
+        val anchorY = (shadowPad + contentHeight) / bitmap.height.toFloat()
+        return EventMarkerIcon(ImageProvider.fromBitmap(bitmap), PointF(0.5f, anchorY))
     }
 
     private fun showEventCard(event: Event) {
@@ -502,7 +643,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventView.findViewById<TextView>(R.id.tvEventDate).text = SimpleDateFormat("d MMMM", Locale("ru")).format(Date(event.startAtMillis))
         eventView.findViewById<TextView>(R.id.tvEventTime).text = SimpleDateFormat("H:mm", Locale.getDefault()).format(Date(event.startAtMillis))
         eventView.findViewById<TextView>(R.id.tvAuthorName).text = event.authorName
-        val authorAvatar = eventView.findViewById<android.widget.ImageView>(R.id.ivAuthorAvatar)
+        val authorAvatar = eventView.findViewById<ImageView>(R.id.ivAuthorAvatar)
         authorAvatar.loadImpulseImage(event.authorAvatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
         val openAuthor = View.OnClickListener {
             if (event.authorId > 0L) findNavController().navigate(R.id.profileFragment, Bundle().apply {
@@ -549,6 +690,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventObjects = null
         userObjects = null
         userPlacemark = null
+        eventPlacemarks.clear()
+        eventMarkerIcons.clear()
         cameraCenteredOnUser = false
         _binding = null
         super.onDestroyView()
@@ -562,6 +705,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         private const val DEFAULT_LONGITUDE = 27.5590
         private const val DEFAULT_ZOOM = 12.0f
         private const val USER_LOCATION_ZOOM = 16.0f
+        private const val EVENT_MARKER_Z_INDEX = 10f
+        private const val EVENT_MARKER_SELECTED_Z_INDEX = 20f
         private const val USER_MARKER_Z_INDEX = 100f
         private const val USER_MARKER_SIZE_DP = 48f
         private const val LOCATION_UPDATE_INTERVAL_MS = 5_000L
