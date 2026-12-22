@@ -60,7 +60,7 @@
             android:contentDescription="@string/share_news"
             android:padding="10dp"
             android:src="@drawable/ic_share"
-            android:tint="@color/color_accent_blue" />
+            app:tint="@color/color_accent_blue" />
     </LinearLayout>
 
     <LinearLayout
@@ -78,7 +78,7 @@
             android:layout_height="20dp"
             android:contentDescription="@string/news_share_search_hint"
             android:src="@drawable/ic_search"
-            android:tint="@color/color_dark_gray" />
+            app:tint="@color/color_dark_gray" />
 
         <EditText
             android:id="@+id/shareRecipientSearch"
@@ -140,7 +140,7 @@
             android:layout_height="24dp"
             android:contentDescription="@string/selected"
             android:src="@drawable/ic_check_circle"
-            android:tint="@color/color_accent_blue"
+            app:tint="@color/color_accent_blue"
             android:visibility="gone" />
     </LinearLayout>
 
