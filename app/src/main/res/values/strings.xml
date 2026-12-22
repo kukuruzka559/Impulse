@@ -56,6 +56,11 @@
     <string name="event_time_placeholder">9:00 – 11:00</string>
     <string name="event_date_placeholder">ПН, 26 Ноября</string>
     <string name="event_description_placeholder">Описание</string>
+    <string name="calendar_empty">На этот период мероприятий нет</string>
+    <string name="calendar_day_empty">На этот день мероприятий нет</string>
+    <string name="calendar_expand">Показать календарь</string>
+    <string name="calendar_collapse">Скрыть календарь</string>
+    <string name="calendar_back">Назад</string>
     <string name="event_participants_placeholder">112</string>
     <string name="event_location_placeholder">ул. Кого-нибудь 54</string>
     <string name="icon_event_time_description">Время мероприятия</string>

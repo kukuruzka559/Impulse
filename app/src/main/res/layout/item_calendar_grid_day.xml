@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="3dp"
+    android:paddingBottom="2dp">
+
+    <TextView
+        android:id="@+id/tvGridDay"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:textColor="@color/color_dark_gray"
+        android:textSize="16sp" />
+
+    <View
+        android:id="@+id/dotGridEvent"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_marginTop="1dp"
+        android:background="@drawable/bg_calendar_dot"
+        android:visibility="invisible" />
+
+</LinearLayout>
