@@ -150,6 +150,18 @@ class NewsDetailFragment : Fragment(R.layout.fragment_news_detail) {
                 textSize = 13f
                 setPadding(0, dp(3), 0, 0)
             })
+            val openCommentAuthor = View.OnClickListener {
+                if (comment.authorId > 0L) {
+                    findNavController().navigate(
+                        R.id.profileFragment,
+                        Bundle().apply {
+                            putLong(ProfileFragment.ARG_PROFILE_USER_ID, comment.authorId)
+                        }
+                    )
+                }
+            }
+            avatar.setOnClickListener(openCommentAuthor)
+            textColumn.setOnClickListener(openCommentAuthor)
             row.addView(avatar)
             row.addView(textColumn)
             binding.commentsContainer.addView(row)
