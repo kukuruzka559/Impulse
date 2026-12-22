@@ -211,10 +211,12 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun renderEvents() {
+        val now = System.currentTimeMillis()
         val query = searchQuery.trim()
         val city = cityQuery.trim()
         currentEvents = allEvents.filter { event ->
-            (city.isBlank() || event.location.contains(city, ignoreCase = true)) &&
+            event.startAtMillis >= now &&
+                (city.isBlank() || event.location.contains(city, ignoreCase = true)) &&
                 (query.isBlank() ||
                     event.title.contains(query, true) ||
                     event.description.contains(query, true))
