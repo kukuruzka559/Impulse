@@ -30,6 +30,7 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
     private val binding get() = _binding!!
     private val viewModel: ConversationViewModel by viewModels()
     private val chatId get() = arguments?.getLong("chatId", -1L) ?: -1L
+    val currentChat get() = viewModel.chat.value
     private var currentMessages: List<com.example.impulse.domain.model.Message> = emptyList()
     private var searchQuery = ""
     val currentSearchQuery: String get() = searchQuery
@@ -69,6 +70,16 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 launch { viewModel.sendState.collect { state ->
                     if (state is ScreenState.Error) Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                 } }
+                launch {
+                    viewModel.chat.collect { chat ->
+                        (activity as? com.example.impulse.MainActivity)?.updateConversationToolbar(
+                            title = chat?.title ?: currentConversationTitle,
+                            subtitle = if (chat?.type == "GROUP") getString(R.string.chat_group_member_count, chat.memberIds.size) else null,
+                            avatarUrl = chat?.avatarUrl,
+                            isGroup = chat?.type == "GROUP"
+                        )
+                    }
+                }
             }
         }
         if (chatId > 0) viewModel.loadChat(chatId)

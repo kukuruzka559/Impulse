@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     private val authViewModel: AuthViewModel by viewModels()
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var navController: NavController
     private var conversationSearchActive = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +50,7 @@ class MainActivity : AppCompatActivity() {
         val navHost = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
 
-        val navController = navHost.navController
+        navController = navHost.navController
 
         binding.bottomNavigation.setupWithNavController(navController)
 
@@ -120,7 +121,7 @@ class MainActivity : AppCompatActivity() {
                 inputMethod.showSoftInput(binding.newsSearchInput, 0)
             }
         }
-        binding.conversationToolbarTitle.setOnClickListener {
+        binding.conversationToolbarHeader.setOnClickListener {
             (navHost.childFragmentManager.primaryNavigationFragment as? ConversationFragment)?.onConversationTitleClicked()
         }
 
@@ -184,14 +185,20 @@ class MainActivity : AppCompatActivity() {
             binding.searchButton.contentDescription = getString(R.string.search)
         }
         binding.toolbar.visibility = if (isAuthScreen || isNewsDetail) View.GONE else View.VISIBLE
-        binding.conversationToolbarTitle.visibility = if (isConversation && !conversationSearchActive) View.VISIBLE else View.GONE
+        binding.conversationToolbarHeader.visibility = if (isConversation && !conversationSearchActive) View.VISIBLE else View.GONE
         binding.newsSearchInput.visibility = if (showSearch || (isConversation && conversationSearchActive)) View.VISIBLE else View.GONE
         binding.toolbarSpacer.visibility = if (showSearch || isConversation) View.GONE else View.VISIBLE
         binding.bottomNavigation.visibility = if (isAuthScreen) View.GONE else View.VISIBLE
 
         if (isConversation) {
             val fragment = navHost.childFragmentManager.primaryNavigationFragment as? ConversationFragment
-            binding.conversationToolbarTitle.text = fragment?.currentConversationTitle.orEmpty()
+            val chat = fragment?.currentChat
+            updateConversationToolbar(
+                title = chat?.title ?: fragment?.currentConversationTitle.orEmpty(),
+                subtitle = if (chat?.type == "GROUP") getString(R.string.chat_group_member_count, chat.memberIds.size) else null,
+                avatarUrl = chat?.avatarUrl,
+                isGroup = chat?.type == "GROUP"
+            )
             binding.newsSearchInput.hint = getString(R.string.chat_search_hint)
             val query = fragment?.currentSearchQuery.orEmpty()
             if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
@@ -222,6 +229,17 @@ class MainActivity : AppCompatActivity() {
             }
             if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
         }
+    }
+
+    fun updateConversationToolbar(title: String, subtitle: String?, avatarUrl: String?, isGroup: Boolean) {
+        binding.conversationToolbarTitle.text = title
+        binding.conversationToolbarSubtitle.text = subtitle.orEmpty()
+        binding.conversationToolbarSubtitle.visibility = if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
+        binding.conversationToolbarAvatar.loadImpulseImage(
+            avatarUrl,
+            if (isGroup) R.drawable.ic_users else R.drawable.ic_avatar_placeholder,
+            circleCrop = true
+        )
     }
 
     fun setProfileEditButtonVisible(visible: Boolean) {
