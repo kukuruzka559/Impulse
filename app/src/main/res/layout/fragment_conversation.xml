@@ -28,7 +28,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true"
-        android:clipToPadding="false">
+        android:clipToPadding="false"
+        android:background="@drawable/bg_chat_conversation_area">
 
         <LinearLayout
             android:id="@+id/messageList"

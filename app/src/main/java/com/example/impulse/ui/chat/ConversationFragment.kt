@@ -157,6 +157,10 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 gravity = if (mine) Gravity.END else Gravity.START
             }
             val messageColumn = LinearLayout(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    (resources.displayMetrics.widthPixels * 0.75f).toInt(),
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
                 orientation = LinearLayout.VERTICAL
                 gravity = if (mine) Gravity.END else Gravity.START
             }
@@ -193,6 +197,10 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 return@forEach
             }
             val bubble = TextView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
                 text = message.content.ifBlank { message.attachmentUrl.orEmpty() }
                 setPadding((14 * resources.displayMetrics.density).toInt())
                 setTextColor(if (mine) resources.getColor(R.color.color_white, null) else resources.getColor(R.color.text_secondary, null))
