@@ -236,8 +236,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         }
         val selectedId = selectedEventId
         if (selectedId != null && currentEvents.none { it.id == selectedId }) {
-            _binding?.root?.findViewById<View>(R.id.mapEventCard)?.visibility = View.GONE
-            selectedEventId = null
+            hideEventCard()
         }
         showEventMarkers()
         focusRequestedEvent()
@@ -631,7 +630,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     }
 
     private fun showEventCard(event: Event) {
-        val card = requireView().findViewById<FrameLayout>(R.id.mapEventCard)
+        val card = _binding?.root?.findViewById<SwipeDismissFrameLayout>(R.id.mapEventCard) ?: return
         val container = card.findViewById<LinearLayout>(R.id.eventCardContainer)
         val eventView = selectedEventCard ?: layoutInflater.inflate(R.layout.item_event, container, false).also {
             container.addView(it)
@@ -654,13 +653,33 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventView.findViewById<TextView>(R.id.tvAuthorName).setOnClickListener(openAuthor)
         eventView.findViewById<TextView>(R.id.tvEventAddress).text = event.location
         eventView.findViewById<TextView>(R.id.tvParticipants).text = event.participantsCount.toString()
-        eventView.findViewById<android.widget.ImageView>(R.id.ivEventImage)
+        eventView.findViewById<ImageView>(R.id.ivEventImage)
             .loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
 
-        card.visibility = View.VISIBLE
+        card.onDismiss = {
+            selectedEventId = null
+            updateMarkerSelection()
+        }
         selectedEventId = event.id
-        card.translationY = card.height.toFloat().coerceAtLeast(1f)
-        card.animate().translationY(0f).setDuration(250).start()
+        updateMarkerSelection()
+
+        if (card.visibility != View.VISIBLE) {
+            card.animate().cancel()
+            card.translationY = dp(600).toFloat()
+            card.visibility = View.VISIBLE
+            card.animate().translationY(0f).setDuration(250).start()
+        } else {
+            card.animate().cancel()
+            card.translationY = 0f
+        }
+    }
+
+    private fun hideEventCard() {
+        val card = _binding?.root?.findViewById<View>(R.id.mapEventCard) ?: return
+        card.animate().cancel()
+        card.translationY = 0f
+        card.visibility = View.GONE
+        selectedEventId = null
     }
 
     override fun onResume() {

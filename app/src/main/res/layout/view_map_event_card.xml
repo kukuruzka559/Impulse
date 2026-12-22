@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.example.impulse.ui.map.SwipeDismissFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/mapEventCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="bottom"
     android:layout_margin="10dp"
-    android:visibility="gone"
+    android:background="@drawable/bg_map_event_card"
     android:clickable="true"
-    android:elevation="12dp">
+    android:clipToOutline="true"
+    android:elevation="12dp"
+    android:visibility="gone">
 
     <LinearLayout
         android:id="@+id/eventCardContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp">
 
         <View
             android:id="@+id/dragHandle"
@@ -26,4 +29,4 @@
 
     </LinearLayout>
 
-</FrameLayout>
+</com.example.impulse.ui.map.SwipeDismissFrameLayout>
