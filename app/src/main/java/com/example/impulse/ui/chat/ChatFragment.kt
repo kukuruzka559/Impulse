@@ -13,7 +13,6 @@ import com.example.impulse.R
 import com.example.impulse.ui.chat.adapter.ChatAdapter
 import com.example.impulse.domain.model.Chat
 import com.example.impulse.databinding.FragmentChatBinding
-import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.launch
 
 class ChatFragment : Fragment(R.layout.fragment_chat) {
@@ -39,24 +38,17 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
                 putString("chatTitle", chat.title)
             })
         }
-        binding.chatTabs.addOnTabSelectedListener(
-            object : TabLayout.OnTabSelectedListener {
-
-                override fun onTabSelected(tab: TabLayout.Tab) {
-                    val state = viewModel.chats.value
-                    val items = when (state) {
-                        is com.example.impulse.ui.ScreenState.Success -> state.data
-                        is com.example.impulse.ui.ScreenState.Error -> state.cachedData.orEmpty()
-                        else -> emptyList()
-                    }
-                    renderChats(items)
+        binding.chatMode.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                val state = viewModel.chats.value
+                val items = when (state) {
+                    is com.example.impulse.ui.ScreenState.Success -> state.data
+                    is com.example.impulse.ui.ScreenState.Error -> state.cachedData.orEmpty()
+                    else -> emptyList()
                 }
-
-                override fun onTabUnselected(tab: TabLayout.Tab) {}
-
-                override fun onTabReselected(tab: TabLayout.Tab) {}
+                renderChats(items)
             }
-        )
+        }
 
         binding.newChatButton.setOnClickListener {
             findNavController().navigate(
@@ -85,7 +77,7 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
 
     private fun renderChats(items: List<Chat> = emptyList()) {
         if (_binding == null) return
-        val type = if (binding.chatTabs.selectedTabPosition == 0) "GROUP" else "PRIVATE"
+        val type = if (binding.chatMode.checkedButtonId == R.id.chatGroups) "GROUP" else "PRIVATE"
         binding.chatsRecyclerView.adapter = ChatAdapter(items.filter { it.type == type }) { chat ->
                 findNavController().navigate(R.id.action_chatFragment_to_conversationFragment, Bundle().apply {
                     putLong("chatId", chat.id)

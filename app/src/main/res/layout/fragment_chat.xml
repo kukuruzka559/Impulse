@@ -8,27 +8,47 @@
     android:background="@color/color_white"
     android:padding="12dp">
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/chatTabs"
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/chatMode"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:background="@color/color_white"
-        app:tabIndicatorColor="@color/primary"
-        app:tabIndicatorHeight="3dp"
-        app:tabSelectedTextColor="@color/primary"
-        app:tabTextColor="@color/text_secondary">
+        android:background="@drawable/bg_news_feed_mode_track"
+        android:padding="3dp"
+        app:singleSelection="true"
+        app:selectionRequired="true"
+        app:checkedButton="@id/chatGroups">
 
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Группы" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chatGroups"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Группы"
+            android:textColor="@color/news_feed_mode_text"
+            app:backgroundTint="@color/news_feed_mode_background"
+            app:cornerRadius="14dp"
+            app:strokeWidth="0dp" />
 
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Личное" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chatPrivate"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Личное"
+            android:textColor="@color/news_feed_mode_text"
+            app:backgroundTint="@color/news_feed_mode_background"
+            app:cornerRadius="14dp"
+            app:strokeWidth="0dp" />
 
-    </com.google.android.material.tabs.TabLayout>
+    </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/chatsRecyclerView"
