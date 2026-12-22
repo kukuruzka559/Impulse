@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -13,7 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="32dp"
         android:gravity="center_vertical"
-        android:text="ПН, 26 Ноября"
+        android:text="@string/event_date_placeholder"
         style="@style/Heading2"
         android:textColor="@color/color_charcoal"/>
 
@@ -31,33 +32,22 @@
             android:id="@+id/tvUpcomingTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Уборка листьев"
+            android:text="@string/event_leaves_cleanup"
             style="@style/Body16Medium"
             android:textColor="@color/color_accent_blue"
             android:maxLines="1"/>
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvUpcomingTime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:gravity="center_vertical">
-
-            <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:src="@drawable/ic_clock"
-                android:tint="@color/color_accent_blue"/>
-
-            <TextView
-                android:id="@+id/tvUpcomingTime"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="9:00 - 11:00"
-                style="@style/Body12Light"
-                android:textColor="@color/color_accent_blue"/>
-
-        </LinearLayout>
+            app:drawableStartCompat="@drawable/ic_clock"
+            android:drawablePadding="4dp"
+            android:text="@string/event_time_placeholder"
+            style="@style/Body12Light"
+            android:textColor="@color/color_accent_blue"
+            app:drawableTint="@color/color_accent_blue" />
 
     </LinearLayout>
 

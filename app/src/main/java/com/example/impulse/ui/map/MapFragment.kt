@@ -29,6 +29,7 @@ import androidx.core.location.LocationManagerCompat
 import androidx.core.location.LocationRequestCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -59,12 +60,14 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 class MapFragment : Fragment(R.layout.fragment_map) {
+    companion object { const val ARG_EVENT_ID = "eventId" }
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
     private val viewModel: MapViewModel by viewModels()
     private val tapListeners = mutableListOf<MapObjectTapListener>()
     private var currentEvents: List<Event> = emptyList()
     private var selectedEventCard: View? = null
+    private var focusedEventId: Long? = null
 
     private var eventObjects: MapObjectCollection? = null
     private var userObjects: MapObjectCollection? = null
@@ -105,19 +108,18 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    viewModel.events.collect { state ->
-                        when (state) {
-                            is ScreenState.Success -> currentEvents = state.data
-                            is ScreenState.Error -> {
-                                currentEvents = state.cachedData.orEmpty()
-                                Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
-                            }
-                            ScreenState.Empty -> currentEvents = emptyList()
-                            ScreenState.Loading -> Unit
+                viewModel.events.collect { state ->
+                    when (state) {
+                        is ScreenState.Success -> currentEvents = state.data
+                        is ScreenState.Error -> {
+                            currentEvents = state.cachedData.orEmpty()
+                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                         }
-                        showEventMarkers()
+                        ScreenState.Empty -> currentEvents = emptyList()
+                        ScreenState.Loading -> Unit
                     }
+                    showEventMarkers()
+                    focusRequestedEvent()
                 }
                 launch {
                     viewModel.currentUser.collect { user ->
@@ -126,6 +128,22 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                 }
             }
         }
+    }
+
+    private fun focusRequestedEvent() {
+        val eventId = arguments?.getLong(ARG_EVENT_ID, -1L)?.takeIf { it > 0L } ?: return
+        if (focusedEventId == eventId) return
+        val event = currentEvents.firstOrNull { it.id == eventId } ?: return
+        val latitude = event.latitude
+        val longitude = event.longitude
+        if (latitude == null || longitude == null) {
+            Toast.makeText(requireContext(), R.string.event_no_coordinates, Toast.LENGTH_SHORT).show()
+            focusedEventId = eventId
+            return
+        }
+        focusedEventId = eventId
+        binding.mapView.map.move(CameraPosition(Point(latitude, longitude), 16.0f, 0.0f, 0.0f))
+        showEventCard(event)
     }
 
     private fun setupMap() {

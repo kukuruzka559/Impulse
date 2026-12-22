@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
 import com.example.impulse.domain.model.Chat
 import com.example.impulse.domain.model.News
+import com.example.impulse.domain.model.Event
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.chat.ChatViewModel
 import com.example.impulse.ui.chat.SharedNewsMessage
@@ -36,7 +37,25 @@ class NewsShareSheet(
     private val chatViewModel: ChatViewModel,
     private val blurTarget: View
 ) {
-    fun show(news: News) {
+    fun show(news: News) = showContent(
+        news.title,
+        news.description,
+        SharedNewsMessage.encode(news),
+        fragment.getString(R.string.news_share_choose_chat),
+        fragment.getString(R.string.news_share_sent),
+        fragment.getString(R.string.share_news)
+    )
+
+    fun show(event: Event) = showContent(
+        event.title,
+        event.description,
+        SharedNewsMessage.encode(event),
+        fragment.getString(R.string.event_share_choose_chat),
+        fragment.getString(R.string.event_share_sent),
+        fragment.getString(R.string.share_event)
+    )
+
+    private fun showContent(title: String, description: String, payload: String, sheetTitle: String, sentMessage: String, systemShareTitle: String) {
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             val chats = runCatching { chatViewModel.chatsForSharing() }
             if (!fragment.isAdded) return@launch
@@ -46,11 +65,11 @@ class NewsShareSheet(
                     error.message ?: fragment.getString(R.string.news_share_failed),
                     Toast.LENGTH_LONG
                 ).show()
-            }.onSuccess { showSheet(news, it) }
+            }.onSuccess { showSheet(title, description, payload, sheetTitle, sentMessage, systemShareTitle, it) }
         }
     }
 
-    private fun showSheet(news: News, chats: List<Chat>) {
+    private fun showSheet(title: String, description: String, payload: String, sheetTitle: String, sentMessage: String, systemShareTitle: String, chats: List<Chat>) {
         val context = fragment.requireContext()
         val content = LayoutInflater.from(context).inflate(R.layout.dialog_news_share, FrameLayout(context), false)
         val dialog = BottomSheetDialog(context)
@@ -78,6 +97,7 @@ class NewsShareSheet(
         val selectedRecipients = linkedMapOf<String, NewsShareRecipient>()
         val sendButton = content.findViewById<MaterialButton>(R.id.shareNewsSendButton)
         val subtitle = content.findViewById<TextView>(R.id.shareSheetSubtitle)
+        content.findViewById<TextView>(R.id.shareSheetTitle).text = sheetTitle
         val favoriteCheck = content.findViewById<ImageView>(R.id.shareFavoriteCheck)
         val favoriteRow = content.findViewById<View>(R.id.shareFavoriteRow)
         val search = content.findViewById<EditText>(R.id.shareRecipientSearch)
@@ -154,20 +174,19 @@ class NewsShareSheet(
         }
 
         content.findViewById<View>(R.id.shareSheetSystemShare).setOnClickListener {
-            val text = listOf(news.title, news.description).filter(String::isNotBlank).joinToString("\n\n")
+            val text = listOf(title, description).filter(String::isNotBlank).joinToString("\n\n")
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TITLE, news.title)
+                putExtra(Intent.EXTRA_TITLE, title)
                 putExtra(Intent.EXTRA_TEXT, text)
             }
-            fragment.startActivity(Intent.createChooser(intent, fragment.getString(R.string.share_news)))
+            fragment.startActivity(Intent.createChooser(intent, systemShareTitle))
         }
         sendButton.setOnClickListener {
             sendButton.isEnabled = false
             fragment.viewLifecycleOwner.lifecycleScope.launch {
                 var failed = 0
                 var firstFailure: String? = null
-                val payload = SharedNewsMessage.encode(news)
                 selectedRecipients.values.toList().forEach { recipient ->
                     val result = runCatching {
                         when {
@@ -184,7 +203,7 @@ class NewsShareSheet(
                 if (dialog.isShowing) dialog.dismiss()
                 if (fragment.isAdded) {
                     val message = when {
-                        failed == 0 -> fragment.getString(R.string.news_share_sent)
+                        failed == 0 -> sentMessage
                         failed < selectedRecipients.size -> fragment.getString(R.string.news_share_partial, failed, selectedRecipients.size)
                         else -> fragment.getString(R.string.news_share_failed_detail, firstFailure ?: fragment.getString(R.string.news_share_failed))
                     }
@@ -193,14 +212,13 @@ class NewsShareSheet(
             }
         }
 
-        val originalEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             blurTarget.setRenderEffect(RenderEffect.createBlurEffect(16f, 16f, Shader.TileMode.CLAMP))
-            true
-        } else false
+        }
         dialog.setOnDismissListener {
             searchJob?.cancel()
             contactsJob.cancel()
-            if (originalEffect) blurTarget.setRenderEffect(null)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) blurTarget.setRenderEffect(null)
         }
         dialog.setOnShowListener {
             dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)

@@ -126,7 +126,7 @@
                 android:id="@+id/tvEventTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Рождественский благотворительный концерт"
+                android:text="@string/event_title_placeholder"
                 style="@style/Heading2"
                 android:textColor="@color/color_accent_blue"
                 android:maxLines="2"
@@ -139,7 +139,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Встреча, где через живопись, письмо или музыку мы прославляем Творца и открываем свои таланты."
+                android:text="@string/event_description_placeholder_long"
                 style="@style/Body16Light"
                 android:textColor="@color/color_gray"
                 android:maxLines="3"
@@ -170,7 +170,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="Антон Горкин"
+                    android:text="@string/event_author_placeholder"
                     style="@style/Body16Medium"
                     android:textColor="@color/color_accent_blue"/>
 
@@ -196,7 +196,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:text="ул. Кого-нибудь 45"
+                    android:text="@string/event_address_placeholder"
                     style="@style/Body14Light"
                     android:textColor="@color/color_accent_blue"
                     android:maxLines="1"
@@ -206,7 +206,7 @@
                     android:id="@+id/tvParticipants"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="256 участников"
+                    android:text="@string/event_participants_count_placeholder"
                     style="@style/Body14Light"
                     android:textColor="@color/color_gray"/>
 
@@ -225,13 +225,18 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
+                    android:contentDescription="@string/event_add_to_calendar"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
                     android:text="Добавить в календарь"
                     android:textSize="14sp"
                     android:textColor="@color/color_white"
+                    app:iconSize="20dp"
                     app:icon="@drawable/ic_calendar"
                     app:iconTint="@color/color_white"
                     app:iconGravity="textStart"
-                    app:iconPadding="8dp"
+                    app:iconPadding="0dp"
                     app:cornerRadius="12dp"
                     app:backgroundTint="@color/color_accent_blue"
                     app:strokeWidth="0dp"
@@ -247,13 +252,15 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:text=""
+                    android:contentDescription="@string/event_open_location"
                     app:icon="@drawable/ic_map_marker"
                     app:iconTint="@color/color_gray"
                     app:iconSize="22dp"
                     app:iconPadding="0dp"
-                    app:strokeColor="@color/color_gray"
-                    app:strokeWidth="1dp"
-                    app:cornerRadius="24dp"/>
+                    app:strokeWidth="0dp"
+                    app:backgroundTint="@color/color_white"
+                    app:cornerRadius="12dp"
+                    app:elevation="0dp"/>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnShareEvent"
@@ -265,13 +272,15 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:text=""
+                    android:contentDescription="@string/event_share"
                     app:icon="@drawable/ic_share"
                     app:iconTint="@color/color_gray"
                     app:iconSize="22dp"
                     app:iconPadding="0dp"
-                    app:strokeColor="@color/color_gray"
-                    app:strokeWidth="1dp"
-                    app:cornerRadius="24dp"/>
+                    app:strokeWidth="0dp"
+                    app:backgroundTint="@color/color_white"
+                    app:cornerRadius="12dp"
+                    app:elevation="0dp"/>
 
             </LinearLayout>
 

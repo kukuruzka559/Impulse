@@ -32,7 +32,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Ваши мероприятия"
+                android:text="@string/home_your_events"
                 style="@style/Body16Light"
                 android:textSize="18sp"
                 android:textColor="@color/color_dark_gray"/>
@@ -45,7 +45,7 @@
                 android:minHeight="0dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="+"
+                android:text="@string/action_add"
                 android:textSize="27sp"
                 android:textStyle="normal"
                 android:padding="0dp"
@@ -84,7 +84,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Мероприятия"
+            android:text="@string/home_events"
             style="@style/Heading1"
             android:textColor="@color/color_charcoal"/>
 
@@ -138,8 +138,8 @@
             android:paddingEnd="4dp"
             android:background="@android:color/transparent"
             android:src="@drawable/ic_sort"
-            android:tint="@color/color_accent_blue"
-            android:contentDescription="Сортировка" />
+            app:tint="@color/color_accent_blue"
+            android:contentDescription="@string/events_sort_description" />
 
         <TextView
             android:id="@+id/tvSortTitle"
@@ -147,7 +147,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="4dp"
-            android:text="По дате: ближайшие"
+            android:text="@string/events_sort_upcoming"
             style="@style/Body16Light"
             android:textColor="@color/color_dark_gray"/>
 
@@ -171,8 +171,8 @@
             android:layout_marginStart="8dp"
             android:background="@android:color/transparent"
             android:src="@drawable/ic_filter"
-            android:tint="@color/color_gray"
-            android:contentDescription="Фильтры"/>
+            app:tint="@color/color_gray"
+            android:contentDescription="@string/events_filter_description"/>
 
     </LinearLayout>
 

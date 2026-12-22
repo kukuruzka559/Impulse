@@ -16,6 +16,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.impulse.ui.chat.ChatViewModel
+import com.example.impulse.ui.news.NewsShareSheet
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentHomeBinding
@@ -30,6 +32,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private val viewModel: HomeViewModel by viewModels()
+    private val chatViewModel: ChatViewModel by viewModels()
     private var searchQuery = ""
     private var sort = EventSort.DATE
     private var cityQuery = ""
@@ -222,7 +225,37 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             findNavController().navigate(R.id.profileFragment, Bundle().apply {
                 putLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, userId)
             })
+        }, onAddToCalendar = ::addEventToCalendar, onShowOnMap = ::showEventOnMap, onShare = ::shareEvent)
+    }
+
+    private fun addEventToCalendar(event: com.example.impulse.domain.model.Event) {
+        if (event.authorId == viewModel.currentUserId) {
+            Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
+            return
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = runCatching { viewModel.joinEvent(event.id) }
+            if (!isAdded) return@launch
+            val message = if (result.isSuccess) R.string.event_joined else R.string.event_join_failed
+            Toast.makeText(requireContext(), result.exceptionOrNull()?.message ?: getString(message), Toast.LENGTH_LONG).show()
+            if (result.isSuccess) viewModel.refresh()
+        }
+    }
+
+    private fun showEventOnMap(event: com.example.impulse.domain.model.Event) {
+        val latitude = event.latitude
+        val longitude = event.longitude
+        if (latitude == null || longitude == null) {
+            Toast.makeText(requireContext(), R.string.event_no_coordinates, Toast.LENGTH_SHORT).show()
+            return
+        }
+        findNavController().navigate(R.id.mapFragment, Bundle().apply {
+            putLong(com.example.impulse.ui.map.MapFragment.ARG_EVENT_ID, event.id)
         })
+    }
+
+    private fun shareEvent(event: com.example.impulse.domain.model.Event) {
+        NewsShareSheet(this, chatViewModel, binding.root).show(event)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -4,14 +4,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
     android:paddingHorizontal="32dp">
 
     <TextView
         android:id="@+id/greeting"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Здравствуй, Иван"
+        android:text="@string/profile_setup_greeting"
         android:textColor="@color/text_primary"
         android:textSize="22sp"
         android:textStyle="bold"
@@ -27,6 +26,8 @@
         android:layout_height="164dp"
         android:background="@drawable/bg_profile_avatar"
         app:layout_constraintTop_toBottomOf="@id/greeting"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="40dp">
 
         <ImageView
@@ -36,7 +37,7 @@
             android:layout_gravity="center"
             android:src="@drawable/ic_person_outline"
             android:scaleType="centerInside"
-            android:contentDescription="Аватар пользователя" />
+            android:contentDescription="@string/profile_avatar_description" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/editAvatarButton"
@@ -44,7 +45,7 @@
             android:layout_height="48dp"
             android:layout_gravity="bottom|end"
             android:src="@drawable/ic_edit"
-            android:contentDescription="Добавить фотографию"
+            android:contentDescription="@string/profile_add_photo"
             app:backgroundTint="@color/primary_light"
             app:tint="@color/text_secondary"
             app:elevation="0dp"
@@ -64,7 +65,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Добавьте описание профиля"
+            android:text="@string/profile_add_description"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
@@ -74,7 +75,7 @@
             android:layout_height="50dp"
             android:layout_marginTop="2dp"
             android:background="@drawable/bg_auth_input"
-            android:hint="Описание профиля"
+            android:hint="@string/profile_description_hint"
             android:inputType="textCapSentences"
             android:paddingHorizontal="16dp"
             android:textColor="@color/text_primary"
@@ -88,7 +89,7 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginBottom="130dp"
-        android:text="Начать"
+        android:text="@string/profile_start"
         android:textSize="14sp"
         android:textColor="@color/background"
         app:backgroundTint="@color/primary"

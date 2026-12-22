@@ -32,7 +32,9 @@
     <fragment
         android:id="@+id/mapFragment"
         android:name="com.example.impulse.ui.map.MapFragment"
-        android:label="Карта" />
+        android:label="Карта">
+        <argument android:name="eventId" app:argType="long" android:defaultValue="-1L" />
+    </fragment>
 
     <fragment
         android:id="@+id/calendarFragment"

@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/color_white"
     android:padding="12dp">
 
     <LinearLayout
@@ -19,7 +18,7 @@
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_arrow_left"
-            android:contentDescription="Назад"
+            android:contentDescription="@string/new_message_back_description"
             app:tint="@color/text_secondary" />
 
         <TextView
@@ -27,7 +26,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Новое сообщение"
+            android:text="@string/new_message_title"
             android:textColor="@color/text_secondary"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -51,9 +50,10 @@
             android:layout_width="40dp"
             android:layout_height="wrap_content"
             android:src="@drawable/ic_users"
+            android:contentDescription="@string/new_message_group_icon_description"
             android:textSize="25sp"
             android:gravity="center"
-            android:tint="@color/color_dark_gray"
+            app:tint="@color/color_dark_gray"
              />
 
 
@@ -61,7 +61,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Создать группу"
+            android:text="@string/new_message_create_group"
             android:textSize="16sp"
             android:textColor="@color/text_secondary" />
 

@@ -7,13 +7,14 @@ import com.example.impulse.domain.model.Chat
 import com.example.impulse.databinding.ItemChatBinding
 import com.example.impulse.ui.images.loadImpulseImage
 import com.example.impulse.R
+import com.example.impulse.ui.chat.SharedNewsMessage
 
 class ChatAdapter(
     private val chats: List<Chat>,
     private val onClick: (Chat) -> Unit
 ) : RecyclerView.Adapter<ChatAdapter.ChatViewHolder>() {
 
-    inner class ChatViewHolder(
+    class ChatViewHolder(
         val binding: ItemChatBinding
     ) : RecyclerView.ViewHolder(binding.root)
 
@@ -38,8 +39,10 @@ class ChatAdapter(
 
         with(holder.binding) {
             chatTitle.text = chat.title
-            chatLastMessage.text = chat.lastMessage
+            val sharedNews = SharedNewsMessage.decode(chat.lastMessage)
+            chatLastMessage.text = sharedNews?.title?.ifBlank { sharedNews.description } ?: chat.lastMessage
             chatDate.text = chat.date
+            chatDivider.visibility = if (position < chats.lastIndex) android.view.View.VISIBLE else android.view.View.GONE
             chatAvatar.loadImpulseImage(
                 chat.avatarUrl,
                 if (chat.type == "GROUP") R.drawable.ic_users else R.drawable.ic_avatar_placeholder,
