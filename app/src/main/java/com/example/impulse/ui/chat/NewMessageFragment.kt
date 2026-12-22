@@ -9,6 +9,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navOptions
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentNewMessageBinding
@@ -56,10 +57,16 @@ class NewMessageFragment : Fragment(R.layout.fragment_new_message) {
                 } }
                 launch { viewModel.createdChat.collect { state ->
                     when (state) {
-                        is ScreenState.Success -> findNavController().navigate(R.id.action_newMessageFragment_to_conversationFragment, Bundle().apply {
-                            putLong("chatId", state.data.id)
-                            putString("chatTitle", state.data.title)
-                        })
+                        is ScreenState.Success -> findNavController().navigate(
+                            R.id.action_newMessageFragment_to_conversationFragment,
+                            Bundle().apply {
+                                putLong("chatId", state.data.id)
+                                putString("chatTitle", state.data.title)
+                            },
+                            navOptions {
+                                popUpTo(R.id.chatFragment) { inclusive = false }
+                            }
+                        )
                         is ScreenState.Error -> android.widget.Toast.makeText(requireContext(), state.message, android.widget.Toast.LENGTH_LONG).show()
                         else -> Unit
                     }
