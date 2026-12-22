@@ -52,7 +52,8 @@ fun UserEntity.toContact() = Contact(
     id = id,
     name = listOf(firstName, lastName).filter(String::isNotBlank).joinToString(" ").ifBlank { "Пользователь $id" },
     status = phone.orEmpty(),
-    initials = (firstName.firstOrNull()?.toString().orEmpty() + lastName.firstOrNull()?.toString().orEmpty()).ifBlank { "?" }
+    initials = (firstName.firstOrNull()?.toString().orEmpty() + lastName.firstOrNull()?.toString().orEmpty()).ifBlank { "?" },
+    avatarUrl = avatarUrl
 )
 
 fun EventDto.toEntity() = EventEntity(
@@ -149,7 +150,8 @@ fun ChatDto.toDomain(titleOverride: String? = null, lastMessage: String = "") = 
     date = createdAt.toEpochMillis().toDisplayDate(),
     type = type.orEmpty(),
     memberIds = memberIds.orEmpty(),
-    avatarUrl = imageUrl
+    avatarUrl = imageUrl,
+    creatorId = creatorId
 )
 
 fun ChatWithParticipants.toDomain(
@@ -163,7 +165,8 @@ fun ChatWithParticipants.toDomain(
     date = chat.createdAtMillis.toDisplayDate(),
     type = chat.type,
     memberIds = participants.map { it.userId },
-    avatarUrl = avatarUrlOverride ?: chat.imageUrl
+    avatarUrl = avatarUrlOverride ?: chat.imageUrl,
+    creatorId = chat.creatorId
 )
 
 fun MessageDto.toEntity(defaultChatId: Long) = MessageEntity(

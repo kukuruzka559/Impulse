@@ -1,6 +1,8 @@
 package com.example.impulse.ui.chat
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -24,7 +26,10 @@ class CreateGroupFragment : Fragment(R.layout.fragment_create_group) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentCreateGroupBinding.bind(view)
         adapter = ContactAdapter(emptyList(), selectionMode = true) { _, _ ->
-            binding.selectedCount.text = "Выбрано: ${adapter.getSelectedContacts().size}"
+            binding.selectedCount.text = getString(
+                R.string.create_group_selected_count,
+                adapter.getSelectedContacts().size
+            )
         }
         binding.contactsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.contactsRecyclerView.adapter = adapter
@@ -37,15 +42,23 @@ class CreateGroupFragment : Fragment(R.layout.fragment_create_group) {
                 putLongArray("selectedContactIds", selected.map { it.id }.toLongArray())
             })
         }
+        binding.contactSearchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                viewModel.filterFollowedContacts(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.contacts.collect { state ->
+                viewModel.followedContacts.collect { state ->
                     if (state is ScreenState.Success) adapter.submitContacts(state.data)
                     else if (state is ScreenState.Error) state.cachedData?.let(adapter::submitContacts)
+                    else if (state is ScreenState.Empty) adapter.submitContacts(emptyList())
                 }
             }
         }
-        viewModel.searchContacts()
+        viewModel.loadFollowedContacts()
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }

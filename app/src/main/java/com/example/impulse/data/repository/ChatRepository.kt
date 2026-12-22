@@ -8,10 +8,12 @@ import com.example.impulse.data.mapper.toDomain
 import com.example.impulse.data.mapper.toEntity
 import com.example.impulse.data.mapper.toParticipants
 import com.example.impulse.data.remote.dto.ChatRequestDto
+import com.example.impulse.data.remote.dto.ChatUpdateRequestDto
 import com.example.impulse.data.remote.network.apiRequest
 import com.example.impulse.data.remote.source.ImpulseRemoteDataSource
 import com.example.impulse.domain.model.Chat
 import com.google.gson.Gson
+import okhttp3.MultipartBody
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -92,16 +94,24 @@ class ChatRepository(
         return response.toDomain(titleOverride = response.title ?: title)
     }
 
-    @Suppress("unused") // Операция репозитория пригодится экрану управления участниками группы.
+    suspend fun updateGroupTitle(chatId: Long, title: String) {
+        val response = apiRequest(gson) { remote.chats.updateGroup(chatId, ChatUpdateRequestDto(title.trim())) }
+        saveChats(listOf(response.toEntity()), response.toParticipants())
+    }
+
     suspend fun addMember(chatId: Long, userId: Long) {
         apiRequest(gson) { remote.chats.addMember(chatId, userId) }
         refreshChat(chatId)
     }
 
-    @Suppress("unused") // Операция репозитория пригодится экрану управления участниками группы.
     suspend fun removeMember(chatId: Long, userId: Long) {
         apiRequest(gson) { remote.chats.removeMember(chatId, userId) }
         refreshChat(chatId)
+    }
+
+    suspend fun uploadGroupImage(chatId: Long, file: MultipartBody.Part) {
+        val response = apiRequest(gson) { remote.chats.uploadImage(chatId, file) }
+        saveChats(listOf(response.toEntity()), response.toParticipants())
     }
 
     @Suppress("unused") // Операция репозитория пригодится экрану выхода из группы.

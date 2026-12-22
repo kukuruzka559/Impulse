@@ -1,16 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/color_white">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="12dp">
+    android:padding="12dp"
+    android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -23,7 +18,7 @@
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_arrow_left"
-                android:contentDescription="Назад"
+                android:contentDescription="@string/back"
                 app:tint="@color/text_secondary" />
 
             <LinearLayout
@@ -36,7 +31,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Создать группу"
+                    android:text="@string/create_group_title"
                     android:textColor="@color/text_secondary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -44,26 +39,50 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="до 200000 человек"
+                    android:text="@string/create_group_member_limit"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
             </LinearLayout>
 
-            <View
-                android:layout_width="40dp"
-                android:layout_height="40dp" />
+            <View android:layout_width="40dp" android:layout_height="40dp" />
 
         </LinearLayout>
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="12dp"
-            android:text="Выберите кого хотите пригласить"
-            android:textColor="@color/text_secondary"
-            android:textSize="16sp" />
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_search"
+            android:gravity="center_vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_search"
+                android:contentDescription="@string/search"
+                app:tint="@color/text_secondary" />
+
+            <EditText
+                android:id="@+id/contactSearchInput"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="@string/create_group_search_hint"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:singleLine="true"
+                android:textColor="@color/text_secondary"
+                android:textColorHint="@color/color_dark_gray"
+                android:textSize="15sp" />
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/contactsRecyclerView"
@@ -72,26 +91,31 @@
             android:layout_weight="1"
             android:clipToPadding="false" />
 
-        <TextView
-            android:id="@+id/selectedCount"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="8dp"
-            android:text="Выбрано: 0"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            android:layout_height="52dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-    </LinearLayout>
+            <TextView
+                android:id="@+id/selectedCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="@string/create_group_selected_count_zero"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/nextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="24dp"
-        android:src="@drawable/ic_arrow_right"
-        android:contentDescription="Продолжить"
-        app:backgroundTint="@color/primary"
-        app:tint="@color/color_white" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/nextButton"
+                android:layout_width="96dp"
+                android:layout_height="44dp"
+                android:text="@string/create_group_next"
+                android:textSize="14sp"
+                android:textColor="@color/color_white"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="22dp" />
+        </LinearLayout>
 
-</FrameLayout>
+</LinearLayout>

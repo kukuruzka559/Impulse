@@ -16,6 +16,7 @@ import com.example.impulse.ui.news.NewsFragment
 import com.example.impulse.ui.home.HomeFragment
 import androidx.navigation.NavController
 import com.example.impulse.ui.chat.ChatFragment
+import com.example.impulse.ui.chat.ConversationFragment
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -34,6 +35,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+    private var conversationSearchActive = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,7 +50,7 @@ class MainActivity : AppCompatActivity() {
         val navHost = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
 
-        navController = navHost.navController
+        val navController = navHost.navController
 
         binding.bottomNavigation.setupWithNavController(navController)
 
@@ -93,16 +95,34 @@ class MainActivity : AppCompatActivity() {
             when (navController.currentDestination?.id) {
                 R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)
                 R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)
+                R.id.chatFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? ChatFragment)?.onSearchQueryChanged(query)
+                R.id.conversationFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? ConversationFragment)?.onSearchQueryChanged(query)
             }
         }
 
         binding.searchButton.setOnClickListener {
-            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.chatFragment)) {
+            if (navController.currentDestination?.id == R.id.conversationFragment) {
+                if (conversationSearchActive) {
+                    binding.newsSearchInput.setText("")
+                    binding.newsSearchInput.clearFocus()
+                    (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager)
+                        .hideSoftInputFromWindow(binding.newsSearchInput.windowToken, 0)
+                    conversationSearchActive = false
+                } else {
+                    conversationSearchActive = true
+                }
+                updateToolbar(R.id.conversationFragment, navHost)
+                if (!conversationSearchActive) return@setOnClickListener
+            }
+            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.chatFragment, R.id.conversationFragment)) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
                 val inputMethod = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
                 inputMethod.showSoftInput(binding.newsSearchInput, 0)
             }
+        }
+        binding.conversationToolbarHeader.setOnClickListener {
+            (navHost.childFragmentManager.primaryNavigationFragment as? ConversationFragment)?.onConversationTitleClicked()
         }
 
         // Логи для avatar
@@ -129,6 +149,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
+            if (destination.id != R.id.conversationFragment) conversationSearchActive = false
             updateToolbar(destination.id, navHost)
         }
     }
@@ -145,22 +166,53 @@ class MainActivity : AppCompatActivity() {
             R.id.profileSetupFragment
         )
         val isNewsDetail = destinationId == R.id.newsDetailFragment
+        val isConversation = destinationId == R.id.conversationFragment
+        val isCreateGroupSelection = destinationId == R.id.createGroupFragment
         val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.chatFragment
 
         binding.profileBackButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
         binding.profileEditButton.visibility = if (isProfileScreen && destinationId != R.id.profileFragment) View.VISIBLE else View.GONE
         binding.avatar.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
+        binding.profileBackButton.visibility = if (isProfileScreen || isConversation) View.VISIBLE else View.GONE
+        binding.profileEditButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
+        binding.avatar.visibility = if (isProfileScreen || isConversation) View.GONE else View.VISIBLE
         binding.settingsButton.visibility = View.GONE
         binding.searchButton.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
-        binding.toolbar.visibility = if (isAuthScreen || isNewsDetail) View.GONE else View.VISIBLE
-        binding.newsSearchInput.visibility = if (showSearch) View.VISIBLE else View.GONE
-        binding.toolbarSpacer.visibility = if (showSearch) View.GONE else View.VISIBLE
+        if (isConversation && conversationSearchActive) {
+            binding.searchButton.setImageResource(R.drawable.ic_close)
+            binding.searchButton.contentDescription = getString(R.string.chat_search_close)
+        } else {
+            binding.searchButton.setImageResource(R.drawable.ic_search)
+            binding.searchButton.contentDescription = getString(R.string.search)
+        }
+        binding.toolbar.visibility = if (isAuthScreen || isNewsDetail || isCreateGroupSelection) View.GONE else View.VISIBLE
+        binding.conversationToolbarHeader.visibility = if (isConversation && !conversationSearchActive) View.VISIBLE else View.GONE
+        binding.newsSearchInput.visibility = if (showSearch || (isConversation && conversationSearchActive)) View.VISIBLE else View.GONE
+        binding.toolbarSpacer.visibility = if (showSearch || isConversation) View.GONE else View.VISIBLE
         binding.bottomNavigation.visibility = if (isAuthScreen) View.GONE else View.VISIBLE
+
+        if (isConversation) {
+            val fragment = navHost.childFragmentManager.primaryNavigationFragment as? ConversationFragment
+            val chat = fragment?.currentChat
+            updateConversationToolbar(
+                title = chat?.title ?: fragment?.currentConversationTitle.orEmpty(),
+                subtitle = if (chat?.type == "GROUP") resources.getQuantityString(
+                    R.plurals.chat_group_member_count,
+                    chat.memberIds.size,
+                    chat.memberIds.size
+                ) else null,
+                avatarUrl = chat?.avatarUrl,
+                isGroup = chat?.type == "GROUP"
+            )
+            binding.newsSearchInput.hint = getString(R.string.chat_search_hint)
+            val query = fragment?.currentSearchQuery.orEmpty()
+            if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
+        }
 
         ConstraintSet().apply {
             clone(binding.root)
             clear(R.id.nav_host_fragment, ConstraintSet.TOP)
-            if (isNewsDetail) {
+            if (isNewsDetail || isCreateGroupSelection) {
                 connect(R.id.nav_host_fragment, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
             } else {
                 connect(R.id.nav_host_fragment, ConstraintSet.TOP, R.id.toolbar, ConstraintSet.BOTTOM)
@@ -182,6 +234,17 @@ class MainActivity : AppCompatActivity() {
             }
             if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
         }
+    }
+
+    fun updateConversationToolbar(title: String, subtitle: String?, avatarUrl: String?, isGroup: Boolean) {
+        binding.conversationToolbarTitle.text = title
+        binding.conversationToolbarSubtitle.text = subtitle.orEmpty()
+        binding.conversationToolbarSubtitle.visibility = if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
+        binding.conversationToolbarAvatar.loadImpulseImage(
+            avatarUrl,
+            if (isGroup) R.drawable.ic_users else R.drawable.ic_avatar_placeholder,
+            circleCrop = true
+        )
     }
 
     fun setProfileEditButtonVisible(visible: Boolean) {

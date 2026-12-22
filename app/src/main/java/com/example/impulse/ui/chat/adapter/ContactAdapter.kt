@@ -1,26 +1,42 @@
 package com.example.impulse.ui.chat.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.example.impulse.domain.model.Contact
+import com.example.impulse.R
 import com.example.impulse.databinding.ItemContactBinding
+import com.example.impulse.domain.model.Contact
+import com.example.impulse.ui.images.loadImpulseImage
 
 class ContactAdapter(
-    contacts: List<Contact>,
+    private var contacts: List<Contact>,
     private val selectionMode: Boolean = false,
+    private val showAddAction: Boolean = false,
     private val onClick: (Contact, Boolean) -> Unit
 ) : RecyclerView.Adapter<ContactAdapter.ContactViewHolder>() {
-
-    private var contacts: List<Contact> = contacts
     private val selectedIds = mutableSetOf<Long>()
-
-    fun submitContacts(items: List<Contact>) {
-        contacts = items
-        notifyDataSetChanged()
+    private val knownContacts = linkedMapOf<Long, Contact>().apply {
+        contacts.forEach { put(it.id, it) }
     }
 
-    inner class ContactViewHolder(
+    fun submitContacts(items: List<Contact>) {
+        val oldItems = contacts
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = oldItems.size
+            override fun getNewListSize() = items.size
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                oldItems[oldItemPosition].id == items[newItemPosition].id
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                oldItems[oldItemPosition] == items[newItemPosition]
+        })
+        contacts = items
+        items.forEach { knownContacts[it.id] = it }
+        diff.dispatchUpdatesTo(this)
+    }
+
+    class ContactViewHolder(
         val binding: ItemContactBinding
     ) : RecyclerView.ViewHolder(binding.root)
 
@@ -48,11 +64,19 @@ class ContactAdapter(
 
             contactName.text = contact.name
             contactStatus.text = contact.status
-            contactAvatar.text = contact.initials
+            contactAvatar.loadImpulseImage(contact.avatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
+            contactStatus.visibility = if (contact.status.isBlank()) View.GONE else View.VISIBLE
+            contactDivider.visibility = if (position < contacts.lastIndex) View.VISIBLE else View.GONE
 
             contactCheckbox.visibility =
-                if (selectionMode) android.view.View.VISIBLE
-                else android.view.View.GONE
+                if (selectionMode) View.VISIBLE
+                else View.GONE
+            contactAddButton.visibility =
+                if (showAddAction) View.VISIBLE
+                else View.GONE
+            contactAddButton.setOnClickListener {
+                if (showAddAction) onClick(contact, false)
+            }
 
             contactCheckbox.setOnCheckedChangeListener(null)
 
@@ -70,7 +94,7 @@ class ContactAdapter(
                 onClick(contact, checked)
             }
 
-            root.setOnClickListener {
+            contactRow.setOnClickListener {
 
                 if (selectionMode) {
 
@@ -88,6 +112,6 @@ class ContactAdapter(
     override fun getItemCount() = contacts.size
 
     fun getSelectedContacts(): List<Contact> {
-        return contacts.filter { selectedIds.contains(it.id) }
+        return knownContacts.values.filter { selectedIds.contains(it.id) }
     }
 }
