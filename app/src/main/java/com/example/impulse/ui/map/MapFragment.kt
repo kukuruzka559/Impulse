@@ -546,6 +546,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         val eventView = LayoutInflater.from(context).inflate(R.layout.item_event, container, false)
         container.addView(eventView)
         selectedEventCard = eventView
+        eventView.findViewById<View>(R.id.btnEditEvent).visibility = View.GONE
 
         eventView.findViewById<TextView>(R.id.tvEventTitle).text = event.title
         eventView.findViewById<TextView>(R.id.tvEventDescription).text = event.description
