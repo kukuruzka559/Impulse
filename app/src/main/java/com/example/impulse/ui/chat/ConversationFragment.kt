@@ -9,6 +9,7 @@ import android.widget.Toast
 import android.widget.ImageView
 import android.view.LayoutInflater
 import androidx.core.view.setPadding
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -104,7 +105,11 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 text = message.content.ifBlank { message.attachmentUrl.orEmpty() }
                 setPadding((14 * resources.displayMetrics.density).toInt())
                 setTextColor(if (mine) resources.getColor(R.color.color_white, null) else resources.getColor(R.color.text_secondary, null))
-                background = resources.getDrawable(if (mine) R.drawable.bg_message_sent else R.drawable.bg_message_received, null)
+                background = ResourcesCompat.getDrawable(
+                    resources,
+                    if (mine) R.drawable.bg_message_sent else R.drawable.bg_message_received,
+                    null
+                )
                 maxWidth = (resources.displayMetrics.widthPixels * 0.75f).toInt()
             }
             row.addView(bubble)

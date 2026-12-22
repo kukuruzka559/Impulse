@@ -7,6 +7,7 @@ import android.os.Build
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
@@ -28,6 +29,7 @@ import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class NewsShareSheet(
     private val fragment: Fragment,
@@ -50,7 +52,7 @@ class NewsShareSheet(
 
     private fun showSheet(news: News, chats: List<Chat>) {
         val context = fragment.requireContext()
-        val content = LayoutInflater.from(context).inflate(R.layout.dialog_news_share, null, false)
+        val content = LayoutInflater.from(context).inflate(R.layout.dialog_news_share, FrameLayout(context), false)
         val dialog = BottomSheetDialog(context)
         dialog.setContentView(content)
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
@@ -142,7 +144,7 @@ class NewsShareSheet(
                 displayedRecipients = emptyList()
                 adapter.submit(displayedRecipients, selectedRecipients.keys)
                 searchJob = fragment.viewLifecycleOwner.lifecycleScope.launch {
-                    delay(250)
+                    delay(250.milliseconds)
                     chatViewModel.searchContacts(query)
                 }
             } else {
@@ -198,7 +200,7 @@ class NewsShareSheet(
         dialog.setOnDismissListener {
             searchJob?.cancel()
             contactsJob.cancel()
-            if (originalEffect && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) blurTarget.setRenderEffect(null)
+            if (originalEffect) blurTarget.setRenderEffect(null)
         }
         dialog.setOnShowListener {
             dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)

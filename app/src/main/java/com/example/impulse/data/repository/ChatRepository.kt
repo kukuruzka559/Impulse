@@ -84,16 +84,19 @@ class ChatRepository(
         return response.toDomain(titleOverride = response.title ?: title)
     }
 
+    @Suppress("unused") // Операция репозитория пригодится экрану управления участниками группы.
     suspend fun addMember(chatId: Long, userId: Long) {
         apiRequest(gson) { remote.chats.addMember(chatId, userId) }
         refreshChat(chatId)
     }
 
+    @Suppress("unused") // Операция репозитория пригодится экрану управления участниками группы.
     suspend fun removeMember(chatId: Long, userId: Long) {
         apiRequest(gson) { remote.chats.removeMember(chatId, userId) }
         refreshChat(chatId)
     }
 
+    @Suppress("unused") // Операция репозитория пригодится экрану выхода из группы.
     suspend fun leave(chatId: Long) {
         apiRequest(gson) { remote.chats.leave(chatId) }
         local.chats.delete(chatId)
@@ -123,7 +126,7 @@ class ChatRepository(
         }
     }
 
-    private fun displayTitle(chat: ChatWithParticipants, users: Map<Long, com.example.impulse.data.local.entity.UserEntity>, currentUserId: Long?): String? {
+    private fun displayTitle(chat: ChatWithParticipants, users: Map<Long, UserEntity>, currentUserId: Long?): String? {
         if (!chat.chat.title.isNullOrBlank()) return chat.chat.title
         if (chat.chat.type == "GROUP") return "Группа"
         val other = chat.participants.firstOrNull { it.userId != currentUserId }?.userId
@@ -132,7 +135,7 @@ class ChatRepository(
 
     private fun displayAvatarUrl(
         chat: ChatWithParticipants,
-        users: Map<Long, com.example.impulse.data.local.entity.UserEntity>,
+        users: Map<Long, UserEntity>,
         currentUserId: Long?
     ): String? {
         if (chat.chat.type == "GROUP") return chat.chat.imageUrl

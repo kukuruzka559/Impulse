@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
 import com.example.impulse.ui.images.loadImpulseImage
@@ -27,9 +28,24 @@ class NewsShareRecipientAdapter(
     private var selectedKeys: Set<String> = emptySet()
 
     fun submit(items: List<NewsShareRecipient>, selected: Set<String>) {
-        recipients = items
-        selectedKeys = selected
-        notifyDataSetChanged()
+        val oldRecipients = recipients
+        val oldSelected = selectedKeys
+        recipients = items.toList()
+        selectedKeys = selected.toSet()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldRecipients.size
+            override fun getNewListSize(): Int = recipients.size
+
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                oldRecipients[oldItemPosition].key == recipients[newItemPosition].key
+
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+                val oldItem = oldRecipients[oldItemPosition]
+                val newItem = recipients[newItemPosition]
+                return oldItem == newItem && (oldItem.key in oldSelected) == (newItem.key in selectedKeys)
+            }
+        })
+        diff.dispatchUpdatesTo(this)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecipientViewHolder {

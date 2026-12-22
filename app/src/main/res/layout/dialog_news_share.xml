@@ -86,8 +86,10 @@
             android:layout_height="match_parent"
             android:background="@android:color/transparent"
             android:hint="@string/news_share_search_hint"
+            android:importantForAutofill="no"
             android:inputType="textPersonName"
             android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:singleLine="true"
             android:textColor="@color/color_charcoal"
             android:textColorHint="@color/color_dark_gray"
@@ -119,7 +121,7 @@
             android:layout_height="48dp"
             android:background="@drawable/bg_news_share_favorite"
             android:gravity="center"
-            android:text="★"
+            android:text="@string/news_share_favorite_icon"
             android:textColor="@color/color_white"
             android:textSize="24sp" />
 

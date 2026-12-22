@@ -29,6 +29,7 @@
     <string name="news_share_send_count">Отправить (%1$d)</string>
     <string name="news_share_search_hint">Поиск получателя</string>
     <string name="news_share_favorites">Избранное</string>
+    <string name="news_share_favorite_icon">★</string>
     <string name="news_share_others">Другие пользователи</string>
     <string name="news_share_send">Отправить</string>
     <string name="news_share_partial">Не отправлено: %1$d из %2$d</string>
