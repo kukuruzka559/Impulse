@@ -1,8 +1,22 @@
 package com.example.impulse.ui.map
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PointF
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
+import android.location.Location
+import android.location.LocationManager
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -10,20 +24,33 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationListenerCompat
+import androidx.core.location.LocationManagerCompat
+import androidx.core.location.LocationRequestCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.model.GlideUrl
+import com.bumptech.glide.load.model.LazyHeaders
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
+import com.example.impulse.EventsApplication
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentMapBinding
 import com.example.impulse.domain.model.Event
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
+import com.yandex.mapkit.Animation
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
+import com.yandex.mapkit.map.IconStyle
+import com.yandex.mapkit.map.MapObjectCollection
 import com.yandex.mapkit.map.MapObjectTapListener
+import com.yandex.mapkit.map.PlacemarkMapObject
 import com.yandex.runtime.image.ImageProvider
 import java.lang.ref.WeakReference
 import java.text.SimpleDateFormat
@@ -39,43 +66,79 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private var currentEvents: List<Event> = emptyList()
     private var selectedEventCard: View? = null
 
+    private var eventObjects: MapObjectCollection? = null
+    private var userObjects: MapObjectCollection? = null
+    private var userPlacemark: PlacemarkMapObject? = null
+    private var lastUserPoint: Point? = null
+    private var lastLocationTime = 0L
+    private var cameraCenteredOnUser = false
+    private var locationUpdatesStarted = false
+    private val locationCancellations = mutableListOf<CancellationSignal>()
+
+    private var currentAvatarUrl: String? = null
+    private var userIconProvider: ImageProvider? = null
+    private var defaultIconProvider: ImageProvider? = null
+    private var avatarLoadTarget: CustomTarget<Bitmap>? = null
+
+    private val locationListener = LocationListenerCompat { location ->
+        handleLocationUpdate(location)
+    }
+
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { _ -> }
+    ) { permissions ->
+        if (permissions.values.any { it } || hasLocationPermission()) {
+            startUserLocation()
+        } else {
+            context?.let {
+                Toast.makeText(it, "Без доступа к геолокации не получится показать ваше местоположение", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMapBinding.bind(view)
         setupMap()
         checkLocationPermission()
+        lastUserPoint?.let(::updateUserMarker)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.events.collect { state ->
-                    when (state) {
-                        is ScreenState.Success -> currentEvents = state.data
-                        is ScreenState.Error -> {
-                            currentEvents = state.cachedData.orEmpty()
-                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                launch {
+                    viewModel.events.collect { state ->
+                        when (state) {
+                            is ScreenState.Success -> currentEvents = state.data
+                            is ScreenState.Error -> {
+                                currentEvents = state.cachedData.orEmpty()
+                                Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                            }
+                            ScreenState.Empty -> currentEvents = emptyList()
+                            ScreenState.Loading -> Unit
                         }
-                        ScreenState.Empty -> currentEvents = emptyList()
-                        ScreenState.Loading -> Unit
+                        showEventMarkers()
                     }
-                    showEventMarkers()
+                }
+                launch {
+                    viewModel.currentUser.collect { user ->
+                        updateAvatar(user?.avatarUrl)
+                    }
                 }
             }
         }
     }
 
     private fun setupMap() {
-        binding.mapView.map.move(CameraPosition(Point(53.9006, 27.5590), 12.0f, 0.0f, 0.0f))
+        val map = binding.mapView.map
+        map.move(CameraPosition(Point(DEFAULT_LATITUDE, DEFAULT_LONGITUDE), DEFAULT_ZOOM, 0.0f, 0.0f))
+        eventObjects = map.mapObjects.addCollection()
+        userObjects = map.mapObjects.addCollection()
     }
 
     private fun checkLocationPermission() {
-        val context = context ?: return
-        val fineGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val coarseGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (!fineGranted && !coarseGranted) {
+        if (hasLocationPermission()) {
+            startUserLocation()
+        } else {
             locationPermissionLauncher.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -85,18 +148,215 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         }
     }
 
+    private fun hasLocationPermission(): Boolean {
+        val context = context ?: return false
+        return ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startUserLocation() {
+        if (locationUpdatesStarted || _binding == null || !hasLocationPermission()) return
+        val context = context ?: return
+        val manager = context.applicationContext.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return
+        if (!LocationManagerCompat.isLocationEnabled(manager)) {
+            Toast.makeText(context, "Включите геолокацию, чтобы показать ваше местоположение на карте", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .filter { LocationManagerCompat.hasProvider(manager, it) }
+        if (providers.isEmpty()) return
+
+        locationUpdatesStarted = true
+        providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
+            .maxByOrNull { it.time }
+            ?.let(::handleLocationUpdate)
+
+        val request = LocationRequestCompat.Builder(LOCATION_UPDATE_INTERVAL_MS)
+            .setMinUpdateIntervalMillis(LOCATION_MIN_UPDATE_INTERVAL_MS)
+            .setMinUpdateDistanceMeters(LOCATION_MIN_UPDATE_DISTANCE_METERS)
+            .setQuality(LocationRequestCompat.QUALITY_BALANCED_POWER_ACCURACY)
+            .build()
+        val executor = ContextCompat.getMainExecutor(context)
+        providers.forEach { provider ->
+            runCatching {
+                LocationManagerCompat.requestLocationUpdates(manager, provider, request, executor, locationListener)
+            }
+            val cancellationSignal = CancellationSignal()
+            locationCancellations.add(cancellationSignal)
+            runCatching {
+                LocationManagerCompat.getCurrentLocation(manager, provider, cancellationSignal, executor) { location ->
+                    if (location != null) handleLocationUpdate(location)
+                }
+            }
+        }
+    }
+
+    private fun stopUserLocation() {
+        locationCancellations.forEach { it.cancel() }
+        locationCancellations.clear()
+        if (!locationUpdatesStarted) return
+        locationUpdatesStarted = false
+        val manager = context?.applicationContext?.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return
+        runCatching { LocationManagerCompat.removeUpdates(manager, locationListener) }
+    }
+
+    private fun handleLocationUpdate(location: Location) {
+        if (_binding == null) return
+        if (location.time < lastLocationTime) return
+        lastLocationTime = location.time
+        val point = Point(location.latitude, location.longitude)
+        lastUserPoint = point
+        updateUserMarker(point)
+    }
+
+    private fun updateUserMarker(point: Point) {
+        val collection = userObjects ?: return
+        val placemark = userPlacemark
+        if (placemark == null) {
+            val icon = userIconProvider ?: defaultUserIconProvider() ?: return
+            userPlacemark = collection.addPlacemark(point, icon, userIconStyle())
+        } else {
+            placemark.geometry = point
+        }
+        if (!cameraCenteredOnUser) {
+            cameraCenteredOnUser = true
+            binding.mapView.map.move(
+                CameraPosition(point, USER_LOCATION_ZOOM, 0f, 0f),
+                Animation(Animation.Type.SMOOTH, 0.5f)
+            )
+        }
+    }
+
+    private fun userIconStyle() = IconStyle()
+        .setAnchor(PointF(0.5f, 0.5f))
+        .setZIndex(USER_MARKER_Z_INDEX)
+
+    private fun updateAvatar(url: String?) {
+        if (url == currentAvatarUrl && (url.isNullOrBlank() || userIconProvider != null)) return
+        currentAvatarUrl = url
+        avatarLoadTarget?.let { target -> runCatching { Glide.with(this).clear(target) } }
+        avatarLoadTarget = null
+        if (url.isNullOrBlank()) {
+            userIconProvider = null
+            applyUserMarkerIcon()
+            return
+        }
+        val context = context ?: return
+        val network = (context.applicationContext as? EventsApplication)?.container?.network ?: return
+        val resolvedUrl = network.resolveImageUrl(url) ?: return
+        val cookies = network.cookiesFor(resolvedUrl)
+        val model: Any = if (cookies.isEmpty()) {
+            resolvedUrl.toString()
+        } else {
+            GlideUrl(
+                resolvedUrl.toString(),
+                LazyHeaders.Builder()
+                    .addHeader("Cookie", cookies.joinToString("; ") { "${it.name}=${it.value}" })
+                    .build()
+            )
+        }
+        val target = object : CustomTarget<Bitmap>() {
+            override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+                if (_binding == null || currentAvatarUrl != url) return
+                userIconProvider = ImageProvider.fromBitmap(buildUserMarkerBitmap(resource))
+                applyUserMarkerIcon()
+            }
+
+            override fun onLoadFailed(errorDrawable: Drawable?) {
+                if (currentAvatarUrl == url) {
+                    userIconProvider = null
+                    applyUserMarkerIcon()
+                }
+            }
+
+            override fun onLoadCleared(placeholder: Drawable?) = Unit
+        }
+        avatarLoadTarget = target
+        Glide.with(this)
+            .asBitmap()
+            .load(model)
+            .into(target)
+    }
+
+    private fun applyUserMarkerIcon() {
+        val placemark = userPlacemark ?: return
+        val icon = userIconProvider ?: defaultUserIconProvider() ?: return
+        placemark.setIcon(icon, userIconStyle())
+    }
+
+    private fun defaultUserIconProvider(): ImageProvider? {
+        defaultIconProvider?.let { return it }
+        if (context == null) return null
+        return ImageProvider.fromBitmap(buildUserMarkerBitmap(null)).also { defaultIconProvider = it }
+    }
+
+    private fun buildUserMarkerBitmap(avatar: Bitmap?): Bitmap {
+        val context = requireContext()
+        val density = resources.displayMetrics.density
+        val size = (USER_MARKER_SIZE_DP * density).toInt().coerceAtLeast(1)
+        val border = 3f * density
+        val shadowOffset = 1.5f * density
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val center = size / 2f
+        val radius = center - shadowOffset
+
+        canvas.drawCircle(center, center + shadowOffset, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33000000 })
+        canvas.drawCircle(center, center, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+
+        val innerRadius = radius - border
+        if (avatar != null) {
+            val clip = Path().apply { addCircle(center, center, innerRadius, Path.Direction.CW) }
+            val side = minOf(avatar.width, avatar.height)
+            val left = (avatar.width - side) / 2
+            val top = (avatar.height - side) / 2
+            val src = Rect(left, top, left + side, top + side)
+            val dst = RectF(center - innerRadius, center - innerRadius, center + innerRadius, center + innerRadius)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            canvas.save()
+            canvas.clipPath(clip)
+            canvas.drawBitmap(avatar, src, dst, paint)
+            canvas.restore()
+        } else {
+            canvas.drawCircle(center, center, innerRadius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = ContextCompat.getColor(context, R.color.color_accent_blue)
+            })
+            ContextCompat.getDrawable(context, R.drawable.ic_avatar_placeholder)?.mutate()?.let { icon ->
+                icon.setTint(Color.WHITE)
+                val iconSize = (innerRadius * 1.35f).toInt()
+                val iconLeft = (center - iconSize / 2f).toInt()
+                icon.setBounds(iconLeft, iconLeft, iconLeft + iconSize, iconLeft + iconSize)
+                icon.draw(canvas)
+            }
+        }
+
+        canvas.drawCircle(center, center, radius - border / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = border
+            color = Color.WHITE
+        })
+        canvas.drawCircle(center, center, radius - density / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = density
+            color = 0x22000000
+        })
+        return bitmap
+    }
+
     private fun showEventMarkers() {
-        val map = binding.mapView.map
-        map.mapObjects.clear()
+        val objects = eventObjects ?: return
+        val context = context ?: return
+        objects.clear()
         tapListeners.clear()
-        val markerImage = ImageProvider.fromResource(requireContext(), R.drawable.ic_map_marker_png)
+        val markerImage = ImageProvider.fromResource(context, R.drawable.ic_map_marker_png)
         currentEvents.filter { it.latitude != null && it.longitude != null }.forEach { event ->
-            val placemark = map.mapObjects.addPlacemark().apply {
+            val placemark = objects.addPlacemark().apply {
                 geometry = Point(event.latitude!!, event.longitude!!)
                 setIcon(markerImage)
             }
             val listener = MapObjectTapListener { _, _ ->
-                Toast.makeText(requireContext(), event.title, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, event.title, Toast.LENGTH_SHORT).show()
                 showEventCard(event)
                 true
             }
@@ -144,18 +404,39 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     override fun onStart() {
         super.onStart()
-        binding.mapView.onStart()
+        _binding?.mapView?.onStart()
+        if (hasLocationPermission()) startUserLocation()
     }
 
     override fun onStop() {
-        binding.mapView.onStop()
+        stopUserLocation()
+        _binding?.mapView?.onStop()
         super.onStop()
     }
 
     override fun onDestroyView() {
+        stopUserLocation()
+        avatarLoadTarget?.let { target -> runCatching { Glide.with(this).clear(target) } }
+        avatarLoadTarget = null
         tapListeners.clear()
         selectedEventCard = null
+        eventObjects = null
+        userObjects = null
+        userPlacemark = null
+        cameraCenteredOnUser = false
         _binding = null
         super.onDestroyView()
+    }
+
+    companion object {
+        private const val DEFAULT_LATITUDE = 53.9006
+        private const val DEFAULT_LONGITUDE = 27.5590
+        private const val DEFAULT_ZOOM = 12.0f
+        private const val USER_LOCATION_ZOOM = 16.0f
+        private const val USER_MARKER_Z_INDEX = 100f
+        private const val USER_MARKER_SIZE_DP = 48f
+        private const val LOCATION_UPDATE_INTERVAL_MS = 5_000L
+        private const val LOCATION_MIN_UPDATE_INTERVAL_MS = 2_000L
+        private const val LOCATION_MIN_UPDATE_DISTANCE_METERS = 5f
     }
 }
