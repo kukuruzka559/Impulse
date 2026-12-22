@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.net.Uri
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -108,7 +109,11 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                     viewModel.chat.collect { chat ->
                         (activity as? com.example.impulse.MainActivity)?.updateConversationToolbar(
                             title = chat?.title ?: currentConversationTitle,
-                            subtitle = if (chat?.type == "GROUP") getString(R.string.chat_group_member_count, chat.memberIds.size) else null,
+                            subtitle = if (chat?.type == "GROUP") requireContext().resources.getQuantityString(
+                                R.plurals.chat_group_member_count,
+                                chat.memberIds.size,
+                                chat.memberIds.size
+                            ) else null,
                             avatarUrl = chat?.avatarUrl,
                             isGroup = chat?.type == "GROUP"
                         )
@@ -159,7 +164,7 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 Toast.makeText(requireContext(), R.string.chat_members_unavailable, Toast.LENGTH_SHORT).show()
                 return@launch
             }
-            val content = layoutInflater.inflate(R.layout.dialog_chat_members, null)
+            val content = layoutInflater.inflate(R.layout.dialog_chat_members, FrameLayout(requireContext()), false)
             val title = content.findViewById<TextView>(R.id.chatMembersTitle)
             val count = content.findViewById<TextView>(R.id.chatMembersCount)
             val avatar = content.findViewById<ImageView>(R.id.chatMembersAvatar)
@@ -170,7 +175,11 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
             val nameEdit = content.findViewById<android.widget.EditText>(R.id.groupNameEdit)
             val saveNameButton = content.findViewById<com.google.android.material.button.MaterialButton>(R.id.saveGroupNameButton)
             title.text = currentChat.title
-            count.text = getString(R.string.chat_group_member_count, participants.size)
+            count.text = requireContext().resources.getQuantityString(
+                R.plurals.chat_group_member_count,
+                participants.size,
+                participants.size
+            )
             avatar.loadImpulseImage(currentChat.avatarUrl, R.drawable.ic_users, circleCrop = true)
             groupSheetAvatar = avatar
             membersList.layoutManager = LinearLayoutManager(requireContext())
@@ -258,7 +267,7 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
     }
 
     private fun openAddGroupMembers(chat: com.example.impulse.domain.model.Chat) {
-        val content = layoutInflater.inflate(R.layout.dialog_add_chat_members, null)
+        val content = layoutInflater.inflate(R.layout.dialog_add_chat_members, FrameLayout(requireContext()), false)
         val search = content.findViewById<android.widget.EditText>(R.id.groupMemberSearch)
         val list = content.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.groupMemberSearchResults)
         val existingIds = chat.memberIds.toSet()

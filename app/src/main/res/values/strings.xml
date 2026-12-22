@@ -84,7 +84,6 @@
     <string name="chat_group_save_name">Сохранить название</string>
     <string name="chat_group_name_required">Введите название группы</string>
     <string name="chat_group_name_updated">Название группы обновлено</string>
-    <string name="chat_group_member_count">Участники: %1$d</string>
     <string name="chat_member_fallback">Пользователь %1$d</string>
     <string name="news_creation_title">Создание новости</string>
     <string name="news_close">Закрыть</string>

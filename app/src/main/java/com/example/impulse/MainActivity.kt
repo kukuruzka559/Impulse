@@ -195,7 +195,11 @@ class MainActivity : AppCompatActivity() {
             val chat = fragment?.currentChat
             updateConversationToolbar(
                 title = chat?.title ?: fragment?.currentConversationTitle.orEmpty(),
-                subtitle = if (chat?.type == "GROUP") getString(R.string.chat_group_member_count, chat.memberIds.size) else null,
+                subtitle = if (chat?.type == "GROUP") resources.getQuantityString(
+                    R.plurals.chat_group_member_count,
+                    chat.memberIds.size,
+                    chat.memberIds.size
+                ) else null,
                 avatarUrl = chat?.avatarUrl,
                 isGroup = chat?.type == "GROUP"
             )
