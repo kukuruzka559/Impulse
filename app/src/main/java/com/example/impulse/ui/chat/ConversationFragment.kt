@@ -8,6 +8,7 @@ import android.widget.TextView
 import android.widget.Toast
 import android.widget.ImageView
 import android.view.LayoutInflater
+import android.text.format.DateFormat
 import androidx.core.view.setPadding
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
@@ -151,16 +152,21 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
             val mine = message.senderId == currentUserId
             val row = LinearLayout(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                    topMargin = (8 * resources.displayMetrics.density).toInt()
+                    topMargin = (10 * resources.displayMetrics.density).toInt()
                 }
+                gravity = if (mine) Gravity.END else Gravity.START
+            }
+            val messageColumn = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
                 gravity = if (mine) Gravity.END else Gravity.START
             }
             val sharedNews = SharedNewsMessage.decode(message.content)
             if (sharedNews != null) {
+                val cardWidth = (resources.displayMetrics.widthPixels * 0.78f).toInt()
                 val card = LayoutInflater.from(requireContext())
                     .inflate(R.layout.item_shared_news_message, container, false)
                 card.layoutParams = LinearLayout.LayoutParams(
-                    (resources.displayMetrics.widthPixels * 0.78f).toInt(),
+                    cardWidth,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
                 card.findViewById<TextView>(R.id.sharedNewsTitle).text = sharedNews.title
@@ -179,7 +185,10 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                         Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, sharedNews.newsId) }
                     )
                 }
-                row.addView(card)
+                messageColumn.layoutParams = LinearLayout.LayoutParams(cardWidth, LinearLayout.LayoutParams.WRAP_CONTENT)
+                messageColumn.addView(card)
+                messageColumn.addView(createMessageTimestamp(message, mine))
+                row.addView(messageColumn)
                 container.addView(row)
                 return@forEach
             }
@@ -193,11 +202,31 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                     null
                 )
                 maxWidth = (resources.displayMetrics.widthPixels * 0.75f).toInt()
+                textSize = 15f
             }
-            row.addView(bubble)
+            messageColumn.addView(bubble)
+            messageColumn.addView(createMessageTimestamp(message, mine))
+            row.addView(messageColumn)
             container.addView(row)
         }
         binding.messageScroll.post { binding.messageScroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun createMessageTimestamp(
+        message: com.example.impulse.domain.model.Message,
+        mine: Boolean
+    ) = TextView(requireContext()).apply {
+        text = DateFormat.getTimeFormat(requireContext()).format(java.util.Date(message.createdAtMillis))
+        setTextColor(resources.getColor(R.color.color_gray, null))
+        textSize = 11f
+        gravity = if (mine) Gravity.END else Gravity.START
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            topMargin = (3 * resources.displayMetrics.density).toInt()
+            if (mine) gravity = Gravity.END else gravity = Gravity.START
+        }
     }
 
     override fun onResume() { super.onResume(); if (chatId > 0) viewModel.refresh() }

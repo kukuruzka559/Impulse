@@ -40,14 +40,12 @@
             android:clickable="true" android:focusable="true"
             />
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/conversationToolbarHeader"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
             android:clickable="true"
             android:focusable="true"
             android:background="?attr/selectableItemBackground">
@@ -58,14 +56,20 @@
                 android:layout_height="40dp"
                 android:contentDescription="@string/chat_avatar_description"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_avatar_placeholder" />
+                android:src="@drawable/ic_avatar_placeholder"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:layout_marginStart="10dp"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                app:layout_constraintStart_toEndOf="@id/conversationToolbarAvatar"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent">
 
                 <TextView
                     android:id="@+id/conversationToolbarTitle"
@@ -90,7 +94,7 @@
 
             </LinearLayout>
 
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <ImageButton
             android:id="@+id/settingsButton"
