@@ -24,6 +24,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationListenerCompat
@@ -45,7 +46,9 @@ import com.example.impulse.R
 import com.example.impulse.databinding.FragmentMapBinding
 import com.example.impulse.domain.model.Event
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.ui.chat.ChatViewModel
 import com.example.impulse.ui.images.loadImpulseImage
+import com.example.impulse.ui.news.NewsShareSheet
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.yandex.mapkit.Animation
@@ -66,6 +69,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
     private val viewModel: MapViewModel by viewModels()
+    private val chatViewModel: ChatViewModel by viewModels()
     private val tapListeners = mutableListOf<MapObjectTapListener>()
     private var currentEvents: List<Event> = emptyList()
     private var selectedEventCard: View? = null
@@ -412,6 +416,11 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventView.findViewById<TextView>(R.id.tvParticipants).text = event.participantsCount.toString()
         eventView.findViewById<android.widget.ImageView>(R.id.ivEventImage)
             .loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
+        eventView.findViewById<View>(R.id.btnAddToCalendar).setOnClickListener { addEventToCalendar(event) }
+        eventView.findViewById<View>(R.id.btnEventLocation).setOnClickListener { showEventOnMap(event) }
+        eventView.findViewById<View>(R.id.btnShareEvent).setOnClickListener {
+            NewsShareSheet(this, chatViewModel, binding.root).show(event)
+        }
 
         val dialog = BottomSheetDialog(context)
         eventCardDialog = dialog
@@ -427,6 +436,32 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             if (eventCardDialog === dialog) eventCardDialog = null
         }
         dialog.show()
+    }
+
+    private fun addEventToCalendar(event: Event) {
+        if (event.authorId == (viewModel.currentUser.value?.id ?: -1L)) {
+            Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
+            return
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = runCatching { viewModel.joinEvent(event.id) }
+            if (!isAdded) return@launch
+            val message = if (result.isSuccess) R.string.event_joined else R.string.event_join_failed
+            Toast.makeText(requireContext(), result.exceptionOrNull()?.message ?: getString(message), Toast.LENGTH_LONG).show()
+            if (result.isSuccess) viewModel.refresh()
+        }
+    }
+
+    private fun showEventOnMap(event: Event) {
+        val latitude = event.latitude
+        val longitude = event.longitude
+        if (latitude == null || longitude == null) {
+            Toast.makeText(requireContext(), R.string.event_no_coordinates, Toast.LENGTH_SHORT).show()
+            return
+        }
+        focusedEventId = event.id
+        binding.mapView.map.move(CameraPosition(Point(latitude, longitude), 16.0f, 0.0f, 0.0f))
+        eventCardDialog?.dismiss()
     }
 
     override fun onResume() {

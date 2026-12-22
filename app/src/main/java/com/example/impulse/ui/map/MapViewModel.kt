@@ -14,6 +14,8 @@ class MapViewModel(application: Application) : AppViewModel(application) {
     val events: StateFlow<ScreenState<List<Event>>> = _events
     val currentUser = container.authRepository.currentUser
 
+    suspend fun joinEvent(id: Long) = container.eventRepository.join(id)
+
     init {
         viewModelScope.launch {
             container.eventRepository.observeEvents().collect { items ->
