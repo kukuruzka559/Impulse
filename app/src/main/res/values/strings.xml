@@ -129,6 +129,7 @@
     <string name="event_own_join_unavailable">Нельзя присоединиться к своему мероприятию</string>
     <string name="event_already_in_calendar">Мероприятие уже добавлено в календарь</string>
     <string name="event_add_to_calendar_failed">Не удалось добавить мероприятие в календарь</string>
+    <string name="event_location_missing">Адрес не указан</string>
     <string name="news_edit">Редактировать новость</string>
     <string name="news_title_placeholder">Название новости</string>
     <string name="news_description_placeholder">Описание новости</string>

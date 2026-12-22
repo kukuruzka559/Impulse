@@ -36,16 +36,43 @@
         <argument android:name="eventId" app:argType="long" android:defaultValue="-1L" />
     </fragment>
 
-    <fragment
+    <navigation
         android:id="@+id/calendarFragment"
-        android:name="com.example.impulse.ui.calendar.CalendarFragment"
-        android:label="Календарь">
+        android:label="Календарь"
+        app:startDestination="@id/calendarHomeFragment">
 
-        <action
-            android:id="@+id/action_calendarFragment_to_createEventFragment"
-            app:destination="@+id/createEventFragment" />
+        <fragment
+            android:id="@+id/calendarHomeFragment"
+            android:name="com.example.impulse.ui.calendar.CalendarFragment"
+            android:label="Календарь">
 
-    </fragment>
+            <action
+                android:id="@+id/action_calendarHomeFragment_to_createEventFragment"
+                app:destination="@+id/createEventFragment" />
+
+            <action
+                android:id="@+id/action_calendarHomeFragment_to_calendarDayFragment"
+                app:destination="@+id/calendarDayFragment" />
+
+        </fragment>
+
+        <fragment
+            android:id="@+id/calendarDayFragment"
+            android:name="com.example.impulse.ui.calendar.CalendarDayFragment"
+            android:label="Расписание дня">
+
+            <argument
+                android:name="dateMillis"
+                app:argType="long"
+                android:defaultValue="0L" />
+
+            <action
+                android:id="@+id/action_calendarDayFragment_to_createEventFragment"
+                app:destination="@+id/createEventFragment" />
+
+        </fragment>
+
+    </navigation>
 
     <fragment
         android:id="@+id/homeFragment"
