@@ -22,6 +22,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.impulse.R
 import com.example.impulse.databinding.FragmentHomeBinding
 import com.example.impulse.ui.ScreenState
+import com.example.impulse.data.remote.network.ApiError
 import kotlinx.coroutines.launch
 
 import android.graphics.Color
@@ -229,16 +230,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun addEventToCalendar(event: com.example.impulse.domain.model.Event) {
-        if (event.authorId == viewModel.currentUserId) {
-            Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
-            return
-        }
         viewLifecycleOwner.lifecycleScope.launch {
-            val result = runCatching { viewModel.joinEvent(event.id) }
+            val result = runCatching { viewModel.addToCalendar(event.id) }
             if (!isAdded) return@launch
-            val message = if (result.isSuccess) R.string.event_joined else R.string.event_join_failed
-            Toast.makeText(requireContext(), result.exceptionOrNull()?.message ?: getString(message), Toast.LENGTH_LONG).show()
-            if (result.isSuccess) viewModel.refresh()
+            val error = result.exceptionOrNull()
+            val text = when {
+                result.isSuccess -> getString(R.string.event_joined)
+                error is ApiError && error.statusCode == 409 -> getString(R.string.event_already_in_calendar)
+                else -> error?.message ?: getString(R.string.event_add_to_calendar_failed)
+            }
+            Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show()
         }
     }
 

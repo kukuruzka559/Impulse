@@ -39,7 +39,7 @@ class HomeViewModel(application: Application) : AppViewModel(application) {
         }
     }
 
-    suspend fun joinEvent(id: Long) = container.eventRepository.join(id)
+    suspend fun addToCalendar(id: Long) = container.calendarRepository.add(id)
 
     fun upcoming(events: List<Event>): List<UpcomingEvent> = events
         .asSequence()
