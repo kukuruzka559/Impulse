@@ -73,7 +73,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_clock"
-                        android:tint="@color/color_accent_blue"/>
+                        app:tint="@color/color_accent_blue"/>
 
                     <TextView
                         android:id="@+id/tvEventTime"
@@ -95,7 +95,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_calendar"
-                        android:tint="@color/color_accent_blue"/>
+                        app:tint="@color/color_accent_blue"/>
 
                     <TextView
                         android:id="@+id/tvEventDate"
@@ -188,7 +188,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_map_marker"
-                    android:tint="@color/color_accent_blue"/>
+                    app:tint="@color/color_accent_blue"/>
 
                 <TextView
                     android:id="@+id/tvEventAddress"

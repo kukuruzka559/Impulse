@@ -138,7 +138,7 @@
             android:paddingEnd="4dp"
             android:background="@android:color/transparent"
             android:src="@drawable/ic_sort"
-            android:tint="@color/color_accent_blue"
+            app:tint="@color/color_accent_blue"
             android:contentDescription="Сортировка" />
 
         <TextView
@@ -158,7 +158,7 @@
             android:layout_marginStart="8dp"
             android:background="@android:color/transparent"
             android:src="@drawable/ic_filter"
-            android:tint="@color/color_gray"
+            app:tint="@color/color_gray"
             android:contentDescription="Фильтры"/>
 
     </LinearLayout>

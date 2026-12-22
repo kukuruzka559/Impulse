@@ -27,6 +27,8 @@
         android:layout_height="164dp"
         android:background="@drawable/bg_profile_avatar"
         app:layout_constraintTop_toBottomOf="@id/greeting"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="40dp">
 
         <ImageView

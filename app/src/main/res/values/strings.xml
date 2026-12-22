@@ -42,6 +42,10 @@
     <string name="chat_search_contacts">Контакты</string>
     <string name="chat_search_messages">Сообщения и чаты</string>
     <string name="chat_search_hint">Поиск</string>
+    <string name="chat_avatar_description">Аватар чата</string>
+    <string name="chat_title_placeholder">Название</string>
+    <string name="chat_last_message_placeholder">Последнее сообщение</string>
+    <string name="chat_date_placeholder">ПН</string>
     <string name="news_shared_preview">Новость</string>
     <string name="news_edit">Редактировать новость</string>
     <string name="news_title_placeholder">Название новости</string>

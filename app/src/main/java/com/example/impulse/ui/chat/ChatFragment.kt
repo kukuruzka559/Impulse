@@ -72,14 +72,16 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.chats.collect { state ->
-                    val items = when (state) {
-                        is com.example.impulse.ui.ScreenState.Success -> state.data
-                        is com.example.impulse.ui.ScreenState.Error -> state.cachedData.orEmpty()
-                        else -> emptyList()
+                launch {
+                    viewModel.chats.collect { state ->
+                        val items = when (state) {
+                            is com.example.impulse.ui.ScreenState.Success -> state.data
+                            is com.example.impulse.ui.ScreenState.Error -> state.cachedData.orEmpty()
+                            else -> emptyList()
+                        }
+                        currentChats = items
+                        renderChats(items)
                     }
-                    currentChats = items
-                    renderChats(items)
                 }
                 launch {
                     viewModel.contacts.collect { state ->

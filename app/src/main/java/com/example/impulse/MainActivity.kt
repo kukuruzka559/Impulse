@@ -99,9 +99,8 @@ class MainActivity : AppCompatActivity() {
             if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.chatFragment)) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
-                val inputMethod = getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
-                    as android.view.inputmethod.InputMethodManager
-                inputMethod.showSoftInput(binding.newsSearchInput, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+                val inputMethod = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+                inputMethod.showSoftInput(binding.newsSearchInput, 0)
             }
         }
 

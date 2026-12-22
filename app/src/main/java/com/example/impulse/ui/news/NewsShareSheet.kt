@@ -193,14 +193,13 @@ class NewsShareSheet(
             }
         }
 
-        val originalEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             blurTarget.setRenderEffect(RenderEffect.createBlurEffect(16f, 16f, Shader.TileMode.CLAMP))
-            true
-        } else false
+        }
         dialog.setOnDismissListener {
             searchJob?.cancel()
             contactsJob.cancel()
-            if (originalEffect) blurTarget.setRenderEffect(null)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) blurTarget.setRenderEffect(null)
         }
         dialog.setOnShowListener {
             dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)

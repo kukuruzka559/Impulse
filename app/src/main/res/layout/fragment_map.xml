@@ -52,7 +52,7 @@
                 android:layout_height="26dp"
                 android:src="@drawable/ic_search"
                 android:contentDescription="Поиск"
-                android:tint="@color/color_gray" />
+                app:tint="@color/color_gray" />
 
         </LinearLayout>
 

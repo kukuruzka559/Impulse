@@ -14,7 +14,7 @@ class ChatAdapter(
     private val onClick: (Chat) -> Unit
 ) : RecyclerView.Adapter<ChatAdapter.ChatViewHolder>() {
 
-    inner class ChatViewHolder(
+    class ChatViewHolder(
         val binding: ItemChatBinding
     ) : RecyclerView.ViewHolder(binding.root)
 
