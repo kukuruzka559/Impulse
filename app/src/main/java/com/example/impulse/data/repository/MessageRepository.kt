@@ -20,6 +20,9 @@ class MessageRepository(
     fun observeMessages(chatId: Long): Flow<List<Message>> = local.messages.observe(chatId)
         .map { items -> items.map { it.toDomain() } }
 
+    fun searchMessages(query: String): Flow<List<Message>> = local.messages.observeAll()
+        .map { items -> items.asSequence().map { it.toDomain() }.filter { it.content.contains(query, ignoreCase = true) }.toList() }
+
     suspend fun refreshHistory(chatId: Long) {
         val response = apiRequest(gson) { remote.messages.history(chatId) }
         val entities = response.content.orEmpty().map { it.toEntity(chatId) }

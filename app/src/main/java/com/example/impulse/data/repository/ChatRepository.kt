@@ -24,12 +24,20 @@ class ChatRepository(
     private val auth: AuthRepository,
     private val gson: Gson
 ) {
-    fun observeChats(): Flow<List<Chat>> = combine(local.chats.observeAll(), local.users.observeAll(), auth.currentUser) { chats, users, currentUser ->
+    fun observeChats(): Flow<List<Chat>> = combine(
+        local.chats.observeAll(),
+        local.users.observeAll(),
+        local.messages.observeLatestPerChat(),
+        auth.currentUser
+    ) { chats, users, latestMessages, currentUser ->
         val usersById = users.associateBy { it.id }
+        val latestByChatId = latestMessages.associateBy { it.chatId }
         chats.map { chat ->
             chat.toDomain(
                 titleOverride = displayTitle(chat, usersById, currentUser?.id),
-                lastMessage = "",
+                lastMessage = latestByChatId[chat.chat.id]?.let { message ->
+                    message.content?.takeIf(String::isNotBlank) ?: message.attachmentUrl.orEmpty()
+                }.orEmpty(),
                 avatarUrlOverride = displayAvatarUrl(chat, usersById, currentUser?.id)
             )
         }

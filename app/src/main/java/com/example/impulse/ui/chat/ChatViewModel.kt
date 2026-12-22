@@ -4,12 +4,16 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import com.example.impulse.domain.model.Chat
 import com.example.impulse.domain.model.Contact
+import com.example.impulse.domain.model.Message
 import com.example.impulse.ui.AppViewModel
 import com.example.impulse.ui.ScreenState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 class ChatViewModel(application: Application) : AppViewModel(application) {
@@ -21,6 +25,9 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
     private val _createdChat = MutableStateFlow<ScreenState<Chat>>(ScreenState.Empty)
     val createdChat: StateFlow<ScreenState<Chat>> = _createdChat
     private var contactsJob: Job? = null
+    private var messageSearchJob: Job? = null
+    private val _matchingMessages = MutableStateFlow<List<Message>>(emptyList())
+    val matchingMessages: StateFlow<List<Message>> = _matchingMessages
 
     init {
         viewModelScope.launch {
@@ -32,8 +39,19 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
 
     fun refreshChats() {
         viewModelScope.launch {
-            runCatching { container.chatRepository.refreshChats() }
-                .onFailure { _chats.value = ScreenState.Error(it.userMessage(), _chats.value.dataOrNull()) }
+            try {
+                container.chatRepository.refreshChats()
+                val chats = container.chatRepository.observeChats().first()
+                coroutineScope {
+                    chats.map { chat ->
+                        async {
+                            runCatching { container.messageRepository.refreshHistory(chat.id) }
+                        }
+                    }.awaitAll()
+                }
+            } catch (error: Exception) {
+                _chats.value = ScreenState.Error(error.userMessage(), _chats.value.dataOrNull())
+            }
         }
     }
 
@@ -63,6 +81,17 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
             runCatching { container.userRepository.refreshSearch(query) }
                 .onSuccess { _contacts.value = if (it.isEmpty()) ScreenState.Empty else ScreenState.Success(it) }
                 .onFailure { _contacts.value = ScreenState.Error(it.userMessage(), _contacts.value.dataOrNull()) }
+        }
+    }
+
+    fun searchMessages(query: String) {
+        messageSearchJob?.cancel()
+        if (query.isBlank()) {
+            _matchingMessages.value = emptyList()
+            return
+        }
+        messageSearchJob = viewModelScope.launch {
+            container.messageRepository.searchMessages(query.trim()).collect { _matchingMessages.value = it }
         }
     }
 

@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.core.widget.doAfterTextChanged
 import com.example.impulse.ui.news.NewsFragment
 import com.example.impulse.ui.home.HomeFragment
+import com.example.impulse.ui.chat.ChatFragment
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -90,11 +91,12 @@ class MainActivity : AppCompatActivity() {
             when (navController.currentDestination?.id) {
                 R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)
                 R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)
+                R.id.chatFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? ChatFragment)?.onSearchQueryChanged(query)
             }
         }
 
         binding.searchButton.setOnClickListener {
-            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment)) {
+            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.chatFragment)) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
                 val inputMethod = getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
@@ -143,7 +145,7 @@ class MainActivity : AppCompatActivity() {
             R.id.profileSetupFragment
         )
         val isNewsDetail = destinationId == R.id.newsDetailFragment
-        val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment
+        val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.chatFragment
 
         binding.profileBackButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
         binding.profileEditButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
@@ -168,12 +170,16 @@ class MainActivity : AppCompatActivity() {
 
         if (showSearch) {
             val fragment = navHost.childFragmentManager.primaryNavigationFragment
-            val query = if (destinationId == R.id.newsFragment) {
-                (fragment as? NewsFragment)?.currentSearchQuery.orEmpty()
-            } else {
-                (fragment as? HomeFragment)?.currentSearchQuery.orEmpty()
+            val query = when (destinationId) {
+                R.id.newsFragment -> (fragment as? NewsFragment)?.currentSearchQuery.orEmpty()
+                R.id.homeFragment -> (fragment as? HomeFragment)?.currentSearchQuery.orEmpty()
+                else -> (fragment as? ChatFragment)?.currentSearchQuery.orEmpty()
             }
-            binding.newsSearchInput.hint = if (destinationId == R.id.homeFragment) "Поиск по мероприятиям" else "Поиск по новостям"
+            binding.newsSearchInput.hint = when (destinationId) {
+                R.id.homeFragment -> "Поиск по мероприятиям"
+                R.id.chatFragment -> getString(R.string.chat_search_hint)
+                else -> "Поиск по новостям"
+            }
             if (binding.newsSearchInput.text.toString() != query) binding.newsSearchInput.setText(query)
         }
     }
