@@ -143,6 +143,16 @@
             app:tint="@color/text_secondary" />
 
         <ImageButton
+            android:id="@+id/mapFilterButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:visibility="gone"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_filter"
+            android:contentDescription="@string/events_filter_description"
+            app:tint="@color/text_secondary" />
+
+        <ImageButton
             android:id="@+id/searchButton"
             android:layout_width="40dp"
             android:layout_height="40dp"

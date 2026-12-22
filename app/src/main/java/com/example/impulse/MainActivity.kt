@@ -126,6 +126,11 @@ class MainActivity : AppCompatActivity() {
         binding.conversationToolbarHeader.setOnClickListener {
             (navHost.childFragmentManager.primaryNavigationFragment as? ConversationFragment)?.onConversationTitleClicked()
         }
+        binding.mapFilterButton.setOnClickListener {
+            if (navController.currentDestination?.id == R.id.mapFragment) {
+                (navHost.childFragmentManager.primaryNavigationFragment as? MapFragment)?.showFilters()
+            }
+        }
 
         // Логи для avatar
         binding.avatar.setOnClickListener { Log.d("NAV_DEBUG", "Клик по avatar (ImageButton) сработал!")
@@ -170,6 +175,7 @@ class MainActivity : AppCompatActivity() {
         val isNewsDetail = destinationId == R.id.newsDetailFragment
         val isConversation = destinationId == R.id.conversationFragment
         val isCreateGroupSelection = destinationId == R.id.createGroupFragment
+        val isMap = destinationId == R.id.mapFragment
         val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.mapFragment || destinationId == R.id.chatFragment
 
         binding.profileBackButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
@@ -180,6 +186,14 @@ class MainActivity : AppCompatActivity() {
         binding.avatar.visibility = if (isProfileScreen || isConversation) View.GONE else View.VISIBLE
         binding.settingsButton.visibility = View.GONE
         binding.searchButton.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
+        binding.mapFilterButton.visibility = if (isMap) View.VISIBLE else View.GONE
+        binding.mapFilterButton.imageTintList = android.content.res.ColorStateList.valueOf(
+            if ((navHost.childFragmentManager.primaryNavigationFragment as? MapFragment)?.isFilterActive == true) {
+                android.graphics.Color.parseColor("#4792FF")
+            } else {
+                android.graphics.Color.parseColor("#C0C5CC")
+            }
+        )
         if (isConversation && conversationSearchActive) {
             binding.searchButton.setImageResource(R.drawable.ic_close)
             binding.searchButton.contentDescription = getString(R.string.chat_search_close)

@@ -49,6 +49,10 @@ import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.chat.ChatViewModel
 import com.example.impulse.ui.images.loadImpulseImage
 import com.example.impulse.ui.news.NewsShareSheet
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import androidx.appcompat.app.AlertDialog
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.yandex.mapkit.Animation
@@ -73,6 +77,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private val tapListeners = mutableListOf<MapObjectTapListener>()
     private var currentEvents: List<Event> = emptyList()
     private var searchQuery = ""
+    private var cityQuery = ""
+    private var showPastEvents = false
     private var selectedEventCard: View? = null
     private var eventCardDialog: BottomSheetDialog? = null
     private var focusedEventId: Long? = null
@@ -111,6 +117,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMapBinding.bind(view)
         searchQuery = savedInstanceState?.getString(STATE_SEARCH_QUERY).orEmpty()
+        cityQuery = savedInstanceState?.getString(STATE_CITY_QUERY).orEmpty()
+        showPastEvents = savedInstanceState?.getBoolean(STATE_SHOW_PAST_EVENTS) ?: false
         setupMap()
         checkLocationPermission()
         lastUserPoint?.let(::updateUserMarker)
@@ -146,6 +154,80 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     }
 
     val currentSearchQuery: String get() = searchQuery
+
+    val isFilterActive: Boolean get() = cityQuery.isNotBlank() || showPastEvents
+
+    fun showFilters() {
+        val content = dialogContent("Фильтры", "Укажи город и выбери дополнительные параметры")
+        val cityLabel = TextView(requireContext()).apply {
+            text = "Искать в городе"
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 14f
+        }
+        val cityInput = TextInputEditText(requireContext()).apply {
+            setSingleLine(true)
+            setText(cityQuery)
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 16f
+            setPadding(dp(16), 0, dp(16), 0)
+            background = null
+        }
+        content.addView(cityLabel)
+        content.addView(TextInputLayout(requireContext()).apply {
+            hint = null
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
+            setBoxBackgroundColor(Color.parseColor("#F3F8FF"))
+            setBoxCornerRadii(dp(12).toFloat(), dp(12).toFloat(), dp(12).toFloat(), dp(12).toFloat())
+            boxStrokeWidth = 0
+            boxStrokeWidthFocused = 0
+            addView(cityInput, LinearLayout.LayoutParams(-1, dp(56)))
+        }, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(6) })
+        val check = android.widget.CheckBox(requireContext()).apply {
+            text = "Показывать прошедшие мероприятия"
+            isChecked = showPastEvents
+            setPadding(0, dp(12), 0, dp(12))
+        }
+        content.addView(check)
+        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+            .setView(content)
+            .setBackground(ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Применить") { _, _ ->
+                cityQuery = cityInput.text.toString().trim()
+                showPastEvents = check.isChecked
+                showEventMarkers()
+                updateFilterButton()
+            }.show()
+
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#707A85"))
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#4792FF"))
+    }
+
+    private fun dialogContent(title: String, subtitle: String): LinearLayout = LinearLayout(requireContext()).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(22), dp(22), dp(22), dp(8))
+        addView(TextView(requireContext()).apply {
+            text = title
+            setTextColor(Color.parseColor("#464B52"))
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        addView(TextView(requireContext()).apply {
+            text = subtitle
+            setTextColor(Color.parseColor("#707A85"))
+            textSize = 14f
+            setPadding(0, dp(5), 0, 0)
+        })
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun updateFilterButton() {
+        val color = if (isFilterActive) "#4792FF" else "#C0C5CC"
+        (activity as? com.example.impulse.MainActivity)
+            ?.findViewById<android.widget.ImageButton>(R.id.mapFilterButton)
+            ?.imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor(color))
+    }
 
     private fun focusRequestedEvent() {
         val eventId = arguments?.getLong(ARG_EVENT_ID, -1L)?.takeIf { it > 0L } ?: return
@@ -386,9 +468,13 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         tapListeners.clear()
         val markerImage = ImageProvider.fromResource(context, R.drawable.ic_map_marker_png)
         val query = searchQuery.trim()
+        val city = cityQuery.trim()
+        val now = System.currentTimeMillis()
         currentEvents.filter {
             it.latitude != null && it.longitude != null &&
-                (query.isBlank() || it.title.contains(query, ignoreCase = true))
+                (query.isBlank() || it.title.contains(query, ignoreCase = true)) &&
+                (city.isBlank() || it.location.contains(city, ignoreCase = true)) &&
+                (showPastEvents || it.startAtMillis >= now)
         }.forEach { event ->
             val placemark = objects.addPlacemark().apply {
                 geometry = Point(event.latitude!!, event.longitude!!)
@@ -487,6 +573,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_SEARCH_QUERY, searchQuery)
+        outState.putString(STATE_CITY_QUERY, cityQuery)
+        outState.putBoolean(STATE_SHOW_PAST_EVENTS, showPastEvents)
     }
 
     override fun onStart() {
@@ -521,6 +609,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     companion object {
         const val ARG_EVENT_ID = "eventId"
         private const val STATE_SEARCH_QUERY = "mapSearchQuery"
+        private const val STATE_CITY_QUERY = "mapCityQuery"
+        private const val STATE_SHOW_PAST_EVENTS = "mapShowPastEvents"
         private const val DEFAULT_LATITUDE = 53.9006
         private const val DEFAULT_LONGITUDE = 27.5590
         private const val DEFAULT_ZOOM = 12.0f
