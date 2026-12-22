@@ -49,7 +49,7 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
     fun refreshChats() {
         viewModelScope.launch {
             try {
-                container.chatRepository.refreshChats()
+                container.chatRepository.ensureSelfChat()
                 val chats = container.chatRepository.observeChats().first()
                 coroutineScope {
                     chats.map { chat ->
@@ -65,7 +65,7 @@ class ChatViewModel(application: Application) : AppViewModel(application) {
     }
 
     suspend fun chatsForSharing(): List<Chat> {
-        runCatching { container.chatRepository.refreshChats() }
+        runCatching { container.chatRepository.ensureSelfChat() }
         return container.chatRepository.observeChats().first()
     }
 

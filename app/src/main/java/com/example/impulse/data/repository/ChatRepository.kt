@@ -20,6 +20,9 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class ChatRepository(
     private val remote: ImpulseRemoteDataSource,
@@ -27,6 +30,8 @@ class ChatRepository(
     private val auth: AuthRepository,
     private val gson: Gson
 ) {
+    private val selfChatMutex = Mutex()
+
     fun observeChats(): Flow<List<Chat>> = combine(
         local.chats.observeAll(),
         local.users.observeAll(),
@@ -85,6 +90,17 @@ class ChatRepository(
         val response = apiRequest(gson) { remote.chats.privateChat(userId) }
         saveChats(listOf(response.toEntity()), response.toParticipants())
         return response.toDomain(titleOverride = local.userName(userId))
+    }
+
+    suspend fun ensureSelfChat() {
+        selfChatMutex.withLock {
+            val userId = auth.currentUser.value?.id ?: return
+            refreshChats()
+            val hasSelfChat = observeChats().first().any { chat ->
+                chat.type == "PRIVATE" && chat.memberIds.isNotEmpty() && chat.memberIds.all { it == userId }
+            }
+            if (!hasSelfChat) createPrivateChat(userId)
+        }
     }
 
     suspend fun createGroup(
