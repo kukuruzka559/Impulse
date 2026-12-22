@@ -67,7 +67,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     renderEvents()
 
                     binding.rvUpcomingEvents.adapter = UpcomingEventAdapter(viewModel.upcoming(events))
-                    if (state is ScreenState.Error) Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                    // Ошибка фонового обновления не мешает показу списка из Room.
+                    // Не показываем её как тост, если у пользователя уже есть локальные мероприятия.
+                    if (state is ScreenState.Error && state.cachedData.isNullOrEmpty()) {
+                        Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                    }
 
                 }
             }

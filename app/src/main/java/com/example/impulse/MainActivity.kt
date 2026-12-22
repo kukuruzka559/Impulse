@@ -12,6 +12,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.core.widget.doAfterTextChanged
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import android.os.Build
+import android.graphics.Color
 import com.example.impulse.ui.news.NewsFragment
 import com.example.impulse.ui.home.HomeFragment
 import androidx.navigation.NavController
@@ -47,6 +52,19 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        window.statusBarColor = getColor(com.example.impulse.R.color.status_bar_background)
+        WindowInsetsControllerCompat(window, binding.root).isAppearanceLightStatusBars = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            window.statusBarColor = Color.TRANSPARENT
+            ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+                binding.statusBarScrim.layoutParams = binding.statusBarScrim.layoutParams.apply {
+                    height = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                }
+                insets
+            }
+            ViewCompat.requestApplyInsets(binding.root)
+        }
 
         val navHost = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment

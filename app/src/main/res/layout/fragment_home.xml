@@ -81,12 +81,13 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- Заголовок оставлен в разметке для быстрого возврата.
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/home_events"
             style="@style/Heading1"
-            android:textColor="@color/color_charcoal"/>
+            android:textColor="@color/color_charcoal"/> -->
 
         <!-- Поиск перенесён в верхнюю шапку приложения.
         <com.google.android.material.textfield.TextInputLayout
