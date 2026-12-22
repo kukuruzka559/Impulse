@@ -36,6 +36,8 @@ class ChatMemberAdapter(
         holder.binding.memberCreatorBadge.visibility = if (isCreator) android.view.View.VISIBLE else android.view.View.GONE
         holder.binding.memberRemoveButton.visibility =
             if (managementMode && !isCreator) android.view.View.VISIBLE else android.view.View.GONE
+        holder.binding.memberOpenChevron.visibility =
+            if (managementMode) android.view.View.GONE else android.view.View.VISIBLE
         holder.binding.memberRemoveButton.setOnClickListener { onRemove(user) }
         holder.itemView.setOnClickListener { onClick(user) }
     }

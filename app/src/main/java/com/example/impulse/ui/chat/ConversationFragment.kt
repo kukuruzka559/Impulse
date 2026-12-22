@@ -163,6 +163,7 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
             val title = content.findViewById<TextView>(R.id.chatMembersTitle)
             val count = content.findViewById<TextView>(R.id.chatMembersCount)
             val avatar = content.findViewById<ImageView>(R.id.chatMembersAvatar)
+            val avatarEditIndicator = content.findViewById<ImageView>(R.id.groupAvatarEditIndicator)
             val membersList = content.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.chatMembersList)
             val editButton = content.findViewById<com.google.android.material.button.MaterialButton>(R.id.editGroupButton)
             val addButton = content.findViewById<com.google.android.material.button.MaterialButton>(R.id.addGroupMembersButton)
@@ -183,6 +184,8 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 addButton.visibility = if (managementMode) View.VISIBLE else View.GONE
                 nameEdit.visibility = if (managementMode) View.VISIBLE else View.GONE
                 saveNameButton.visibility = if (managementMode) View.VISIBLE else View.GONE
+                avatarEditIndicator.visibility = if (managementMode) View.VISIBLE else View.GONE
+                editButton.setIconResource(if (managementMode) R.drawable.ic_check_circle else R.drawable.ic_edit)
                 if (managementMode) nameEdit.setText(currentChat.title)
                 membersList.adapter = ChatMemberAdapter(
                     members = participants,

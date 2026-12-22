@@ -165,7 +165,7 @@ fun ChatWithParticipants.toDomain(
     type = chat.type,
     memberIds = participants.map { it.userId },
     avatarUrl = avatarUrlOverride ?: chat.imageUrl,
-    creatorId = chat.chat.creatorId
+    creatorId = chat.creatorId
 )
 
 fun MessageDto.toEntity(defaultChatId: Long) = MessageEntity(
