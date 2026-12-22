@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class HomeViewModel(application: Application) : AppViewModel(application) {
+    val currentUserId: Long get() = container.authRepository.currentUser.value?.id ?: -1L
     private val _showPastEvents = MutableStateFlow(false)
     val showPastEvents: StateFlow<Boolean> = _showPastEvents.asStateFlow()
 
@@ -37,6 +38,8 @@ class HomeViewModel(application: Application) : AppViewModel(application) {
                 .onFailure { _events.value = ScreenState.Error(it.userMessage(), _events.value.dataOrNull()) }
         }
     }
+
+    suspend fun joinEvent(id: Long) = container.eventRepository.join(id)
 
     fun upcoming(events: List<Event>): List<UpcomingEvent> = events
         .asSequence()

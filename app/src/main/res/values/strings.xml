@@ -114,6 +114,15 @@
     <string name="event_open_location">Открыть место проведения</string>
     <string name="event_share">Поделиться мероприятием</string>
     <string name="news_shared_preview">Новость</string>
+    <string name="share_event">Поделиться мероприятием</string>
+    <string name="event_share_choose_chat">Отправить мероприятие</string>
+    <string name="event_share_sent">Мероприятие отправлено в чат</string>
+    <string name="event_add_to_calendar">Добавить мероприятие в календарь</string>
+    <string name="event_show_on_map">Показать мероприятие на карте</string>
+    <string name="event_no_coordinates">У мероприятия нет адреса на карте</string>
+    <string name="event_joined">Мероприятие добавлено в календарь</string>
+    <string name="event_join_failed">Не удалось присоединиться к мероприятию</string>
+    <string name="event_own_join_unavailable">Нельзя присоединиться к своему мероприятию</string>
     <string name="news_edit">Редактировать новость</string>
     <string name="news_title_placeholder">Название новости</string>
     <string name="news_description_placeholder">Описание новости</string>
