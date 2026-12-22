@@ -54,7 +54,7 @@
             android:textColor="@color/color_accent_blue"
             android:textSize="18sp" />
 
-        <!-- Время, участники, адрес -->
+        <!-- Время и участники -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -95,24 +95,32 @@
                 android:textColor="@color/color_accent_blue"
                 android:textSize="16sp" />
 
+        </LinearLayout>
+
+        <!-- Адрес -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:layout_marginStart="18dp"
                 android:src="@drawable/ic_map_marker"
                 android:contentDescription="@string/icon_event_location_description"
                 app:tint="@color/color_accent_blue" />
 
             <TextView
                 android:id="@+id/tvEventLocation"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
+                android:layout_weight="1"
                 android:text="@string/event_location_placeholder"
                 android:textColor="@color/color_accent_blue"
-                android:textSize="16sp"
-                android:maxLines="1"
-                android:ellipsize="end" />
+                android:textSize="16sp" />
 
         </LinearLayout>
 
