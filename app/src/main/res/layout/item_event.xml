@@ -222,20 +222,23 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddToCalendar"
-                    android:layout_width="48dp"
+                    android:layout_width="0dp"
                     android:layout_height="48dp"
+                    android:layout_weight="1"
                     android:contentDescription="@string/event_add_to_calendar"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
-                    android:text=""
-                    app:iconSize="22dp"
+                    android:text="Добавить в календарь"
+                    android:textSize="14sp"
+                    android:textColor="@color/color_white"
+                    app:iconSize="20dp"
                     app:icon="@drawable/ic_calendar"
-                    app:iconTint="@color/color_gray"
+                    app:iconTint="@color/color_white"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
                     app:cornerRadius="12dp"
-                    app:backgroundTint="@color/color_white"
+                    app:backgroundTint="@color/color_accent_blue"
                     app:strokeWidth="0dp"
                     app:elevation="0dp"/>
 
