@@ -32,6 +32,7 @@ class AppContainer(context: Context) {
         auth = network.authApi,
         users = network.userApi,
         events = network.eventApi,
+        calendar = network.calendarApi,
         news = network.newsApi,
         chats = network.chatApi,
         messages = network.messageApi

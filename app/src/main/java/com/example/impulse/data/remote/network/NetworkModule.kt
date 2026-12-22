@@ -3,6 +3,7 @@ package com.example.impulse.data.remote.network
 import android.content.Context
 import com.example.impulse.BuildConfig
 import com.example.impulse.data.remote.api.AuthApi
+import com.example.impulse.data.remote.api.CalendarApi
 import com.example.impulse.data.remote.api.ChatApi
 import com.example.impulse.data.remote.api.EventApi
 import com.example.impulse.data.remote.api.MessageApi
@@ -47,6 +48,7 @@ class NetworkModule(context: Context, private val cookieJar: PersistentCookieJar
     val authApi: AuthApi = retrofit.create(AuthApi::class.java)
     val userApi: UserApi = retrofit.create(UserApi::class.java)
     val eventApi: EventApi = retrofit.create(EventApi::class.java)
+    val calendarApi: CalendarApi = retrofit.create(CalendarApi::class.java)
     val newsApi: NewsApi = retrofit.create(NewsApi::class.java)
     val chatApi: ChatApi = retrofit.create(ChatApi::class.java)
     val messageApi: MessageApi = retrofit.create(MessageApi::class.java)

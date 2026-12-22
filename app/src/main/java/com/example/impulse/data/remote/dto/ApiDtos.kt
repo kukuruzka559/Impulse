@@ -66,6 +66,18 @@ data class EventDto(
     val participantCount: Int? = null
 )
 
+data class CalendarEntryDto(
+    val id: Long? = null,
+    val eventId: Long? = null,
+    val title: String? = null,
+    val description: String? = null,
+    val startDateTime: String? = null,
+    val endDateTime: String? = null,
+    val address: String? = null,
+    val imageUrl: String? = null,
+    val authorId: Long? = null
+)
+
 data class NewsRequestDto(val title: String, val content: String, val imageUrl: String? = null)
 
 data class NewsDto(

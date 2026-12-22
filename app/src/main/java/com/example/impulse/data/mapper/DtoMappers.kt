@@ -8,6 +8,7 @@ import com.example.impulse.data.local.entity.EventEntity
 import com.example.impulse.data.local.entity.MessageEntity
 import com.example.impulse.data.local.entity.NewsEntity
 import com.example.impulse.data.local.entity.UserEntity
+import com.example.impulse.data.remote.dto.CalendarEntryDto
 import com.example.impulse.data.remote.dto.ChatDto
 import com.example.impulse.data.remote.dto.CommentDto
 import com.example.impulse.data.remote.dto.EventDto
@@ -86,6 +87,24 @@ fun EventEntity.toDomain(authorName: String? = null, authorAvatarUrl: String? = 
     longitude = longitude,
     authorAvatarUrl = authorAvatarUrl
 )
+
+fun CalendarEntryDto.toEvent(participantCount: Int = 0): Event? {
+    val id = eventId ?: return null
+    val start = startDateTime.toEpochMillis()
+    return Event(
+        id = id,
+        title = title.orEmpty(),
+        description = description.orEmpty(),
+        authorId = authorId ?: 0L,
+        authorName = authorId?.let { "Пользователь $it" } ?: "",
+        startAtMillis = start,
+        endAtMillis = endDateTime?.toEpochMillis()?.takeIf { it > 0 } ?: start,
+        location = address.orEmpty(),
+        participantsCount = participantCount,
+        visibility = "",
+        imageUrl = imageUrl
+    )
+}
 
 fun NewsDto.toEntity() = NewsEntity(
     id = requireNotNull(id) { "News response has no id" },
