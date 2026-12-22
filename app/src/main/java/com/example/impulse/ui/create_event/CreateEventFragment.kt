@@ -2,12 +2,15 @@
 package com.example.impulse.ui.create_event
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.core.widget.doAfterTextChanged
@@ -314,11 +317,28 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
 
     private fun confirmDelete() {
         val id = editId ?: return
-        MaterialAlertDialogBuilder(requireContext(), R.style.CustomAlertDialog)
-            .setTitle("Уверены что хотите удалить мероприятие")
+
+//        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+////            .setView(content)
+//            .setBackground(androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
+////            .setNegativeButton(R.string.action_cancel, null)
+////            .create()
+//
+////        MaterialAlertDialogBuilder(requireContext(), R.style.CustomAlertDialog)
+//
+//        dialog.setTitle("Вы уверены, что хотите удалить мероприятие?")
+//            .setNegativeButton("Отмена", null)
+//            .setPositiveButton("Удалить") { _, _ -> viewModel.delete(id) }
+//            .show()
+        val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Impulse_NewsDialog)
+            .setBackground(ContextCompat.getDrawable(requireContext(), R.drawable.bg_news_sort_dialog))
+            .setTitle("Вы уверены, что хотите удалить мероприятие?")
             .setNegativeButton("Отмена", null)
             .setPositiveButton("Удалить") { _, _ -> viewModel.delete(id) }
-            .show()
+            .create()
+
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(Color.parseColor("#707A85"))
     }
 
     private fun updateDateText() {
