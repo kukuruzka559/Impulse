@@ -33,7 +33,6 @@ import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.model.GlideUrl
 import com.bumptech.glide.load.model.LazyHeaders
@@ -60,7 +59,6 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 class MapFragment : Fragment(R.layout.fragment_map) {
-    companion object { const val ARG_EVENT_ID = "eventId" }
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
     private val viewModel: MapViewModel by viewModels()
@@ -447,6 +445,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     }
 
     companion object {
+        const val ARG_EVENT_ID = "eventId"
         private const val DEFAULT_LATITUDE = 53.9006
         private const val DEFAULT_LONGITUDE = 27.5590
         private const val DEFAULT_ZOOM = 12.0f
