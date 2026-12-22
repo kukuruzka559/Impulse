@@ -38,7 +38,7 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
                 putString("chatTitle", chat.title)
             })
         }
-        binding.chatMode.addOnButtonCheckedListener { _, checkedId, isChecked ->
+        binding.chatMode.addOnButtonCheckedListener { _, _, isChecked ->
             if (isChecked) {
                 val state = viewModel.chats.value
                 val items = when (state) {

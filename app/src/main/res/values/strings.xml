@@ -36,6 +36,9 @@
     <string name="news_share_failed_detail">Ошибка отправки: %1$s</string>
     <string name="selected">Выбрано</string>
     <string name="chat_default_title">Чат</string>
+    <string name="chat_groups">Группы</string>
+    <string name="chat_private">Личное</string>
+    <string name="chat_new_message">Новое сообщение</string>
     <string name="news_shared_preview">Новость</string>
     <string name="news_edit">Редактировать новость</string>
     <string name="news_title_placeholder">Название новости</string>

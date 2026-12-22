@@ -76,8 +76,20 @@ class NewsAdapter(
             tvNewsComments.text = root.context.getString(R.string.news_comments_count, news.commentsCount)
             ivNewsImage.loadImpulseImage(news.imageUrl, R.drawable.news_placeholder)
             ivNewsAuthorAvatar.loadImpulseImage(news.authorAvatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
+            newsLikeAction.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(
+                    root.context,
+                    if (news.isLiked) R.color.color_accent_blue else R.color.color_white
+                )
+            )
+            ivNewsLike.setImageResource(if (news.isLiked) R.drawable.ic_heart_filled else R.drawable.ic_heart)
             ivNewsLike.imageTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(root.context, if (news.isLiked) R.color.color_accent_blue else R.color.color_gray)
+                if (news.isLiked) ContextCompat.getColor(root.context, R.color.color_white)
+                else ContextCompat.getColor(root.context, R.color.color_dark_gray)
+            )
+            tvNewsLikes.setTextColor(
+                if (news.isLiked) ContextCompat.getColor(root.context, R.color.color_white)
+                else ContextCompat.getColor(root.context, R.color.color_dark_gray)
             )
             tvNewsLikes.setOnClickListener { onLike(news) }
             ivNewsLike.setOnClickListener { onLike(news) }
