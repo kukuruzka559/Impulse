@@ -57,22 +57,27 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.events.collect { state ->
-                    val events = when (state) {
-                        is ScreenState.Success -> state.data
-                        is ScreenState.Error -> state.cachedData.orEmpty()
-                        else -> emptyList()
-                    }
-                    currentEvents = events
-                    renderEvents()
+                launch {
+                    viewModel.events.collect { state ->
+                        val events = when (state) {
+                            is ScreenState.Success -> state.data
+                            is ScreenState.Error -> state.cachedData.orEmpty()
+                            else -> emptyList()
+                        }
+                        currentEvents = events
+                        renderEvents()
 
-                    binding.rvUpcomingEvents.adapter = UpcomingEventAdapter(viewModel.upcoming(events))
-                    // Ошибка фонового обновления не мешает показу списка из Room.
-                    // Не показываем её как тост, если у пользователя уже есть локальные мероприятия.
-                    if (state is ScreenState.Error && state.cachedData.isNullOrEmpty()) {
-                        Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
-                    }
+                        binding.rvUpcomingEvents.adapter = UpcomingEventAdapter(viewModel.upcoming(events))
+                        // Ошибка фонового обновления не мешает показу списка из Room.
+                        // Не показываем её как тост, если у пользователя уже есть локальные мероприятия.
+                        if (state is ScreenState.Error && state.cachedData.isNullOrEmpty()) {
+                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                        }
 
+                    }
+                }
+                launch {
+                    viewModel.calendarEventIds.collect { renderEvents() }
                 }
             }
         }
@@ -229,10 +234,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             findNavController().navigate(R.id.profileFragment, Bundle().apply {
                 putLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, userId)
             })
-        }, onAddToCalendar = ::addEventToCalendar, onShowOnMap = ::showEventOnMap, onShare = ::shareEvent)
+        }, onAddToCalendar = ::addEventToCalendar, onShowOnMap = ::showEventOnMap, onShare = ::shareEvent,
+            calendarEventIds = viewModel.calendarEventIds.value)
     }
 
     private fun addEventToCalendar(event: com.example.impulse.domain.model.Event) {
+        if (event.id in viewModel.calendarEventIds.value) return
         if (event.authorId == viewModel.currentUserId) {
             Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
             return
