@@ -652,12 +652,17 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     }
 
     private fun addEventToCalendar(event: Event) {
+        if (event.id in calendarEventIds() || event.id in viewModel.joiningEventIds.value) return
         if (event.authorId == (viewModel.currentUser.value?.id ?: -1L)) {
             Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
             return
         }
+        viewModel.markJoining(event.id)
+        updateSelectedEventCalendarButton()
         viewLifecycleOwner.lifecycleScope.launch {
             val result = runCatching { viewModel.joinEvent(event.id) }
+            if (result.isSuccess) viewModel.markInCalendar(event.id)
+            viewModel.clearJoining(event.id)
             if (!isAdded) return@launch
             val message = if (result.isSuccess) R.string.event_joined else R.string.event_join_failed
             Toast.makeText(requireContext(), result.exceptionOrNull()?.message ?: getString(message), Toast.LENGTH_LONG).show()
