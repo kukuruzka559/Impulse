@@ -10,13 +10,10 @@ class EventVisibilityMappingTest {
     }
 
     @Test
-    fun otherVisibilityOptionsMapToPublic() {
-        listOf(
-            "Для всех",
-            "Для подписчиков и друзей",
-            "Только для друзей"
-        ).forEach { option ->
-            assertEquals("PUBLIC", eventVisibilityCode(option))
-        }
+    fun allDropdownOptionsMapToBackendVisibilityCodes() {
+        assertEquals("PRIVATE", eventVisibilityCode("Личный календарь"))
+        assertEquals("PUBLIC", eventVisibilityCode("Для всех"))
+        assertEquals("FOLLOWERS_AND_FRIENDS", eventVisibilityCode("Для подписчиков и друзей"))
+        assertEquals("FRIENDS_ONLY", eventVisibilityCode("Только для друзей"))
     }
 }
