@@ -35,6 +35,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     private val today = Calendar.getInstance()
     private val viewModel: CalendarViewModel by viewModels()
     private var currentEvents: List<Event> = emptyList()
+    private var searchQuery = ""
 
     override fun onViewCreated(
         view: View,
@@ -69,6 +70,14 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
             }
         }
     }
+
+    fun onSearchQueryChanged(query: String) {
+        if (searchQuery == query) return
+        searchQuery = query
+        if (::calendarAdapter.isInitialized) refreshCalendar()
+    }
+
+    val currentSearchQuery: String get() = searchQuery
 
     private fun setupRecyclerView() {
 
