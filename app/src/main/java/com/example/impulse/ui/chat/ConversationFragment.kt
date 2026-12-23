@@ -27,6 +27,7 @@ import com.example.impulse.R
 import com.example.impulse.databinding.FragmentConversationBinding
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
+import com.example.impulse.ui.map.MapFragment
 import com.example.impulse.ui.news.NewsDetailFragment
 import com.example.impulse.ui.profile.ProfileFragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -454,10 +455,17 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                     }
                 }
                 card.setOnClickListener {
-                    findNavController().navigate(
-                        R.id.action_global_newsDetailFragment,
-                        Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, sharedNews.id) }
-                    )
+                    if (sharedNews.isEvent) {
+                        findNavController().navigate(
+                            R.id.mapFragment,
+                            Bundle().apply { putLong(MapFragment.ARG_EVENT_ID, sharedNews.id) }
+                        )
+                    } else {
+                        findNavController().navigate(
+                            R.id.action_global_newsDetailFragment,
+                            Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, sharedNews.id) }
+                        )
+                    }
                 }
                 messageColumn.layoutParams = LinearLayout.LayoutParams(cardWidth, LinearLayout.LayoutParams.WRAP_CONTENT)
                 messageColumn.addView(card)
