@@ -46,7 +46,7 @@
     <string name="chat_title_placeholder">Название</string>
     <string name="chat_last_message_placeholder">Последнее сообщение</string>
     <string name="chat_date_placeholder">ПН</string>
-    <string name="profile_setup_greeting">Здравствуй, Иван</string>
+    <string name="profile_setup_greeting">Добро пожаловать!</string>
     <string name="profile_avatar_description">Аватар пользователя</string>
     <string name="profile_add_photo">Добавить фотографию</string>
     <string name="profile_add_description">Добавьте описание профиля</string>
