@@ -18,15 +18,16 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
 import com.example.impulse.R
 import com.example.impulse.data.remote.dto.ProfileRequestDto
-import com.example.impulse.data.remote.upload.toUploadPart
+import com.example.impulse.data.remote.upload.toAvatarUploadPart
 import com.example.impulse.databinding.FragmentSettingsBinding
 import com.example.impulse.domain.model.User
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.auth.AuthViewModel
 import com.example.impulse.ui.images.loadImpulseImage
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import okhttp3.MultipartBody
+import kotlinx.coroutines.withContext
 
 
 
@@ -41,6 +42,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private var pendingAvatarUri: Uri? = null
     private var rendering = false
     private var saving = false
+    private var preparingAvatar = false
 
     private val avatarPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -175,23 +177,46 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private fun saveChanges() {
         val user = originalUser ?: return
-        val avatar: MultipartBody.Part? = pendingAvatarUri?.let { uri ->
-            runCatching { requireContext().toUploadPart(uri) }.getOrElse {
-                Toast.makeText(requireContext(), it.message ?: "Не удалось прочитать изображение", Toast.LENGTH_LONG).show()
-                return
-            }
-        }
+        if (saving || preparingAvatar) return
         val firstName = binding.firstNameInput.text?.toString()?.trim().orEmpty()
         val lastName = binding.lastNameInput.text?.toString()?.trim().orEmpty()
         if (firstName.isBlank() || lastName.isBlank()) {
             Toast.makeText(requireContext(), "Имя и фамилия не должны быть пустыми", Toast.LENGTH_LONG).show()
             return
         }
-        viewModel.save(
-            ProfileRequestDto(firstName, lastName, user.email, user.avatarUrl, binding.profileDescription.text?.toString()?.trim()),
-            avatar
+        val request = ProfileRequestDto(
+            firstName,
+            lastName,
+            user.email,
+            user.avatarUrl,
+            binding.profileDescription.text?.toString()?.trim()
         )
-        saving = true
+        val uri = pendingAvatarUri
+        if (uri == null) {
+            saving = true
+            viewModel.save(request, null)
+            return
+        }
+        preparingAvatar = true
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = try {
+                withContext(Dispatchers.IO) { Result.success(context.toAvatarUploadPart(uri)) }
+            } catch (error: Exception) {
+                Result.failure(error)
+            } finally {
+                preparingAvatar = false
+            }
+            if (pendingAvatarUri != uri) return@launch
+            result
+                .onSuccess { avatar ->
+                    saving = true
+                    viewModel.save(request, avatar)
+                }
+                .onFailure {
+                    Toast.makeText(requireContext(), it.message ?: "Не удалось прочитать изображение", Toast.LENGTH_LONG).show()
+                }
+        }
     }
 
     override fun onDestroyView() {
