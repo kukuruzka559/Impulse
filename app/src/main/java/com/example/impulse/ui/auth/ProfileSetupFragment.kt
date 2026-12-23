@@ -1,10 +1,10 @@
 package com.example.impulse.ui.auth
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -27,13 +27,8 @@ class ProfileSetupFragment : Fragment(R.layout.fragment_profile_setup) {
     private var _binding: FragmentProfileSetupBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AuthViewModel by viewModels()
-    private val avatarPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+    private val avatarPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
-            try {
-                requireContext().contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            } catch (_: SecurityException) {
-                // Provider returned temporary read access.
-            }
             Glide.with(this).load(uri).circleCrop().placeholder(R.drawable.ic_avatar_placeholder).into(binding.avatarImage)
             runCatching { requireContext().toUploadPart(uri) }
                 .onSuccess(viewModel::uploadAvatar)
@@ -46,7 +41,9 @@ class ProfileSetupFragment : Fragment(R.layout.fragment_profile_setup) {
 
         _binding = FragmentProfileSetupBinding.bind(view)
 
-        val openAvatarPicker = View.OnClickListener { avatarPicker.launch(arrayOf("image/*")) }
+        val openAvatarPicker = View.OnClickListener {
+            avatarPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
         binding.avatarContainer.setOnClickListener(openAvatarPicker)
         binding.editAvatarButton.setOnClickListener(openAvatarPicker)
 

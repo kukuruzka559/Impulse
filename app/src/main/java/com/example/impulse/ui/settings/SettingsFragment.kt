@@ -1,11 +1,11 @@
 package com.example.impulse.ui.settings
 
-import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -42,11 +42,8 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private var rendering = false
     private var saving = false
 
-    private val avatarPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    private val avatarPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
-            runCatching {
-                requireContext().contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
             pendingAvatarUri = uri
             Glide.with(this).load(uri).circleCrop().placeholder(R.drawable.ic_avatar_placeholder).into(binding.avatarImage)
             updateDirtyState()
@@ -71,7 +68,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             setEditing(true)
         }
         binding.deleteProfileButton.setOnClickListener { confirmProfileDelete() }
-        val openPicker = View.OnClickListener { avatarPicker.launch(arrayOf("image/*")) }
+        val openPicker = View.OnClickListener {
+            avatarPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
         binding.avatarContainer.setOnClickListener(openPicker)
         binding.editAvatarButton.setOnClickListener(openPicker)
 //        listOf(binding.firstNameInput, binding.lastNameInput, binding.phoneInput, binding.profileDescription).forEach {
