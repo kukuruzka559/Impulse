@@ -28,6 +28,7 @@
     <color name="color_charcoal">#464B52</color>
     <color name="status_bar_background">#464B52</color>
     <color name="color_placeholder_gray">#CDCDCD</color>
+    <color name="color_secondary_button_background">#F0F2F5</color>
     <color name="color_danger">#D94A4A</color>
     <color name="color_danger_light">#FFF0F0</color>
 
