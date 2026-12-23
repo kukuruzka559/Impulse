@@ -96,6 +96,7 @@
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:paddingStart="0dp"
+                android:paddingEnd="0dp"
                 android:text=""
                 app:backgroundTint="@color/color_white"
                 app:cornerRadius="12dp"
