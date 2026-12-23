@@ -86,6 +86,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private var cityQuery = ""
     private var showPastEvents = false
     private var selectedEventCard: View? = null
+    private var selectedCardEvent: Event? = null
     private var eventCardDialog: BottomSheetDialog? = null
     private var focusedEventId: Long? = null
 
@@ -150,6 +151,12 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                     viewModel.currentUser.collect { user ->
                         updateAvatar(user?.avatarUrl)
                     }
+                }
+                launch {
+                    viewModel.calendarEventIds.collect { updateSelectedEventCalendarButton() }
+                }
+                launch {
+                    viewModel.joiningEventIds.collect { updateSelectedEventCalendarButton() }
                 }
             }
         }
@@ -561,6 +568,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         val eventView = LayoutInflater.from(context).inflate(R.layout.item_event, container, false)
         container.addView(eventView)
         selectedEventCard = eventView
+        selectedCardEvent = event
         eventView.findViewById<View>(R.id.btnEditEvent).visibility = View.GONE
 
         eventView.findViewById<TextView>(R.id.tvEventTitle).text = event.title
@@ -582,7 +590,9 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventView.findViewById<TextView>(R.id.tvParticipants).text = event.participantsCount.toString() + " участников"
         eventView.findViewById<android.widget.ImageView>(R.id.ivEventImage)
             .loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
-        eventView.findViewById<View>(R.id.btnAddToCalendar).setOnClickListener { addEventToCalendar(event) }
+        val addToCalendarButton = eventView.findViewById<MaterialButton>(R.id.btnAddToCalendar)
+        bindAddToCalendarButton(addToCalendarButton, event)
+        addToCalendarButton.setOnClickListener { addEventToCalendar(event) }
         eventView.findViewById<View>(R.id.btnEventLocation).setOnClickListener { showEventOnMap(event) }
         eventView.findViewById<View>(R.id.btnShareEvent).setOnClickListener {
             NewsShareSheet(this, chatViewModel, binding.root).show(event)
@@ -599,6 +609,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         dialog.behavior.isDraggable = true
         dialog.setOnDismissListener {
             selectedEventCard = null
+            selectedCardEvent = null
             if (eventCardDialog === dialog) eventCardDialog = null
         }
         dialog.show()
@@ -611,6 +622,12 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             .filter { it.authorId == userId }
             .map { it.id }
             .toSet()
+    }
+
+    private fun updateSelectedEventCalendarButton() {
+        val event = selectedCardEvent ?: return
+        selectedEventCard?.findViewById<MaterialButton>(R.id.btnAddToCalendar)
+            ?.let { bindAddToCalendarButton(it, event) }
     }
 
     private fun bindAddToCalendarButton(button: MaterialButton, event: Event) {
@@ -688,6 +705,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventCardDialog?.dismiss()
         eventCardDialog = null
         selectedEventCard = null
+        selectedCardEvent = null
         stopUserLocation()
         avatarLoadTarget?.let { target -> runCatching { Glide.with(this).clear(target) } }
         avatarLoadTarget = null
