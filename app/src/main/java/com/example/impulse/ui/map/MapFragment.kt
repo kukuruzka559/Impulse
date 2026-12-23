@@ -602,6 +602,15 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         dialog.show()
     }
 
+    private fun calendarEventIds(): Set<Long> {
+        val userId = viewModel.currentUser.value?.id ?: -1L
+        return viewModel.calendarEventIds.value + currentEvents
+            .asSequence()
+            .filter { it.authorId == userId }
+            .map { it.id }
+            .toSet()
+    }
+
     private fun addEventToCalendar(event: Event) {
         if (event.authorId == (viewModel.currentUser.value?.id ?: -1L)) {
             Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
