@@ -53,7 +53,7 @@ class EventRepository(
         }
     }
 
-    suspend fun refreshJoined(userId: Long) {
+    suspend fun refreshJoined(userId: Long): Set<Long> {
         val response = apiRequest(gson) { remote.events.joined(userId) }
         val entities = response.content.orEmpty().map { it.toEntity() }
         refreshAuthorProfiles(entities.mapNotNull { it.authorId })
@@ -61,6 +61,7 @@ class EventRepository(
             local.ensureUsers(entities.mapNotNull { it.authorId })
             local.events.upsert(entities)
         }
+        return entities.mapNotNull { it.id }.toSet()
     }
 
     suspend fun refreshCalendarEvents(userId: Long): List<Event> {
