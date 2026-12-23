@@ -418,13 +418,7 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
             return
         }
 
-        val visibilityCode = when (visibility) {
-            "Личный календарь" -> "PRIVATE"
-            "Для всех" -> "PUBLIC"
-            "Для подписчиков и друзей" -> "FOLLOWERS_AND_FRIENDS"
-            "Только для друзей" -> "FRIENDS_ONLY"
-            else -> return
-        }
+        val visibilityCode = eventVisibilityCode(visibility)
 
         val coverFile = try { selectedImageUri?.let { requireContext().toUploadPart(it) } } catch (error: Exception) { Toast.makeText(requireContext(), error.message ?: "Не удалось прочитать изображение", Toast.LENGTH_LONG).show(); return }
         binding.btnCreateEvent.isEnabled = false
