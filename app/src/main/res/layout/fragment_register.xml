@@ -100,18 +100,35 @@
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/passwordInput"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/bg_auth_input"
-            android:hint="Введите пароль"
-            android:inputType="textPassword"
-            android:paddingHorizontal="16dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="#C9D1DC"
-            android:textSize="14sp" />
+            android:layout_marginTop="2dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/passwordInput"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_auth_input"
+                android:hint="Введите пароль"
+                android:inputType="textPassword"
+                android:paddingStart="16dp"
+                android:paddingEnd="48dp"
+                android:textColor="@color/text_primary"
+                android:textColorHint="#C9D1DC"
+                android:textSize="14sp" />
+
+            <ImageButton
+                android:id="@+id/btnPasswordVisibility"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Показать пароль"
+                android:src="@drawable/ic_visibility"
+                app:tint="@color/color_dark_gray" />
+
+        </FrameLayout>
 
         <TextView
             android:layout_width="match_parent"
