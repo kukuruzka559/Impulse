@@ -3,6 +3,7 @@ package com.example.impulse.ui.profile
 import android.app.Application
 import androidx.lifecycle.viewModelScope
 import com.example.impulse.domain.model.Event
+import com.example.impulse.domain.model.Chat
 import com.example.impulse.domain.model.News
 import com.example.impulse.domain.model.User
 import com.example.impulse.ui.AppViewModel
@@ -45,6 +46,11 @@ class ProfileViewModel(application: Application) : AppViewModel(application) {
 
     suspend fun addEventToCalendar(eventId: Long) {
         container.eventRepository.join(eventId)
+    }
+
+    suspend fun createPrivateChat(userId: Long): Chat {
+        check(userId > 0L && userId != currentUserId)
+        return container.chatRepository.createPrivateChat(userId)
     }
 
     fun loadProfile(requestedId: Long? = null) {
