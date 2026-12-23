@@ -370,6 +370,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         val network = (context.applicationContext as? EventsApplication)?.container?.network ?: return
         val resolvedUrl = network.resolveImageUrl(normalizedUrl) ?: run {
             Log.w(TAG, "Cannot resolve user avatar URL: $normalizedUrl")
+            currentAvatarUrl = null
             return
         }
         val cookies = network.cookiesFor(resolvedUrl)
@@ -391,8 +392,10 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             }
 
             override fun onLoadFailed(errorDrawable: Drawable?) {
+                Log.w(TAG, "Failed to load user avatar: $resolvedUrl")
                 if (currentAvatarUrl == normalizedUrl) {
                     userIconProvider = null
+                    currentAvatarUrl = null
                     applyUserMarkerIcon()
                 }
             }
