@@ -47,6 +47,9 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
     val currentChat get() = viewModel.chat.value
     private var currentMessages: List<com.example.impulse.domain.model.Message> = emptyList()
     private var searchQuery = ""
+    private var senderNames: Map<Long, String> = emptyMap()
+    private var senderNamesChatId = -1L
+    private var senderNamesMemberIds: List<Long> = emptyList()
     private var groupEditChatId: Long? = null
     private var groupSheetAvatar: ImageView? = null
     private val groupAvatarPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -107,6 +110,30 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 } }
                 launch {
                     viewModel.chat.collect { chat ->
+                        if (chat?.type == "GROUP") {
+                            val memberIds = chat.memberIds.distinct().sorted()
+                            if (senderNamesChatId != chat.id || senderNamesMemberIds != memberIds) {
+                                senderNamesChatId = chat.id
+                                senderNamesMemberIds = memberIds
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    val names = runCatching { viewModel.participants(chat) }
+                                        .getOrDefault(emptyList())
+                                        .associate { user ->
+                                            user.id to user.fullName.trim().ifBlank {
+                                                getString(R.string.chat_message_sender_fallback, user.id)
+                                            }
+                                        }
+                                    if (_binding != null && viewModel.chat.value?.id == chat.id) {
+                                        senderNames = names
+                                        renderSearchResults()
+                                    }
+                                }
+                            }
+                        } else {
+                            senderNamesChatId = -1L
+                            senderNamesMemberIds = emptyList()
+                            senderNames = emptyMap()
+                        }
                         (activity as? com.example.impulse.MainActivity)?.updateConversationToolbar(
                             title = chat?.title ?: currentConversationTitle,
                             subtitle = if (chat?.type == "GROUP") requireContext().resources.getQuantityString(
@@ -397,6 +424,9 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 gravity = if (mine) Gravity.END else Gravity.START
             }
             val sharedNews = SharedNewsMessage.decode(message.content)
+            if (viewModel.chat.value?.type == "GROUP" && !mine) {
+                messageColumn.addView(createSenderName(message.senderId))
+            }
             if (sharedNews != null) {
                 val cardWidth = (resources.displayMetrics.widthPixels * 0.78f).toInt()
                 val card = LayoutInflater.from(requireContext())
@@ -450,6 +480,20 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
             container.addView(row)
         }
         binding.messageScroll.post { binding.messageScroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun createSenderName(senderId: Long) = TextView(requireContext()).apply {
+        text = senderNames[senderId]
+            ?: getString(R.string.chat_message_sender_fallback, senderId)
+        setTextColor(resources.getColor(R.color.color_accent_blue, null))
+        textSize = 12f
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            bottomMargin = (3 * resources.displayMetrics.density).toInt()
+        }
     }
 
     private fun createMessageTimestamp(

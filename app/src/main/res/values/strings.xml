@@ -68,6 +68,7 @@
     <string name="new_message_search_hint">Найти любого пользователя</string>
     <string name="conversation_title_placeholder">Название чата</string>
     <string name="conversation_message_hint">Сообщение…</string>
+    <string name="chat_message_sender_fallback">Пользователь %1$d</string>
     <string name="chat_send_message">Отправить сообщение</string>
     <string name="chat_search_no_messages">В этом чате ничего не найдено</string>
     <string name="chat_details_unavailable">Не удалось загрузить данные чата</string>
