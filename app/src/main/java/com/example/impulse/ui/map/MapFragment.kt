@@ -359,13 +359,11 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         val normalizedUrl = url?.trim()?.takeIf { it.isNotBlank() }
         if (normalizedUrl == currentAvatarUrl && (normalizedUrl == null || userIconProvider != null)) return
         currentAvatarUrl = normalizedUrl
+        userIconProvider = null
+        applyUserMarkerIcon()
         avatarLoadTarget?.let { target -> runCatching { Glide.with(this).clear(target) } }
         avatarLoadTarget = null
-        if (normalizedUrl == null) {
-            userIconProvider = null
-            applyUserMarkerIcon()
-            return
-        }
+        if (normalizedUrl == null) return
         val context = context ?: return
         val network = (context.applicationContext as? EventsApplication)?.container?.network ?: return
         val resolvedUrl = network.resolveImageUrl(normalizedUrl) ?: run {
