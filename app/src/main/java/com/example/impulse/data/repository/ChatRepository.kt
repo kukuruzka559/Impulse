@@ -41,13 +41,14 @@ class ChatRepository(
         val usersById = users.associateBy { it.id }
         val latestByChatId = latestMessages.associateBy { it.chatId }
         chats.map { chat ->
+            val isSelfChat = isSelfChat(chat, currentUser?.id)
             chat.toDomain(
-                titleOverride = displayTitle(chat, usersById, currentUser?.id),
+                titleOverride = if (isSelfChat) "Избранное" else displayTitle(chat, usersById, currentUser?.id),
                 lastMessage = latestByChatId[chat.chat.id]?.let { message ->
                     message.content?.takeIf(String::isNotBlank) ?: message.attachmentUrl.orEmpty()
                 }.orEmpty(),
-                avatarUrlOverride = displayAvatarUrl(chat, usersById, currentUser?.id)
-            )
+                avatarUrlOverride = if (isSelfChat) null else displayAvatarUrl(chat, usersById, currentUser?.id)
+            ).copy(isSelfChat = isSelfChat)
         }
     }
 
@@ -89,7 +90,9 @@ class ChatRepository(
     suspend fun createPrivateChat(userId: Long): Chat {
         val response = apiRequest(gson) { remote.chats.privateChat(userId) }
         saveChats(listOf(response.toEntity()), response.toParticipants())
-        return response.toDomain(titleOverride = local.userName(userId))
+        val isSelfChat = userId == auth.currentUser.value?.id
+        return response.toDomain(titleOverride = if (isSelfChat) "Избранное" else local.userName(userId))
+            .copy(isSelfChat = isSelfChat)
     }
 
     suspend fun ensureSelfChat() {
@@ -191,6 +194,10 @@ class ChatRepository(
         val other = chat.participants.firstOrNull { it.userId != currentUserId }?.userId
         return other?.let { otherId -> users[otherId]?.let { user -> "${user.firstName} ${user.lastName}".trim().ifBlank { "Пользователь $otherId" } } }
     }
+
+    private fun isSelfChat(chat: ChatWithParticipants, currentUserId: Long?): Boolean =
+        chat.chat.type == "PRIVATE" && currentUserId != null && chat.participants.isNotEmpty() &&
+            chat.participants.all { it.userId == currentUserId }
 
     private fun displayAvatarUrl(
         chat: ChatWithParticipants,

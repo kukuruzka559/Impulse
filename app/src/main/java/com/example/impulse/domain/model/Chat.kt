@@ -8,5 +8,6 @@ data class Chat(
     val type: String,
     val memberIds: List<Long> = emptyList(),
     val avatarUrl: String? = null,
-    val creatorId: Long? = null
+    val creatorId: Long? = null,
+    val isSelfChat: Boolean = false
 )

@@ -43,11 +43,25 @@ class ChatAdapter(
             chatLastMessage.text = sharedNews?.title?.ifBlank { sharedNews.description } ?: chat.lastMessage
             chatDate.text = chat.date
             chatDivider.visibility = if (position < chats.lastIndex) android.view.View.VISIBLE else android.view.View.GONE
-            chatAvatar.loadImpulseImage(
-                chat.avatarUrl,
-                if (chat.type == "GROUP") R.drawable.ic_users else R.drawable.ic_avatar_placeholder,
-                circleCrop = true
-            )
+            if (chat.isSelfChat) {
+                chatAvatar.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                chatAvatar.setImageResource(R.drawable.ic_star_filled)
+                chatAvatar.background = androidx.core.content.ContextCompat.getDrawable(
+                    chatAvatar.context,
+                    R.drawable.bg_news_share_favorite
+                )
+                chatAvatar.contentDescription = chatTitle.context.getString(R.string.news_share_favorites)
+            } else {
+                chatAvatar.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                chatAvatar.background = null
+                chatAvatar.setPadding(0, 0, 0, 0)
+                chatAvatar.contentDescription = chatTitle.context.getString(R.string.chat_avatar_description)
+                chatAvatar.loadImpulseImage(
+                    chat.avatarUrl,
+                    if (chat.type == "GROUP") R.drawable.ic_users else R.drawable.ic_avatar_placeholder,
+                    circleCrop = true
+                )
+            }
 
             root.setOnClickListener {
                 onClick(chat)
