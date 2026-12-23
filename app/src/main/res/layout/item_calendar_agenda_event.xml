@@ -103,6 +103,7 @@
                 app:cornerRadius="12dp"
                 app:elevation="0dp"
                 app:icon="@drawable/ic_delete"
+                app:iconGravity="textStart"
                 app:iconPadding="0dp"
                 app:iconSize="22dp"
                 app:iconTint="@color/color_gray"
