@@ -384,7 +384,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                     .build()
             )
         }
-        val target = object : CustomTarget<Bitmap>() {
+        val markerSizePx = (USER_MARKER_SIZE_DP * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val target = object : CustomTarget<Bitmap>(markerSizePx, markerSizePx) {
             override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
                 if (_binding == null || currentAvatarUrl != normalizedUrl) return
                 userIconProvider = ImageProvider.fromBitmap(buildUserMarkerBitmap(resource))
