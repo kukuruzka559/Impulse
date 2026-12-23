@@ -35,6 +35,18 @@ class ProfileViewModel(application: Application) : AppViewModel(application) {
     private var eventsJob: Job? = null
     private var profileLoadJob: Job? = null
 
+    val currentUserId: Long get() = container.authRepository.currentUser.value?.id ?: -1L
+
+    suspend fun toggleLike(newsId: Long) {
+        val userId = currentUserId
+        check(userId > 0L) { "Войдите в приложение, чтобы поставить отметку «Нравится»." }
+        container.newsRepository.toggleLike(newsId, userId)
+    }
+
+    suspend fun addEventToCalendar(eventId: Long) {
+        container.eventRepository.join(eventId)
+    }
+
     fun loadProfile(requestedId: Long? = null) {
         profileLoadJob?.cancel()
         profileLoadJob = viewModelScope.launch {

@@ -16,7 +16,7 @@ import com.example.impulse.ui.images.loadImpulseImage
 
 class NewsAdapter(
     newsList: List<News>,
-    private val showEditButton: Boolean = false,
+    showEditButton: Boolean = false,
     private val onLike: (News) -> Unit = {},
     private val onComments: (News) -> Unit = {},
     private val onAuthorClick: (Long) -> Unit = {},
@@ -26,6 +26,13 @@ class NewsAdapter(
 ) : RecyclerView.Adapter<NewsAdapter.NewsViewHolder>() {
 
     private var newsList: List<News> = newsList.toList()
+    private var showEditButton = showEditButton
+
+    fun setShowEditButton(show: Boolean) {
+        if (showEditButton == show) return
+        showEditButton = show
+        notifyItemRangeChanged(0, itemCount)
+    }
 
     fun submitList(items: List<News>) {
         val updatedItems = items.toList()

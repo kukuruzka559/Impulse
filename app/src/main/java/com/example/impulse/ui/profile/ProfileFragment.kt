@@ -30,12 +30,30 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private var renderedFollowing: Boolean? = null
     private var displayedUserId: Long? = null
     private var ownProfile = false
+    private var newsAdapter: NewsAdapter? = null
+    private var eventsAdapter: EventAdapter? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentProfileBinding.bind(view)
         binding.rvProfileNews.layoutManager = LinearLayoutManager(requireContext())
         binding.rvProfileEvents.layoutManager = LinearLayoutManager(requireContext())
+        newsAdapter = NewsAdapter(
+            emptyList(),
+            showEditButton = ownProfile,
+            onLike = ::likeNews,
+            onComments = ::openNewsDetail,
+            onAuthorClick = ::openProfile,
+            onEdit = ::editNews,
+            onNewsClick = ::openNewsDetail
+        ).also { binding.rvProfileNews.adapter = it }
+        eventsAdapter = EventAdapter(
+            emptyList(),
+            showEditButton = ownProfile,
+            onAuthorClick = ::openProfile,
+            onEdit = ::editEvent,
+            onAddToCalendar = ::addEventToCalendar
+        ).also { binding.rvProfileEvents.adapter = it }
 
         binding.profileTabs.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
@@ -78,14 +96,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileNews.adapter = NewsAdapter(
-                            items,
-                            showEditButton = ownProfile,
-                            onComments = ::openNewsDetail,
-                            onAuthorClick = ::openProfile,
-                            onEdit = ::editNews,
-                            onNewsClick = ::openNewsDetail
-                        )
+                        newsAdapter?.submitList(items)
                     }
                 }
                 launch {
@@ -95,17 +106,14 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             is ScreenState.Error -> state.cachedData.orEmpty()
                             else -> emptyList()
                         }
-                        binding.rvProfileEvents.adapter = EventAdapter(
-                            items,
-                            showEditButton = ownProfile,
-                            onAuthorClick = ::openProfile,
-                            onEdit = ::editEvent
-                        )
+                        eventsAdapter?.submitList(items)
                     }
                 }
                 launch {
                     viewModel.isOwnProfile.collect { isOwn ->
                         ownProfile = isOwn
+                        newsAdapter?.setShowEditButton(isOwn)
+                        eventsAdapter?.setShowEditButton(isOwn)
                         (activity as? com.example.impulse.MainActivity)?.setProfileEditButtonVisible(isOwn)
                         binding.btnSendMessage.visibility = if (isOwn) View.GONE else View.VISIBLE
                         binding.btnFollow.visibility = if (isOwn) View.GONE else View.VISIBLE
@@ -141,6 +149,32 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             R.id.action_global_newsDetailFragment,
             Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, news.id) }
         )
+    }
+
+    private fun likeNews(news: News) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching { viewModel.toggleLike(news.id) }
+                .onFailure { error ->
+                    if (isAdded) Toast.makeText(
+                        requireContext(),
+                        error.message?.takeIf(String::isNotBlank) ?: "Не удалось поставить отметку «Нравится».",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+        }
+    }
+
+    private fun addEventToCalendar(event: Event) {
+        if (event.authorId == viewModel.currentUserId) {
+            Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
+            return
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = runCatching { viewModel.addEventToCalendar(event.id) }
+            if (!isAdded) return@launch
+            val message = if (result.isSuccess) R.string.event_joined else R.string.event_join_failed
+            Toast.makeText(requireContext(), result.exceptionOrNull()?.message ?: getString(message), Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun editNews(news: News) {
@@ -206,6 +240,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     override fun onDestroyView() {
         renderedFollowing = null
         displayedUserId = null
+        newsAdapter = null
+        eventsAdapter = null
         _binding = null
         super.onDestroyView()
     }

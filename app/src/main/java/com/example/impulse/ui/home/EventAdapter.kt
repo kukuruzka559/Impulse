@@ -3,6 +3,7 @@ package com.example.impulse.ui.home
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
 import com.example.impulse.domain.model.Event
@@ -13,14 +14,38 @@ import java.util.Date
 import java.util.Locale
 
 class EventAdapter(
-    private val events: List<Event>,
-    private val showEditButton: Boolean = false,
+    events: List<Event>,
+    showEditButton: Boolean = false,
     private val onAuthorClick: (Long) -> Unit = {},
     private val onEdit: (Event) -> Unit = {},
     private val onAddToCalendar: (Event) -> Unit = {},
     private val onShowOnMap: (Event) -> Unit = {},
     private val onShare: (Event) -> Unit = {}
 ) : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
+
+    private var events: List<Event> = events.toList()
+    private var showEditButton = showEditButton
+
+    fun submitList(items: List<Event>) {
+        val updatedItems = items.toList()
+        val previousItems = events
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = previousItems.size
+            override fun getNewListSize() = updatedItems.size
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                previousItems[oldItemPosition].id == updatedItems[newItemPosition].id
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                previousItems[oldItemPosition] == updatedItems[newItemPosition]
+        })
+        events = updatedItems
+        diff.dispatchUpdatesTo(this)
+    }
+
+    fun setShowEditButton(show: Boolean) {
+        if (showEditButton == show) return
+        showEditButton = show
+        notifyItemRangeChanged(0, itemCount)
+    }
 
     inner class EventViewHolder(
         val binding: ItemEventBinding
