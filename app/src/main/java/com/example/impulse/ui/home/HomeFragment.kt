@@ -238,12 +238,21 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 putLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, userId)
             })
         }, onAddToCalendar = ::addEventToCalendar, onShowOnMap = ::showEventOnMap, onShare = ::shareEvent,
-            calendarEventIds = viewModel.calendarEventIds.value,
+            calendarEventIds = calendarEventIds(),
             pendingCalendarIds = viewModel.joiningEventIds.value)
     }
 
+    private fun calendarEventIds(): Set<Long> {
+        val userId = viewModel.currentUserId
+        return viewModel.calendarEventIds.value + currentEvents
+            .asSequence()
+            .filter { it.authorId == userId }
+            .map { it.id }
+            .toSet()
+    }
+
     private fun addEventToCalendar(event: com.example.impulse.domain.model.Event) {
-        if (event.id in viewModel.calendarEventIds.value || event.id in viewModel.joiningEventIds.value) return
+        if (event.id in calendarEventIds() || event.id in viewModel.joiningEventIds.value) return
         if (event.authorId == viewModel.currentUserId) {
             Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
             return
