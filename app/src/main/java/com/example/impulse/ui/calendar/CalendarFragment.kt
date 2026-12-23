@@ -44,6 +44,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     ) {
         super.onViewCreated(view, savedInstanceState)
 
+        searchQuery = savedInstanceState?.getString("calendarSearchQuery").orEmpty()
         rvCalendar = view.findViewById(R.id.rvCalendar)
         tvSelectedMonth = view.findViewById(R.id.tvSelectedMonth)
         tvCalendarStatus = view.findViewById(R.id.tvCalendarStatus)
@@ -385,6 +386,11 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
                 updateHeader(position)
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("calendarSearchQuery", searchQuery)
     }
 
     override fun onResume() {
