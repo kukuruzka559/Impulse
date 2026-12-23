@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -59,6 +60,7 @@ import com.google.android.material.textfield.TextInputLayout
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
 import com.yandex.mapkit.Animation
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
@@ -609,6 +611,27 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             .filter { it.authorId == userId }
             .map { it.id }
             .toSet()
+    }
+
+    private fun bindAddToCalendarButton(button: MaterialButton, event: Event) {
+        val context = button.context
+        val inCalendar = event.id in calendarEventIds()
+        button.isEnabled = !inCalendar && event.id !in viewModel.joiningEventIds.value
+        if (inCalendar) {
+            button.text = context.getString(R.string.event_in_calendar)
+            button.contentDescription = context.getString(R.string.event_in_calendar)
+            button.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_secondary_button_background))
+            button.setTextColor(ContextCompat.getColor(context, R.color.color_dark_gray))
+            button.iconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_dark_gray))
+        } else {
+            button.text = context.getString(R.string.event_add_to_calendar)
+            button.contentDescription = context.getString(R.string.event_add_to_calendar)
+            button.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_accent_blue))
+            button.setTextColor(ContextCompat.getColor(context, R.color.color_white))
+            button.iconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_white))
+        }
     }
 
     private fun addEventToCalendar(event: Event) {
