@@ -27,6 +27,7 @@ import com.example.impulse.R
 import com.example.impulse.databinding.FragmentConversationBinding
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
+import com.example.impulse.ui.map.MapFragment
 import com.example.impulse.ui.news.NewsDetailFragment
 import com.example.impulse.ui.profile.ProfileFragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -435,21 +436,36 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                     cardWidth,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
+                card.findViewById<TextView>(R.id.sharedNewsLabel).text =
+                    getString(if (sharedNews.isEvent) R.string.event_shared_preview else R.string.news_shared_preview)
                 card.findViewById<TextView>(R.id.sharedNewsTitle).text = sharedNews.title
                 card.findViewById<TextView>(R.id.sharedNewsDescription).text = sharedNews.description
                 card.findViewById<ImageView>(R.id.sharedNewsImage).apply {
+                    contentDescription = getString(
+                        if (sharedNews.isEvent) R.string.event_shared_preview else R.string.news_shared_preview
+                    )
                     if (sharedNews.imageUrl.isNullOrBlank()) {
                         visibility = View.GONE
                     } else {
                         visibility = View.VISIBLE
-                        loadImpulseImage(sharedNews.imageUrl, R.drawable.news_placeholder)
+                        loadImpulseImage(
+                            sharedNews.imageUrl,
+                            if (sharedNews.isEvent) R.drawable.event_placeholder else R.drawable.news_placeholder
+                        )
                     }
                 }
                 card.setOnClickListener {
-                    findNavController().navigate(
-                        R.id.action_global_newsDetailFragment,
-                        Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, sharedNews.newsId) }
-                    )
+                    if (sharedNews.isEvent) {
+                        findNavController().navigate(
+                            R.id.mapFragment,
+                            Bundle().apply { putLong(MapFragment.ARG_EVENT_ID, sharedNews.id) }
+                        )
+                    } else {
+                        findNavController().navigate(
+                            R.id.action_global_newsDetailFragment,
+                            Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, sharedNews.id) }
+                        )
+                    }
                 }
                 messageColumn.layoutParams = LinearLayout.LayoutParams(cardWidth, LinearLayout.LayoutParams.WRAP_CONTENT)
                 messageColumn.addView(card)
