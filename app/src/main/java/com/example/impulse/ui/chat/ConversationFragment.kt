@@ -448,7 +448,7 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 card.setOnClickListener {
                     findNavController().navigate(
                         R.id.action_global_newsDetailFragment,
-                        Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, sharedNews.newsId) }
+                        Bundle().apply { putLong(NewsDetailFragment.ARG_NEWS_ID, sharedNews.id) }
                     )
                 }
                 messageColumn.layoutParams = LinearLayout.LayoutParams(cardWidth, LinearLayout.LayoutParams.WRAP_CONTENT)
