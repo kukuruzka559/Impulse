@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -59,6 +60,7 @@ import com.google.android.material.textfield.TextInputLayout
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
 import com.yandex.mapkit.Animation
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
@@ -84,6 +86,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private var cityQuery = ""
     private var showPastEvents = false
     private var selectedEventCard: View? = null
+    private var selectedCardEvent: Event? = null
     private var eventCardDialog: BottomSheetDialog? = null
     private var focusedEventId: Long? = null
 
@@ -148,6 +151,12 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                     viewModel.currentUser.collect { user ->
                         updateAvatar(user?.avatarUrl)
                     }
+                }
+                launch {
+                    viewModel.calendarEventIds.collect { updateSelectedEventCalendarButton() }
+                }
+                launch {
+                    viewModel.joiningEventIds.collect { updateSelectedEventCalendarButton() }
                 }
             }
         }
@@ -559,6 +568,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         val eventView = LayoutInflater.from(context).inflate(R.layout.item_event, container, false)
         container.addView(eventView)
         selectedEventCard = eventView
+        selectedCardEvent = event
         eventView.findViewById<View>(R.id.btnEditEvent).visibility = View.GONE
 
         eventView.findViewById<TextView>(R.id.tvEventTitle).text = event.title
@@ -580,7 +590,9 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventView.findViewById<TextView>(R.id.tvParticipants).text = event.participantsCount.toString() + " участников"
         eventView.findViewById<android.widget.ImageView>(R.id.ivEventImage)
             .loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
-        eventView.findViewById<View>(R.id.btnAddToCalendar).setOnClickListener { addEventToCalendar(event) }
+        val addToCalendarButton = eventView.findViewById<MaterialButton>(R.id.btnAddToCalendar)
+        bindAddToCalendarButton(addToCalendarButton, event)
+        addToCalendarButton.setOnClickListener { addEventToCalendar(event) }
         eventView.findViewById<View>(R.id.btnEventLocation).setOnClickListener { showEventOnMap(event) }
         eventView.findViewById<View>(R.id.btnShareEvent).setOnClickListener {
             NewsShareSheet(this, chatViewModel, binding.root).show(event)
@@ -597,18 +609,60 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         dialog.behavior.isDraggable = true
         dialog.setOnDismissListener {
             selectedEventCard = null
+            selectedCardEvent = null
             if (eventCardDialog === dialog) eventCardDialog = null
         }
         dialog.show()
     }
 
+    private fun calendarEventIds(): Set<Long> {
+        val userId = viewModel.currentUser.value?.id ?: -1L
+        return viewModel.calendarEventIds.value + currentEvents
+            .asSequence()
+            .filter { it.authorId == userId }
+            .map { it.id }
+            .toSet()
+    }
+
+    private fun updateSelectedEventCalendarButton() {
+        val event = selectedCardEvent ?: return
+        selectedEventCard?.findViewById<MaterialButton>(R.id.btnAddToCalendar)
+            ?.let { bindAddToCalendarButton(it, event) }
+    }
+
+    private fun bindAddToCalendarButton(button: MaterialButton, event: Event) {
+        val context = button.context
+        val inCalendar = event.id in calendarEventIds()
+        button.isEnabled = !inCalendar && event.id !in viewModel.joiningEventIds.value
+        if (inCalendar) {
+            button.text = context.getString(R.string.event_in_calendar)
+            button.contentDescription = context.getString(R.string.event_in_calendar)
+            button.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_secondary_button_background))
+            button.setTextColor(ContextCompat.getColor(context, R.color.color_dark_gray))
+            button.iconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_dark_gray))
+        } else {
+            button.text = context.getString(R.string.event_add_to_calendar)
+            button.contentDescription = context.getString(R.string.event_add_to_calendar)
+            button.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_accent_blue))
+            button.setTextColor(ContextCompat.getColor(context, R.color.color_white))
+            button.iconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_white))
+        }
+    }
+
     private fun addEventToCalendar(event: Event) {
+        if (event.id in calendarEventIds() || event.id in viewModel.joiningEventIds.value) return
         if (event.authorId == (viewModel.currentUser.value?.id ?: -1L)) {
             Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
             return
         }
+        viewModel.markJoining(event.id)
+        updateSelectedEventCalendarButton()
         viewLifecycleOwner.lifecycleScope.launch {
             val result = runCatching { viewModel.joinEvent(event.id) }
+            if (result.isSuccess) viewModel.markInCalendar(event.id)
+            viewModel.clearJoining(event.id)
             if (!isAdded) return@launch
             val message = if (result.isSuccess) R.string.event_joined else R.string.event_join_failed
             Toast.makeText(requireContext(), result.exceptionOrNull()?.message ?: getString(message), Toast.LENGTH_LONG).show()
@@ -656,6 +710,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         eventCardDialog?.dismiss()
         eventCardDialog = null
         selectedEventCard = null
+        selectedCardEvent = null
         stopUserLocation()
         avatarLoadTarget?.let { target -> runCatching { Glide.with(this).clear(target) } }
         avatarLoadTarget = null
