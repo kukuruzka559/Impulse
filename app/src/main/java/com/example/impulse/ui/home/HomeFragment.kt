@@ -79,6 +79,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 launch {
                     viewModel.calendarEventIds.collect { renderEvents() }
                 }
+                launch {
+                    viewModel.joiningEventIds.collect { renderEvents() }
+                }
             }
         }
     }
@@ -235,17 +238,21 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 putLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, userId)
             })
         }, onAddToCalendar = ::addEventToCalendar, onShowOnMap = ::showEventOnMap, onShare = ::shareEvent,
-            calendarEventIds = viewModel.calendarEventIds.value)
+            calendarEventIds = viewModel.calendarEventIds.value,
+            pendingCalendarIds = viewModel.joiningEventIds.value)
     }
 
     private fun addEventToCalendar(event: com.example.impulse.domain.model.Event) {
-        if (event.id in viewModel.calendarEventIds.value) return
+        if (event.id in viewModel.calendarEventIds.value || event.id in viewModel.joiningEventIds.value) return
         if (event.authorId == viewModel.currentUserId) {
             Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
             return
         }
+        viewModel.markJoining(event.id)
         viewLifecycleOwner.lifecycleScope.launch {
             val result = runCatching { viewModel.joinEvent(event.id) }
+            if (result.isSuccess) viewModel.markInCalendar(event.id)
+            viewModel.clearJoining(event.id)
             if (!isAdded) return@launch
             val message = if (result.isSuccess) R.string.event_joined else R.string.event_join_failed
             Toast.makeText(requireContext(), result.exceptionOrNull()?.message ?: getString(message), Toast.LENGTH_LONG).show()

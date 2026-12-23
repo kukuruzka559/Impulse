@@ -27,6 +27,9 @@ class HomeViewModel(application: Application) : AppViewModel(application) {
     private val _calendarEventIds = MutableStateFlow<Set<Long>>(emptySet())
     val calendarEventIds: StateFlow<Set<Long>> = _calendarEventIds.asStateFlow()
 
+    private val _joiningEventIds = MutableStateFlow<Set<Long>>(emptySet())
+    val joiningEventIds: StateFlow<Set<Long>> = _joiningEventIds.asStateFlow()
+
     init {
         viewModelScope.launch {
             container.eventRepository.observeEvents().collect { items ->
@@ -48,6 +51,18 @@ class HomeViewModel(application: Application) : AppViewModel(application) {
     }
 
     suspend fun joinEvent(id: Long) = container.eventRepository.join(id)
+
+    fun markJoining(id: Long) {
+        _joiningEventIds.value = _joiningEventIds.value + id
+    }
+
+    fun clearJoining(id: Long) {
+        _joiningEventIds.value = _joiningEventIds.value - id
+    }
+
+    fun markInCalendar(id: Long) {
+        _calendarEventIds.value = _calendarEventIds.value + id
+    }
 
     fun upcoming(events: List<Event>): List<UpcomingEvent> = events
         .asSequence()
