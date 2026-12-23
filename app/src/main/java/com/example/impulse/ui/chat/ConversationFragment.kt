@@ -435,6 +435,8 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                     cardWidth,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
+                card.findViewById<TextView>(R.id.sharedNewsLabel).text =
+                    getString(if (sharedNews.isEvent) R.string.event_shared_preview else R.string.news_shared_preview)
                 card.findViewById<TextView>(R.id.sharedNewsTitle).text = sharedNews.title
                 card.findViewById<TextView>(R.id.sharedNewsDescription).text = sharedNews.description
                 card.findViewById<ImageView>(R.id.sharedNewsImage).apply {
