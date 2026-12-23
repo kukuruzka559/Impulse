@@ -27,6 +27,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
 
     private lateinit var rvCalendar: RecyclerView
     private lateinit var tvSelectedMonth: TextView
+    private lateinit var tvCalendarStatus: TextView
 
     private lateinit var calendarAdapter: CalendarAdapter
 
@@ -35,6 +36,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     private val today = Calendar.getInstance()
     private val viewModel: CalendarViewModel by viewModels()
     private var currentEvents: List<Event> = emptyList()
+    private var searchQuery = ""
 
     override fun onViewCreated(
         view: View,
@@ -42,8 +44,10 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     ) {
         super.onViewCreated(view, savedInstanceState)
 
+        searchQuery = savedInstanceState?.getString("calendarSearchQuery").orEmpty()
         rvCalendar = view.findViewById(R.id.rvCalendar)
         tvSelectedMonth = view.findViewById(R.id.tvSelectedMonth)
+        tvCalendarStatus = view.findViewById(R.id.tvCalendarStatus)
 
         setupRecyclerView()
         setupDatePicker()
@@ -69,6 +73,20 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
             }
         }
     }
+
+    fun onSearchQueryChanged(query: String) {
+        if (searchQuery == query) return
+        searchQuery = query
+        if (!::calendarAdapter.isInitialized) return
+        if (searchQuery.isBlank()) {
+            refreshCalendar(scrollToSelectedDate = true)
+        } else {
+            refreshCalendar()
+            scrollToFirstMatchingEvent()
+        }
+    }
+
+    val currentSearchQuery: String get() = searchQuery
 
     private fun setupRecyclerView() {
 
@@ -232,6 +250,15 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         scrollToSelectedDate: Boolean = false
     ) {
 
+        val query = searchQuery.trim()
+        val status = if (query.isNotBlank() && filterCalendarEvents(currentEvents, query).isEmpty()) {
+            "По запросу «$query» ничего не найдено"
+        } else {
+            null
+        }
+        tvCalendarStatus.text = status.orEmpty()
+        tvCalendarStatus.visibility = if (status == null) View.GONE else View.VISIBLE
+
         val items = buildCalendarItems(currentEvents)
 
         calendarAdapter.submitList(items)
@@ -245,6 +272,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         events: List<Event>
     ): List<CalendarListItem> {
 
+        val matchingEvents = filterCalendarEvents(events, searchQuery)
         val result = mutableListOf<CalendarListItem>()
 
         val startCalendar = selectedDate.clone() as Calendar
@@ -305,7 +333,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
 
                 val dayEnd = nextDay.timeInMillis
 
-                val dayEvents = events
+                val dayEvents = matchingEvents
                     .filter { event ->
                         event.startAtMillis < dayEnd &&
                                 event.endAtMillis > dayStart
@@ -322,6 +350,20 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         }
 
         return result
+    }
+
+    private fun scrollToFirstMatchingEvent() {
+
+        val position = (0 until calendarAdapter.itemCount)
+            .firstOrNull { index ->
+                val item = calendarAdapter.getItem(index)
+                item is CalendarListItem.Day && item.events.isNotEmpty()
+            } ?: return
+
+        rvCalendar.post {
+            rvCalendar.scrollToPosition(position)
+            updateHeader(position)
+        }
     }
 
     private fun scrollToDate() {
@@ -344,6 +386,11 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
                 updateHeader(position)
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("calendarSearchQuery", searchQuery)
     }
 
     override fun onResume() {

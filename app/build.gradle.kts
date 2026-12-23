@@ -105,4 +105,6 @@ dependencies {
     implementation(libs.security.crypto)
     implementation(libs.lifecycle.viewmodel.ktx)
     ksp(libs.room.compiler)
+
+    testImplementation("junit:junit:4.13.2")
 }
