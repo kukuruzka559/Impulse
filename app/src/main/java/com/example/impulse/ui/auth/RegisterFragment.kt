@@ -30,6 +30,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         _binding = FragmentRegisterBinding.bind(view)
 
         setupPasswordVisibilityToggle(binding.passwordInput, binding.btnPasswordVisibility)
+        setupPasswordVisibilityToggle(binding.repeatPasswordInput, binding.btnRepeatPasswordVisibility)
 
         binding.registerButton.setOnClickListener {
             val firstName = binding.firstNameInput.text?.toString()?.trim().orEmpty()
