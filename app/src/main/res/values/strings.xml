@@ -138,6 +138,7 @@
     <string name="event_address_placeholder">ул. Кого-нибудь 45</string>
     <string name="event_participants_count_placeholder">256 участников</string>
     <string name="event_add_to_calendar">Добавить в календарь</string>
+    <string name="event_in_calendar">В календаре</string>
     <string name="event_open_location">Открыть место проведения</string>
     <string name="event_share">Поделиться мероприятием</string>
     <string name="news_shared_preview">Новость</string>
