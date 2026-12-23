@@ -254,6 +254,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         events: List<Event>
     ): List<CalendarListItem> {
 
+        val matchingEvents = filterCalendarEvents(events, searchQuery)
         val result = mutableListOf<CalendarListItem>()
 
         val startCalendar = selectedDate.clone() as Calendar
@@ -314,7 +315,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
 
                 val dayEnd = nextDay.timeInMillis
 
-                val dayEvents = events
+                val dayEvents = matchingEvents
                     .filter { event ->
                         event.startAtMillis < dayEnd &&
                                 event.endAtMillis > dayStart
