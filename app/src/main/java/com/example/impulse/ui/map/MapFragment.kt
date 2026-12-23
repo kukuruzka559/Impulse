@@ -409,7 +409,11 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     }
 
     private fun applyUserMarkerIcon() {
-        val placemark = userPlacemark ?: return
+        val placemark = userPlacemark
+        if (placemark == null) {
+            lastUserPoint?.let(::updateUserMarker)
+            return
+        }
         val icon = userIconProvider ?: defaultUserIconProvider() ?: return
         placemark.setIcon(icon, userIconStyle())
     }
