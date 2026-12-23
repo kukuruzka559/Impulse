@@ -24,6 +24,7 @@ import com.example.impulse.ui.chat.ChatViewModel
 import com.example.impulse.ui.map.MapFragment
 import com.example.impulse.domain.model.News
 import com.example.impulse.domain.model.Event
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
@@ -71,7 +72,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         })
         binding.btnSendMessage.visibility = View.GONE
         binding.btnSendMessage.setOnClickListener {
-            Toast.makeText(requireContext(), "Переход на чат с пользователем", Toast.LENGTH_SHORT).show()
+            openPrivateChat()
         }
         binding.btnFollow.setOnClickListener { viewModel.toggleFollow() }
         binding.btnFollowing.setOnClickListener { openUserList(following = true) }
@@ -149,6 +150,36 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private fun openProfile(userId: Long) {
         findNavController().navigate(R.id.profileFragment, Bundle().apply { putLong(ARG_PROFILE_USER_ID, userId) })
+    }
+
+    private fun openPrivateChat() {
+        val userId = displayedUserId?.takeIf { it > 0L && !ownProfile } ?: return
+        val navController = findNavController()
+        val profileEntry = navController.currentBackStackEntry ?: return
+        binding.btnSendMessage.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val chat = viewModel.createPrivateChat(userId)
+                if (navController.currentBackStackEntry == profileEntry) {
+                    navController.navigate(R.id.conversationFragment, Bundle().apply {
+                        putLong("chatId", chat.id)
+                        putString("chatTitle", chat.title)
+                    })
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (isAdded && navController.currentBackStackEntry == profileEntry) {
+                    Toast.makeText(
+                        requireContext(),
+                        error.message?.takeIf(String::isNotBlank) ?: getString(R.string.chat_open_failed),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            } finally {
+                _binding?.btnSendMessage?.isEnabled = true
+            }
+        }
     }
 
     private fun openNewsDetail(news: News) {
