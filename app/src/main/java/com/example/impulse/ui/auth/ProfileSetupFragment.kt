@@ -1,10 +1,10 @@
 package com.example.impulse.ui.auth
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -15,27 +15,30 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.example.impulse.R
-import com.example.impulse.data.remote.upload.toUploadPart
+import com.example.impulse.data.remote.upload.toAvatarUploadPart
 import com.example.impulse.data.remote.dto.ProfileRequestDto
 import com.example.impulse.databinding.FragmentProfileSetupBinding
 import com.example.impulse.ui.ScreenState
 import com.example.impulse.ui.images.loadImpulseImage
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ProfileSetupFragment : Fragment(R.layout.fragment_profile_setup) {
 
     private var _binding: FragmentProfileSetupBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AuthViewModel by viewModels()
-    private val avatarPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                requireContext().contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            } catch (_: SecurityException) {
-                // Provider returned temporary read access.
-            }
-            Glide.with(this).load(uri).circleCrop().placeholder(R.drawable.ic_avatar_placeholder).into(binding.avatarImage)
-            runCatching { requireContext().toUploadPart(uri) }
+    private val avatarPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        if (uri != null) uploadAvatar(uri)
+    }
+
+    private fun uploadAvatar(uri: Uri) {
+        Glide.with(this).load(uri).circleCrop().placeholder(R.drawable.ic_avatar_placeholder).into(binding.avatarImage)
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { context.toAvatarUploadPart(uri) } }
+            result
                 .onSuccess(viewModel::uploadAvatar)
                 .onFailure { Toast.makeText(requireContext(), it.message ?: "Не удалось прочитать изображение", Toast.LENGTH_LONG).show() }
         }
@@ -46,7 +49,9 @@ class ProfileSetupFragment : Fragment(R.layout.fragment_profile_setup) {
 
         _binding = FragmentProfileSetupBinding.bind(view)
 
-        val openAvatarPicker = View.OnClickListener { avatarPicker.launch(arrayOf("image/*")) }
+        val openAvatarPicker = View.OnClickListener {
+            avatarPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
         binding.avatarContainer.setOnClickListener(openAvatarPicker)
         binding.editAvatarButton.setOnClickListener(openAvatarPicker)
 
