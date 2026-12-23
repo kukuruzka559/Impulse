@@ -480,3 +480,6 @@ class CreateEventFragment : Fragment(R.layout.fragment_create_event) {
         _binding = null
     }
 }
+
+internal fun eventVisibilityCode(option: String): String =
+    if (option == "Личный календарь") "PRIVATE" else "PUBLIC"
