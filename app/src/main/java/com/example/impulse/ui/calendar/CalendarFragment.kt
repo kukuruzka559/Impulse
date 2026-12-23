@@ -27,6 +27,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
 
     private lateinit var rvCalendar: RecyclerView
     private lateinit var tvSelectedMonth: TextView
+    private lateinit var tvCalendarStatus: TextView
 
     private lateinit var calendarAdapter: CalendarAdapter
 
@@ -45,6 +46,7 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
 
         rvCalendar = view.findViewById(R.id.rvCalendar)
         tvSelectedMonth = view.findViewById(R.id.tvSelectedMonth)
+        tvCalendarStatus = view.findViewById(R.id.tvCalendarStatus)
 
         setupRecyclerView()
         setupDatePicker()
@@ -246,6 +248,15 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     private fun refreshCalendar(
         scrollToSelectedDate: Boolean = false
     ) {
+
+        val query = searchQuery.trim()
+        val status = if (query.isNotBlank() && filterCalendarEvents(currentEvents, query).isEmpty()) {
+            "По запросу «$query» ничего не найдено"
+        } else {
+            null
+        }
+        tvCalendarStatus.text = status.orEmpty()
+        tvCalendarStatus.visibility = if (status == null) View.GONE else View.VISIBLE
 
         val items = buildCalendarItems(currentEvents)
 
