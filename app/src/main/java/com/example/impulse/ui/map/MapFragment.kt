@@ -128,18 +128,20 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.events.collect { state ->
-                    when (state) {
-                        is ScreenState.Success -> currentEvents = state.data
-                        is ScreenState.Error -> {
-                            currentEvents = state.cachedData.orEmpty()
-                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                launch {
+                    viewModel.events.collect { state ->
+                        when (state) {
+                            is ScreenState.Success -> currentEvents = state.data
+                            is ScreenState.Error -> {
+                                currentEvents = state.cachedData.orEmpty()
+                                Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                            }
+                            ScreenState.Empty -> currentEvents = emptyList()
+                            ScreenState.Loading -> Unit
                         }
-                        ScreenState.Empty -> currentEvents = emptyList()
-                        ScreenState.Loading -> Unit
+                        showEventMarkers()
+                        focusRequestedEvent()
                     }
-                    showEventMarkers()
-                    focusRequestedEvent()
                 }
                 launch {
                     viewModel.currentUser.collect { user ->
