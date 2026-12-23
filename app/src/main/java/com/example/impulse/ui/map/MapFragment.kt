@@ -18,6 +18,7 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.text.TextUtils
+import android.util.Log
 import android.text.TextPaint
 import android.graphics.Typeface
 import android.view.Gravity
@@ -128,18 +129,20 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.events.collect { state ->
-                    when (state) {
-                        is ScreenState.Success -> currentEvents = state.data
-                        is ScreenState.Error -> {
-                            currentEvents = state.cachedData.orEmpty()
-                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                launch {
+                    viewModel.events.collect { state ->
+                        when (state) {
+                            is ScreenState.Success -> currentEvents = state.data
+                            is ScreenState.Error -> {
+                                currentEvents = state.cachedData.orEmpty()
+                                Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                            }
+                            ScreenState.Empty -> currentEvents = emptyList()
+                            ScreenState.Loading -> Unit
                         }
-                        ScreenState.Empty -> currentEvents = emptyList()
-                        ScreenState.Loading -> Unit
+                        showEventMarkers()
+                        focusRequestedEvent()
                     }
-                    showEventMarkers()
-                    focusRequestedEvent()
                 }
                 launch {
                     viewModel.currentUser.collect { user ->
@@ -353,18 +356,21 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         .setZIndex(USER_MARKER_Z_INDEX)
 
     private fun updateAvatar(url: String?) {
-        if (url == currentAvatarUrl && (url.isNullOrBlank() || userIconProvider != null)) return
-        currentAvatarUrl = url
+        val normalizedUrl = url?.trim()?.takeIf { it.isNotBlank() }
+        if (normalizedUrl == currentAvatarUrl && (normalizedUrl == null || userIconProvider != null)) return
+        currentAvatarUrl = normalizedUrl
+        userIconProvider = null
+        applyUserMarkerIcon()
         avatarLoadTarget?.let { target -> runCatching { Glide.with(this).clear(target) } }
         avatarLoadTarget = null
-        if (url.isNullOrBlank()) {
-            userIconProvider = null
-            applyUserMarkerIcon()
-            return
-        }
+        if (normalizedUrl == null) return
         val context = context ?: return
         val network = (context.applicationContext as? EventsApplication)?.container?.network ?: return
-        val resolvedUrl = network.resolveImageUrl(url) ?: return
+        val resolvedUrl = network.resolveImageUrl(normalizedUrl) ?: run {
+            Log.w(TAG, "Cannot resolve user avatar URL: $normalizedUrl")
+            currentAvatarUrl = null
+            return
+        }
         val cookies = network.cookiesFor(resolvedUrl)
         val model: Any = if (cookies.isEmpty()) {
             resolvedUrl.toString()
@@ -376,16 +382,19 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                     .build()
             )
         }
-        val target = object : CustomTarget<Bitmap>() {
+        val markerSizePx = (USER_MARKER_SIZE_DP * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val target = object : CustomTarget<Bitmap>(markerSizePx, markerSizePx) {
             override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                if (_binding == null || currentAvatarUrl != url) return
+                if (_binding == null || currentAvatarUrl != normalizedUrl) return
                 userIconProvider = ImageProvider.fromBitmap(buildUserMarkerBitmap(resource))
                 applyUserMarkerIcon()
             }
 
             override fun onLoadFailed(errorDrawable: Drawable?) {
-                if (currentAvatarUrl == url) {
+                Log.w(TAG, "Failed to load user avatar: $resolvedUrl")
+                if (currentAvatarUrl == normalizedUrl) {
                     userIconProvider = null
+                    currentAvatarUrl = null
                     applyUserMarkerIcon()
                 }
             }
@@ -400,7 +409,11 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     }
 
     private fun applyUserMarkerIcon() {
-        val placemark = userPlacemark ?: return
+        val placemark = userPlacemark
+        if (placemark == null) {
+            lastUserPoint?.let(::updateUserMarker)
+            return
+        }
         val icon = userIconProvider ?: defaultUserIconProvider() ?: return
         placemark.setIcon(icon, userIconStyle())
     }
@@ -658,6 +671,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     companion object {
         const val ARG_EVENT_ID = "eventId"
+        private const val TAG = "MapFragment"
         private const val STATE_SEARCH_QUERY = "mapSearchQuery"
         private const val STATE_CITY_QUERY = "mapCityQuery"
         private const val STATE_SHOW_PAST_EVENTS = "mapShowPastEvents"
