@@ -145,6 +145,7 @@
     <string name="event_open_location">Открыть место проведения</string>
     <string name="event_share">Поделиться мероприятием</string>
     <string name="news_shared_preview">Новость</string>
+    <string name="event_shared_preview">Мероприятие</string>
     <string name="share_event">Поделиться мероприятием</string>
     <string name="event_share_choose_chat">Отправить мероприятие</string>
     <string name="event_share_sent">Мероприятие отправлено в чат</string>
