@@ -74,7 +74,13 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
     fun onSearchQueryChanged(query: String) {
         if (searchQuery == query) return
         searchQuery = query
-        if (::calendarAdapter.isInitialized) refreshCalendar()
+        if (!::calendarAdapter.isInitialized) return
+        if (searchQuery.isBlank()) {
+            refreshCalendar(scrollToSelectedDate = true)
+        } else {
+            refreshCalendar()
+            scrollToFirstMatchingEvent()
+        }
     }
 
     val currentSearchQuery: String get() = searchQuery
@@ -332,6 +338,20 @@ class CalendarFragment : Fragment(R.layout.fragment_calendar) {
         }
 
         return result
+    }
+
+    private fun scrollToFirstMatchingEvent() {
+
+        val position = (0 until calendarAdapter.itemCount)
+            .firstOrNull { index ->
+                val item = calendarAdapter.getItem(index)
+                item is CalendarListItem.Day && item.events.isNotEmpty()
+            } ?: return
+
+        rvCalendar.post {
+            rvCalendar.scrollToPosition(position)
+            updateHeader(position)
+        }
     }
 
     private fun scrollToDate() {
