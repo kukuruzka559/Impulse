@@ -24,6 +24,12 @@ class HomeViewModel(application: Application) : AppViewModel(application) {
     private val _events = MutableStateFlow<ScreenState<List<Event>>>(ScreenState.Loading)
     val events: StateFlow<ScreenState<List<Event>>> = _events
 
+    private val _calendarEventIds = MutableStateFlow<Set<Long>>(emptySet())
+    val calendarEventIds: StateFlow<Set<Long>> = _calendarEventIds.asStateFlow()
+
+    private val _joiningEventIds = MutableStateFlow<Set<Long>>(emptySet())
+    val joiningEventIds: StateFlow<Set<Long>> = _joiningEventIds.asStateFlow()
+
     init {
         viewModelScope.launch {
             container.eventRepository.observeEvents().collect { items ->
@@ -34,12 +40,29 @@ class HomeViewModel(application: Application) : AppViewModel(application) {
 
     fun refresh() {
         viewModelScope.launch {
+            val userId = currentUserId
+            if (userId > 0) {
+                runCatching { container.eventRepository.refreshJoined(userId) }
+                    .onSuccess { _calendarEventIds.value = it }
+            }
             runCatching { container.eventRepository.refreshEvents() }
                 .onFailure { _events.value = ScreenState.Error(it.userMessage(), _events.value.dataOrNull()) }
         }
     }
 
     suspend fun joinEvent(id: Long) = container.eventRepository.join(id)
+
+    fun markJoining(id: Long) {
+        _joiningEventIds.value = _joiningEventIds.value + id
+    }
+
+    fun clearJoining(id: Long) {
+        _joiningEventIds.value = _joiningEventIds.value - id
+    }
+
+    fun markInCalendar(id: Long) {
+        _calendarEventIds.value = _calendarEventIds.value + id
+    }
 
     fun upcoming(events: List<Event>): List<UpcomingEvent> = events
         .asSequence()

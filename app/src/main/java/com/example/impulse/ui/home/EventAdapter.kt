@@ -1,8 +1,10 @@
 package com.example.impulse.ui.home
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.impulse.R
@@ -20,7 +22,9 @@ class EventAdapter(
     private val onEdit: (Event) -> Unit = {},
     private val onAddToCalendar: (Event) -> Unit = {},
     private val onShowOnMap: (Event) -> Unit = {},
-    private val onShare: (Event) -> Unit = {}
+    private val onShare: (Event) -> Unit = {},
+    private val calendarEventIds: Set<Long> = emptySet(),
+    private val pendingCalendarIds: Set<Long> = emptySet()
 ) : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
     private var events: List<Event> = events.toList()
@@ -98,6 +102,26 @@ class EventAdapter(
         binding.btnEditEvent.visibility =
             if (showEditButton) View.VISIBLE else View.GONE
         binding.btnEditEvent.setOnClickListener { onEdit(event) }
+        val context = binding.root.context
+        val inCalendar = event.id in calendarEventIds
+        binding.btnAddToCalendar.isEnabled = !inCalendar && event.id !in pendingCalendarIds
+        if (inCalendar) {
+            binding.btnAddToCalendar.text = context.getString(R.string.event_in_calendar)
+            binding.btnAddToCalendar.contentDescription = context.getString(R.string.event_in_calendar)
+            binding.btnAddToCalendar.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_secondary_button_background))
+            binding.btnAddToCalendar.setTextColor(ContextCompat.getColor(context, R.color.color_dark_gray))
+            binding.btnAddToCalendar.iconTint =
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_dark_gray))
+        } else {
+            binding.btnAddToCalendar.text = context.getString(R.string.event_add_to_calendar)
+            binding.btnAddToCalendar.contentDescription = context.getString(R.string.event_add_to_calendar)
+            binding.btnAddToCalendar.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_accent_blue))
+            binding.btnAddToCalendar.setTextColor(ContextCompat.getColor(context, R.color.color_white))
+            binding.btnAddToCalendar.iconTint =
+                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.color_white))
+        }
         binding.btnAddToCalendar.setOnClickListener { onAddToCalendar(event) }
         binding.btnEventLocation.setOnClickListener { onShowOnMap(event) }
         binding.btnShareEvent.setOnClickListener { onShare(event) }

@@ -57,22 +57,30 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.events.collect { state ->
-                    val events = when (state) {
-                        is ScreenState.Success -> state.data
-                        is ScreenState.Error -> state.cachedData.orEmpty()
-                        else -> emptyList()
-                    }
-                    currentEvents = events
-                    renderEvents()
+                launch {
+                    viewModel.events.collect { state ->
+                        val events = when (state) {
+                            is ScreenState.Success -> state.data
+                            is ScreenState.Error -> state.cachedData.orEmpty()
+                            else -> emptyList()
+                        }
+                        currentEvents = events
+                        renderEvents()
 
-                    binding.rvUpcomingEvents.adapter = UpcomingEventAdapter(viewModel.upcoming(events))
-                    // Ошибка фонового обновления не мешает показу списка из Room.
-                    // Не показываем её как тост, если у пользователя уже есть локальные мероприятия.
-                    if (state is ScreenState.Error && state.cachedData.isNullOrEmpty()) {
-                        Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
-                    }
+                        binding.rvUpcomingEvents.adapter = UpcomingEventAdapter(viewModel.upcoming(events))
+                        // Ошибка фонового обновления не мешает показу списка из Room.
+                        // Не показываем её как тост, если у пользователя уже есть локальные мероприятия.
+                        if (state is ScreenState.Error && state.cachedData.isNullOrEmpty()) {
+                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                        }
 
+                    }
+                }
+                launch {
+                    viewModel.calendarEventIds.collect { renderEvents() }
+                }
+                launch {
+                    viewModel.joiningEventIds.collect { renderEvents() }
                 }
             }
         }
@@ -229,16 +237,31 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             findNavController().navigate(R.id.profileFragment, Bundle().apply {
                 putLong(com.example.impulse.ui.profile.ProfileFragment.ARG_PROFILE_USER_ID, userId)
             })
-        }, onAddToCalendar = ::addEventToCalendar, onShowOnMap = ::showEventOnMap, onShare = ::shareEvent)
+        }, onAddToCalendar = ::addEventToCalendar, onShowOnMap = ::showEventOnMap, onShare = ::shareEvent,
+            calendarEventIds = calendarEventIds(),
+            pendingCalendarIds = viewModel.joiningEventIds.value)
+    }
+
+    private fun calendarEventIds(): Set<Long> {
+        val userId = viewModel.currentUserId
+        return viewModel.calendarEventIds.value + currentEvents
+            .asSequence()
+            .filter { it.authorId == userId }
+            .map { it.id }
+            .toSet()
     }
 
     private fun addEventToCalendar(event: com.example.impulse.domain.model.Event) {
+        if (event.id in calendarEventIds() || event.id in viewModel.joiningEventIds.value) return
         if (event.authorId == viewModel.currentUserId) {
             Toast.makeText(requireContext(), R.string.event_own_join_unavailable, Toast.LENGTH_SHORT).show()
             return
         }
+        viewModel.markJoining(event.id)
         viewLifecycleOwner.lifecycleScope.launch {
             val result = runCatching { viewModel.joinEvent(event.id) }
+            if (result.isSuccess) viewModel.markInCalendar(event.id)
+            viewModel.clearJoining(event.id)
             if (!isAdded) return@launch
             val message = if (result.isSuccess) R.string.event_joined else R.string.event_join_failed
             Toast.makeText(requireContext(), result.exceptionOrNull()?.message ?: getString(message), Toast.LENGTH_LONG).show()

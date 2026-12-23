@@ -1,8 +1,11 @@
 package com.example.impulse.ui.auth
 
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
+import android.widget.ImageButton
 import android.widget.Toast
+import com.google.android.material.textfield.TextInputEditText
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -25,6 +28,9 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentRegisterBinding.bind(view)
+
+        setupPasswordVisibilityToggle(binding.passwordInput, binding.btnPasswordVisibility)
+        setupPasswordVisibilityToggle(binding.repeatPasswordInput, binding.btnRepeatPasswordVisibility)
 
         binding.registerButton.setOnClickListener {
             val firstName = binding.firstNameInput.text?.toString()?.trim().orEmpty()
@@ -83,6 +89,21 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
 
         binding.goToLoginButton.setOnClickListener {
             findNavController().navigate(R.id.loginFragment)
+        }
+    }
+
+    private fun setupPasswordVisibilityToggle(input: TextInputEditText, toggle: ImageButton) {
+        toggle.setOnClickListener {
+            val isVisible = input.inputType and InputType.TYPE_MASK_VARIATION ==
+                InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            input.inputType = if (isVisible) {
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            } else {
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            }
+            input.setSelection(input.text?.length ?: 0)
+            toggle.setImageResource(if (isVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off)
+            toggle.contentDescription = if (isVisible) "Показать пароль" else "Скрыть пароль"
         }
     }
 
