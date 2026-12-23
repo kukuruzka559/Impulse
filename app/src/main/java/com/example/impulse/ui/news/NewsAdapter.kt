@@ -16,7 +16,7 @@ import com.example.impulse.ui.images.loadImpulseImage
 
 class NewsAdapter(
     newsList: List<News>,
-    showEditButton: Boolean = false,
+    private var showEditButton: Boolean = false,
     private val onLike: (News) -> Unit = {},
     private val onComments: (News) -> Unit = {},
     private val onAuthorClick: (Long) -> Unit = {},
@@ -26,7 +26,6 @@ class NewsAdapter(
 ) : RecyclerView.Adapter<NewsAdapter.NewsViewHolder>() {
 
     private var newsList: List<News> = newsList.toList()
-    private var showEditButton = showEditButton
 
     fun setShowEditButton(show: Boolean) {
         if (showEditButton == show) return

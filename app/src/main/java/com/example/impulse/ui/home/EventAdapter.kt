@@ -15,7 +15,7 @@ import java.util.Locale
 
 class EventAdapter(
     events: List<Event>,
-    showEditButton: Boolean = false,
+    private var showEditButton: Boolean = false,
     private val onAuthorClick: (Long) -> Unit = {},
     private val onEdit: (Event) -> Unit = {},
     private val onAddToCalendar: (Event) -> Unit = {},
@@ -24,7 +24,6 @@ class EventAdapter(
 ) : RecyclerView.Adapter<EventAdapter.EventViewHolder>() {
 
     private var events: List<Event> = events.toList()
-    private var showEditButton = showEditButton
 
     fun submitList(items: List<Event>) {
         val updatedItems = items.toList()
@@ -47,7 +46,7 @@ class EventAdapter(
         notifyItemRangeChanged(0, itemCount)
     }
 
-    inner class EventViewHolder(
+    class EventViewHolder(
         val binding: ItemEventBinding
     ) : RecyclerView.ViewHolder(binding.root)
 
@@ -75,9 +74,12 @@ class EventAdapter(
         binding.ivEventImage.loadImpulseImage(event.imageUrl, R.drawable.event_placeholder)
         binding.tvEventTitle.text = event.title
         binding.tvEventDescription.text = event.description
-        binding.tvEventDate.text = SimpleDateFormat("d MMMM", Locale("ru")).format(Date(event.startAtMillis))
-        binding.tvEventTime.text = SimpleDateFormat("H:mm", Locale.getDefault()).format(Date(event.startAtMillis)) +
-            event.endAtMillis.takeIf { it != event.startAtMillis }?.let { " - " + SimpleDateFormat("H:mm", Locale.getDefault()).format(Date(it)) }.orEmpty()
+        binding.tvEventDate.text = SimpleDateFormat("d MMMM", Locale.forLanguageTag("ru")).format(Date(event.startAtMillis))
+        val timeFormatter = SimpleDateFormat("H:mm", Locale.getDefault())
+        val startTime = timeFormatter.format(Date(event.startAtMillis))
+        val endTime = event.endAtMillis.takeIf { it != event.startAtMillis }?.let { timeFormatter.format(Date(it)) }
+        binding.tvEventTime.text = if (endTime == null) startTime else
+            binding.root.context.getString(R.string.event_time_range, startTime, endTime)
         binding.tvAuthorName.text = event.authorName
         binding.ivAuthorAvatar.loadImpulseImage(event.authorAvatarUrl, R.drawable.ic_avatar_placeholder, circleCrop = true)
         val openAuthor = View.OnClickListener {
@@ -86,8 +88,11 @@ class EventAdapter(
         binding.tvAuthorName.setOnClickListener(openAuthor)
         binding.ivAuthorAvatar.setOnClickListener(openAuthor)
         binding.tvEventAddress.text = event.location
-        binding.tvParticipants.text =
-            "${event.participantsCount} участников"
+        binding.tvParticipants.text = binding.root.context.resources.getQuantityString(
+            R.plurals.event_participants_count,
+            event.participantsCount,
+            event.participantsCount
+        )
 
 
         binding.btnEditEvent.visibility =

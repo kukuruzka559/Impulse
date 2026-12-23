@@ -151,6 +151,13 @@
     <string name="event_joined">Мероприятие добавлено в календарь</string>
     <string name="event_join_failed">Не удалось присоединиться к мероприятию</string>
     <string name="event_own_join_unavailable">Нельзя присоединиться к своему мероприятию</string>
+    <string name="event_time_range">%1$s – %2$s</string>
+    <plurals name="event_participants_count">
+        <item quantity="one">%1$d участник</item>
+        <item quantity="few">%1$d участника</item>
+        <item quantity="many">%1$d участников</item>
+        <item quantity="other">%1$d участника</item>
+    </plurals>
     <string name="news_edit">Редактировать новость</string>
     <string name="news_title_placeholder">Название новости</string>
     <string name="news_description_placeholder">Описание новости</string>
