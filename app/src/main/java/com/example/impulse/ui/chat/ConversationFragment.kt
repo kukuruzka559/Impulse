@@ -440,11 +440,17 @@ class ConversationFragment : Fragment(R.layout.fragment_conversation) {
                 card.findViewById<TextView>(R.id.sharedNewsTitle).text = sharedNews.title
                 card.findViewById<TextView>(R.id.sharedNewsDescription).text = sharedNews.description
                 card.findViewById<ImageView>(R.id.sharedNewsImage).apply {
+                    contentDescription = getString(
+                        if (sharedNews.isEvent) R.string.event_shared_preview else R.string.news_shared_preview
+                    )
                     if (sharedNews.imageUrl.isNullOrBlank()) {
                         visibility = View.GONE
                     } else {
                         visibility = View.VISIBLE
-                        loadImpulseImage(sharedNews.imageUrl, R.drawable.news_placeholder)
+                        loadImpulseImage(
+                            sharedNews.imageUrl,
+                            if (sharedNews.isEvent) R.drawable.event_placeholder else R.drawable.news_placeholder
+                        )
                     }
                 }
                 card.setOnClickListener {
