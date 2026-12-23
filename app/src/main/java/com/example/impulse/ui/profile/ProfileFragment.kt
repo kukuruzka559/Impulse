@@ -19,6 +19,9 @@ import com.example.impulse.ui.home.EventAdapter
 import com.example.impulse.ui.images.loadImpulseImage
 import com.example.impulse.ui.news.NewsDetailFragment
 import com.example.impulse.ui.news.NewsAdapter
+import com.example.impulse.ui.news.NewsShareSheet
+import com.example.impulse.ui.chat.ChatViewModel
+import com.example.impulse.ui.map.MapFragment
 import com.example.impulse.domain.model.News
 import com.example.impulse.domain.model.Event
 import kotlinx.coroutines.launch
@@ -27,6 +30,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
     private val viewModel: ProfileViewModel by viewModels()
+    private val chatViewModel: ChatViewModel by viewModels()
     private var renderedFollowing: Boolean? = null
     private var displayedUserId: Long? = null
     private var ownProfile = false
@@ -45,14 +49,17 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             onComments = ::openNewsDetail,
             onAuthorClick = ::openProfile,
             onEdit = ::editNews,
-            onNewsClick = ::openNewsDetail
+            onNewsClick = ::openNewsDetail,
+            onShare = { news -> NewsShareSheet(this, chatViewModel, binding.root).show(news) }
         ).also { binding.rvProfileNews.adapter = it }
         eventsAdapter = EventAdapter(
             emptyList(),
             showEditButton = ownProfile,
             onAuthorClick = ::openProfile,
             onEdit = ::editEvent,
-            onAddToCalendar = ::addEventToCalendar
+            onAddToCalendar = ::addEventToCalendar,
+            onShowOnMap = ::showEventOnMap,
+            onShare = { event -> NewsShareSheet(this, chatViewModel, binding.root).show(event) }
         ).also { binding.rvProfileEvents.adapter = it }
 
         binding.profileTabs.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
@@ -175,6 +182,16 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             val message = if (result.isSuccess) R.string.event_joined else R.string.event_join_failed
             Toast.makeText(requireContext(), result.exceptionOrNull()?.message ?: getString(message), Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun showEventOnMap(event: Event) {
+        if (event.latitude == null || event.longitude == null) {
+            Toast.makeText(requireContext(), R.string.event_no_coordinates, Toast.LENGTH_SHORT).show()
+            return
+        }
+        findNavController().navigate(R.id.mapFragment, Bundle().apply {
+            putLong(MapFragment.ARG_EVENT_ID, event.id)
+        })
     }
 
     private fun editNews(news: News) {
