@@ -22,8 +22,6 @@ import com.example.impulse.ui.home.HomeFragment
 import androidx.navigation.NavController
 import com.example.impulse.ui.chat.ChatFragment
 import com.example.impulse.ui.chat.ConversationFragment
-import com.example.impulse.ui.map.MapFragment
-import com.example.impulse.ui.calendar.CalendarFragment
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -115,8 +113,6 @@ class MainActivity : AppCompatActivity() {
             when (navController.currentDestination?.id) {
                 R.id.newsFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? NewsFragment)?.onSearchQueryChanged(query)
                 R.id.homeFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? HomeFragment)?.onSearchQueryChanged(query)
-                R.id.mapFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? MapFragment)?.onSearchQueryChanged(query)
-                R.id.calendarFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? CalendarFragment)?.onSearchQueryChanged(query)
                 R.id.chatFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? ChatFragment)?.onSearchQueryChanged(query)
                 R.id.conversationFragment -> (navHost.childFragmentManager.primaryNavigationFragment as? ConversationFragment)?.onSearchQueryChanged(query)
             }
@@ -136,7 +132,7 @@ class MainActivity : AppCompatActivity() {
                 updateToolbar(R.id.conversationFragment, navHost)
                 if (!conversationSearchActive) return@setOnClickListener
             }
-            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.mapFragment, R.id.calendarFragment, R.id.chatFragment, R.id.conversationFragment)) {
+            if (navController.currentDestination?.id in setOf(R.id.newsFragment, R.id.homeFragment, R.id.chatFragment, R.id.conversationFragment)) {
                 binding.newsSearchInput.requestFocus()
                 binding.newsSearchInput.setSelection(binding.newsSearchInput.text?.length ?: 0)
                 val inputMethod = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
@@ -146,12 +142,6 @@ class MainActivity : AppCompatActivity() {
         binding.conversationToolbarHeader.setOnClickListener {
             (navHost.childFragmentManager.primaryNavigationFragment as? ConversationFragment)?.onConversationTitleClicked()
         }
-        binding.mapFilterButton.setOnClickListener {
-            if (navController.currentDestination?.id == R.id.mapFragment) {
-                (navHost.childFragmentManager.primaryNavigationFragment as? MapFragment)?.showFilters()
-            }
-        }
-
         // Логи для avatar
         binding.avatar.setOnClickListener { Log.d("NAV_DEBUG", "Клик по avatar (ImageButton) сработал!")
             val viewingOtherProfile = navController.currentDestination?.id == R.id.profileFragment &&
@@ -199,8 +189,7 @@ class MainActivity : AppCompatActivity() {
             R.id.createGroupFragment,
             R.id.createGroupDetailsFragment
         )
-        val isMap = destinationId == R.id.mapFragment
-        val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.mapFragment || destinationId == R.id.calendarFragment || destinationId == R.id.chatFragment
+        val showSearch = destinationId == R.id.newsFragment || destinationId == R.id.homeFragment || destinationId == R.id.chatFragment
 
         binding.profileBackButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
         binding.profileEditButton.visibility = if (isProfileScreen && destinationId != R.id.profileFragment) View.VISIBLE else View.GONE
@@ -209,15 +198,7 @@ class MainActivity : AppCompatActivity() {
         binding.profileEditButton.visibility = if (isProfileScreen) View.VISIBLE else View.GONE
         binding.avatar.visibility = if (isProfileScreen || isConversation) View.GONE else View.VISIBLE
         binding.settingsButton.visibility = View.GONE
-        binding.searchButton.visibility = if (isProfileScreen) View.GONE else View.VISIBLE
-        binding.mapFilterButton.visibility = if (isMap) View.VISIBLE else View.GONE
-        binding.mapFilterButton.imageTintList = android.content.res.ColorStateList.valueOf(
-            if ((navHost.childFragmentManager.primaryNavigationFragment as? MapFragment)?.isFilterActive == true) {
-                android.graphics.Color.parseColor("#4792FF")
-            } else {
-                android.graphics.Color.parseColor("#C0C5CC")
-            }
-        )
+        binding.searchButton.visibility = if (isProfileScreen || destinationId == R.id.mapFragment || destinationId == R.id.calendarFragment) View.GONE else View.VISIBLE
         if (isConversation && conversationSearchActive) {
             binding.searchButton.setImageResource(R.drawable.ic_close)
             binding.searchButton.contentDescription = getString(R.string.chat_search_close)
@@ -265,14 +246,10 @@ class MainActivity : AppCompatActivity() {
             val query = when (destinationId) {
                 R.id.newsFragment -> (fragment as? NewsFragment)?.currentSearchQuery.orEmpty()
                 R.id.homeFragment -> (fragment as? HomeFragment)?.currentSearchQuery.orEmpty()
-                R.id.mapFragment -> (fragment as? MapFragment)?.currentSearchQuery.orEmpty()
-                R.id.calendarFragment -> (fragment as? CalendarFragment)?.currentSearchQuery.orEmpty()
                 else -> (fragment as? ChatFragment)?.currentSearchQuery.orEmpty()
             }
             binding.newsSearchInput.hint = when (destinationId) {
                 R.id.homeFragment -> "Поиск по мероприятиям"
-                R.id.mapFragment -> "Поиск по мероприятиям"
-                R.id.calendarFragment -> "Поиск по мероприятиям"
                 R.id.chatFragment -> getString(R.string.chat_search_hint)
                 else -> "Поиск по новостям"
             }

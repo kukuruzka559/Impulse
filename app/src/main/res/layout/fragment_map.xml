@@ -5,10 +5,106 @@
     android:layout_height="match_parent"
     android:background="@color/color_white">
 
-    <!-- Яндекс.Карта -->
+    <!-- Яндекс.Карта занимает весь экран -->
     <com.yandex.mapkit.mapview.MapView
         android:id="@+id/mapView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+
+    <!-- Карточка мероприятия внизу экрана: появляется после нажатия на метку -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/mapEventCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="16dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/color_white"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="8dp"
+        app:strokeColor="@color/color_border_gray"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Название и крестик закрытия -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvCardTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/color_charcoal"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/btnCloseCard"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Закрыть"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/color_dark_gray" />
+
+            </LinearLayout>
+
+            <!-- Дата и время -->
+            <TextView
+                android:id="@+id/tvCardDateTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/color_accent_blue"
+                android:textSize="15sp" />
+
+            <!-- Место проведения -->
+            <TextView
+                android:id="@+id/tvCardAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/color_dark_gray"
+                android:textSize="15sp" />
+
+            <!-- Описание мероприятия -->
+            <TextView
+                android:id="@+id/tvCardDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:ellipsize="end"
+                android:lineSpacingExtra="2dp"
+                android:maxLines="4"
+                android:textColor="@color/color_charcoal"
+                android:textSize="15sp" />
+
+            <!-- Кнопка добавления в календарь -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCardCalendar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="48dp"
+                android:text="@string/event_add_to_calendar"
+                android:textAllCaps="false"
+                android:textColor="@color/color_white"
+                app:backgroundTint="@color/color_accent_blue"
+                app:cornerRadius="16dp" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
 
 </FrameLayout>
